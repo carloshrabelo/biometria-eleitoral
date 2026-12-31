@@ -31,7 +31,7 @@ export function groupCase(group: DuplicateGroup, offices: Offices): AnalysisCase
       name: source.name,
       stateAbbr: STATE_ABBR.get(zoneOfRegistration?.stateId ?? '') ?? '',
       municipality: zoneOfRegistration ? offices.municipalityName(zoneOfRegistration.municipalityId) : '',
-      zoneLabel: zoneOfRegistration ? `Zona ${zoneOfRegistration.number}` : '',
+      zoneNumber: zoneOfRegistration?.number,
       zoneId: source.zoneId,
       coordinate: zoneOfRegistration && [zoneOfRegistration.lon, zoneOfRegistration.lat],
       status: source.status,

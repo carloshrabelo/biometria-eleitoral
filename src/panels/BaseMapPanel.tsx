@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { BaseMapId, BaseMap } from '../domain/types'
 import { cn } from '../puniui/lib/utils'
 import { baseMapThumbnail } from '../map/config'
@@ -9,13 +10,16 @@ type Props = { baseMaps: BaseMap[]; chosen: BaseMapId; onChange: (id: BaseMapId)
  * (a tile of Brazil) and the name over it; underneath it is a radio group, with the arrow keys.
  */
 export function BaseMapPanel({ baseMaps, chosen, onChange }: Props) {
+  const { t } = useTranslation(['map', 'common'])
   return (
     <fieldset data-component="BaseMapPanel" className="m-0 border-0 p-0">
-      <legend className="sr-only">Mapa de fundo</legend>
+      <legend className="sr-only">{t('common:panels.base')}</legend>
       {/* Three thumbnails per row. */}
       <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
-        {baseMaps.map(({ id, label, description }) => {
+        {baseMaps.map(({ id }) => {
           const checked = id === chosen
+          const label = t(`baseMaps.${id}.label`)
+          const description = t(`baseMaps.${id}.description`)
           return (
             <li key={id} data-part="option" data-id={id} data-checked={checked}>
               <label

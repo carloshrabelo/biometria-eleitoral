@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { sequence } from '../mocks/random'
 
 /** The system's handwriting fonts, from the most signature-like to the generic one. */
@@ -15,6 +16,7 @@ const signedName = (name: string) => {
  * a little, like the same person signing on different days. Always the same for the same registration.
  */
 export function SignatureFigure({ name, caseId, registrationId }: { name: string; caseId: string; registrationId: string }) {
+  const { t } = useTranslation('analysis')
   const ofCase = sequence(`signature-${caseId}`)
   const ofRegistration = sequence(`signature-${registrationId}`)
   const vary = (base: number, amplitude: number) => base + (ofRegistration() - 0.5) * amplitude
@@ -31,7 +33,7 @@ export function SignatureFigure({ name, caseId, registrationId }: { name: string
       data-component="SignatureFigure"
       viewBox="0 0 320 90"
       role="img"
-      aria-label={`Assinatura de ${name} (ilustrativa)`}
+      aria-label={t('signature', { name })}
       className="h-24 w-full rounded-md border border-border bg-background text-foreground"
     >
       {/* The baseline, as on a document. */}

@@ -1,9 +1,18 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useQualityRecords } from '../api/hooks'
 import type { QualityRecord } from '../data/qualityRecords'
-import { goodFingers, GOOD_FINGERS_NEEDED, QUALITY_THRESHOLD, QUALITY_VERDICTS, type QualityVerdict } from '../domain/biometrics'
-import type { FingerName, Hand } from '../domain/types'
+import {
+  goodFingers,
+  GOOD_FINGERS_NEEDED,
+  QUALITY_THRESHOLD,
+  QUALITY_VERDICT_ORDER,
+  type QualityVerdict,
+  qualityVerdictLabel,
+} from '../domain/biometrics'
+import i18n from '../i18n'
+import { placeName } from '../i18n/places'
 import { formatNumber } from '../lib/format'
 import { REGIONS, STATES } from '../map/drillDown'
 import { registrationPhoto } from '../mocks/avatar'
@@ -15,7 +24,7 @@ import { Statistic } from '../puniui/components/ui/statistic'
 import { Table, TableCell, TableHeadCell } from '../puniui/components/ui/table'
 import { cn } from '../puniui/lib/utils'
 import { usePageFilters } from '../store/usePageFilters'
-import { type AreaLevel, histogram, nfiqCounts, qualityByArea, summarize } from './aggregate'
+import { type AreaLevel, areaName, histogram, nfiqCounts, qualityByArea, summarize } from './aggregate'
 import { FingerprintImage } from './FingerprintImage'
 import { qualityFilter } from './qualityFilter'
 
@@ -25,15 +34,7 @@ const GALLERY_PAGE_SIZE = 12
 type Filters = { region: string; state: string; level: AreaLevel; verdict: QualityVerdict | '' }
 const NO_FILTERS: Filters = { region: '', state: '', level: 'region', verdict: '' }
 
-const LEVELS: Record<AreaLevel, string> = { region: 'Região', state: 'UF', zone: 'Zona eleitoral' }
-const FINGER_NAMES: Record<FingerName, string> = {
-  thumb: 'Polegar',
-  index: 'Indicador',
-  middle: 'Médio',
-  ring: 'Anelar',
-  little: 'Mínimo',
-}
-const HAND_NAMES: Record<Hand, string> = { left: 'esquerda', right: 'direita' }
+const LEVELS: AreaLevel[] = ['region', 'state', 'zone']
 // The verdict's colour: green within the parameters, red to re-enroll. Written out for Tailwind.
 const VERDICT_TONE: Record<QualityVerdict, string> = {
   ok: 'bg-success/15 text-success-ink',
@@ -42,12 +43,12 @@ const VERDICT_TONE: Record<QualityVerdict, string> = {
   both: 'bg-destructive/15 text-destructive-ink',
 }
 
-const decimal = (value: number | string) => Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+const decimal = (value: number | string) => formatNumber(Number(value), { maximumFractionDigits: 1 })
 const percent = (value: number | string) => `${decimal(value)}%`
 const pageLabels = (type: 'page' | 'first' | 'previous' | 'next' | 'last', number: number | undefined, selected: boolean) =>
   type === 'page'
-    ? `${selected ? 'Página' : 'Ir para a página'} ${number}`
-    : { first: 'Primeira página', previous: 'Página anterior', next: 'Próxima página', last: 'Última página' }[type]
+    ? i18n.t(selected ? 'reports:quality.pages.page' : 'reports:quality.pages.goTo', { number })
+    : i18n.t(`reports:quality.pages.${type}`)
 /** How bad a collection is, to show the worst first: the face and the good fingerprints, each against its threshold. */
 const badness = (record: QualityRecord) =>
   Math.max(0, QUALITY_THRESHOLD.face - record.quality.face) + 10 * Math.max(0, GOOD_FINGERS_NEEDED - goodFingers(record.quality))
@@ -58,6 +59,7 @@ const badness = (record: QualityRecord) =>
  * and the collections themselves, with the mocked pictures as good as their scores. Filters of its own.
  */
 export function QualityPage() {
+  const { t } = useTranslation('reports')
   const { data, loading } = useQualityRecords()
   const [filters, setFilters] = usePageFilters('quality', NO_FILTERS)
   const [areaPage, setAreaPage] = useState(1)
@@ -75,7 +77,7 @@ export function QualityPage() {
       ),
     [data, filters.region, filters.state],
   )
-  const total = useMemo(() => summarize('total', 'Total', records), [records])
+  const total = useMemo(() => summarize('total', records), [records])
   const bins = useMemo(() => histogram(records), [records])
   const nfiq = useMemo(() => nfiqCounts(records), [records])
   const areas = useMemo(() => qualityByArea(records, filters.level), [records, filters.level])
@@ -96,25 +98,27 @@ export function QualityPage() {
     <main data-component="QualityPage" className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 p-4 sm:p-6">
         <header className="flex flex-col gap-1">
-          <h1 className="m-0 text-2xl font-bold">Digitais</h1>
+          <h1 className="m-0 text-2xl font-bold">{t('quality.title')}</h1>
           <p className="m-0 text-sm text-muted-foreground">
-            A qualidade da coleta biométrica de cada inscrição, pelos limites do sistema original: face a partir de {QUALITY_THRESHOLD.face}
-            , digital a partir de {QUALITY_THRESHOLD.finger} e pelo menos {GOOD_FINGERS_NEEDED} digitais boas. Valores e imagens simulados.
+            {t('quality.description', { face: QUALITY_THRESHOLD.face, finger: QUALITY_THRESHOLD.finger, fingers: GOOD_FINGERS_NEEDED })}
           </p>
         </header>
 
         <div data-part="filters" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Select
-            label="Região"
+            label={t('quality.filters.region')}
             value={filters.region}
             onChange={(region) => change({ region, state: '' })}
-            options={[{ value: '', label: 'Todas' }, ...REGIONS.map((region) => ({ value: region.id, label: region.name }))]}
+            options={[
+              { value: '', label: t('quality.filters.all') },
+              ...REGIONS.map((region) => ({ value: region.id, label: placeName({ kind: 'region', id: region.id, name: region.name }) })),
+            ]}
           />
           <Select
-            label="UF"
+            label={t('quality.filters.state')}
             value={filters.state}
             onChange={(state) => change({ state })}
-            options={[{ value: '', label: 'Todas' }, ...states.map((state) => ({ value: state.id, label: state.abbr }))]}
+            options={[{ value: '', label: t('quality.filters.all') }, ...states.map((state) => ({ value: state.id, label: state.abbr }))]}
           />
         </div>
 
@@ -128,67 +132,75 @@ export function QualityPage() {
           <>
             <section aria-labelledby="totals" data-part="totals" className="flex flex-col gap-3">
               <h2 id="totals" className="sr-only">
-                Totais
+                {t('quality.totals.title')}
               </h2>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-                <Statistic title="Inscrições" value={total.registrations} formatter={(value) => formatNumber(Number(value))} />
-                <Statistic title="Dentro dos parâmetros" value={total.withinPercent} formatter={percent} />
-                <Statistic title="Qualidade média da face" value={total.faceAverage} formatter={decimal} />
-                <Statistic title="Digitais boas por inscrição" value={total.goodFingersAverage} formatter={decimal} suffix="de 10" />
-                <Statistic title="NFIQ médio" value={total.nfiqAverage} formatter={decimal} />
+                <Statistic
+                  title={t('quality.totals.registrations')}
+                  value={total.registrations}
+                  formatter={(value) => formatNumber(Number(value))}
+                />
+                <Statistic title={t('quality.totals.within')} value={total.withinPercent} formatter={percent} />
+                <Statistic title={t('quality.totals.faceAverage')} value={total.faceAverage} formatter={decimal} />
+                <Statistic
+                  title={t('quality.totals.goodFingers')}
+                  value={total.goodFingersAverage}
+                  formatter={decimal}
+                  suffix={t('ofTen')}
+                />
+                <Statistic title={t('quality.totals.nfiqAverage')} value={total.nfiqAverage} formatter={decimal} />
               </div>
             </section>
 
             <section aria-labelledby="histogram-title" data-part="histogram" className="flex flex-col gap-3">
               <div>
                 <h2 id="histogram-title" className="m-0 text-lg font-bold">
-                  Histograma da qualidade
+                  {t('quality.histogram.title')}
                 </h2>
                 <p className="m-0 text-sm text-muted-foreground">
-                  A parte das faces e das digitais em cada faixa de pontuação, de 0 a 100. À direita dos limites ({QUALITY_THRESHOLD.finger}{' '}
-                  na digital, {QUALITY_THRESHOLD.face} na face), a coleta é boa.
+                  {t('quality.histogram.description', { finger: QUALITY_THRESHOLD.finger, face: QUALITY_THRESHOLD.face })}
                 </p>
               </div>
               <BarChart
-                label="Faces e digitais por faixa de pontuação (%)"
+                label={t('quality.histogram.chart')}
                 data={bins}
                 xKey="range"
-                xText="Faixa de pontuação"
+                xText={t('quality.histogram.range')}
                 series={[
-                  { key: 'face', label: 'Faces', color: 'chart-4' },
-                  { key: 'fingerprints', label: 'Digitais', color: 'chart-1' },
+                  { key: 'face', label: t('quality.histogram.faces'), color: 'chart-4' },
+                  { key: 'fingerprints', label: t('quality.histogram.fingerprints'), color: 'chart-1' },
                 ]}
                 height={240}
                 formatValue={percent}
-                showTableText="Ver como tabela"
-                hideTableText="Ver gráfico"
+                showTableText={t('chart.showTable')}
+                hideTableText={t('chart.hideTable')}
               />
               <div className="grid gap-6 lg:grid-cols-2">
                 <BarChart
-                  label="Inscrições pelo que a coleta precisa"
-                  data={(Object.keys(QUALITY_VERDICTS) as QualityVerdict[]).map((verdict) => ({
-                    status: QUALITY_VERDICTS[verdict],
+                  label={t('quality.histogram.verdictChart')}
+                  data={QUALITY_VERDICT_ORDER.map((verdict) => ({
+                    status: qualityVerdictLabel(verdict),
                     registrations: total.verdicts[verdict],
                   }))}
                   xKey="status"
-                  xText="Situação da coleta"
-                  series={[{ key: 'registrations', label: 'Inscrições', color: 'chart-1' }]}
+                  xText={t('quality.histogram.verdictStatus')}
+                  series={[{ key: 'registrations', label: t('quality.histogram.registrations'), color: 'chart-1' }]}
                   orientation="horizontal"
                   height={200}
                   formatValue={formatNumber}
-                  showTableText="Ver como tabela"
-                  hideTableText="Ver gráfico"
+                  showTableText={t('chart.showTable')}
+                  hideTableText={t('chart.hideTable')}
                 />
                 <BarChart
-                  label="Digitais pelo NFIQ (1 melhor, 5 pior)"
+                  label={t('quality.histogram.nfiqChart')}
                   data={nfiq.map((fingerprints, index) => ({ nfiq: `NFIQ ${index + 1}`, fingerprints }))}
                   xKey="nfiq"
                   xText="NFIQ"
-                  series={[{ key: 'fingerprints', label: 'Digitais', color: 'chart-2' }]}
+                  series={[{ key: 'fingerprints', label: t('quality.histogram.fingerprints'), color: 'chart-2' }]}
                   height={200}
                   formatValue={formatNumber}
-                  showTableText="Ver como tabela"
-                  hideTableText="Ver gráfico"
+                  showTableText={t('chart.showTable')}
+                  hideTableText={t('chart.hideTable')}
                 />
               </div>
             </section>
@@ -197,70 +209,70 @@ export function QualityPage() {
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 id="by-area" className="m-0 text-lg font-bold">
-                    Qualidade por {LEVELS[filters.level].toLowerCase()}
+                    {t('quality.areas.title', { level: t(`quality.levelsInText.${filters.level}`) })}
                   </h2>
-                  <p className="m-0 text-sm text-muted-foreground">Onde a coleta é pior: a maior parte a recadastrar primeiro.</p>
+                  <p className="m-0 text-sm text-muted-foreground">{t('quality.areas.description')}</p>
                 </div>
                 <div className="w-48">
                   <Select
-                    label="Ver por"
+                    label={t('quality.areas.viewBy')}
                     value={filters.level}
                     onChange={(level) => change({ level })}
-                    options={(Object.keys(LEVELS) as AreaLevel[]).map((level) => ({ value: level, label: LEVELS[level] }))}
+                    options={LEVELS.map((level) => ({ value: level, label: t(`quality.levels.${level}`) }))}
                   />
                 </div>
               </div>
               {filters.level !== 'zone' && (
                 <BarChart
-                  label={`Coletas dentro dos parâmetros e a recadastrar, por ${LEVELS[filters.level].toLowerCase()} (%)`}
-                  data={areas.map(({ label, withinPercent, reenrollPercent }) => ({
-                    area: label,
-                    within: withinPercent,
-                    reenroll: reenrollPercent,
+                  label={t('quality.areas.chart', { level: t(`quality.levelsInText.${filters.level}`) })}
+                  data={areas.map((area) => ({
+                    area: areaName(area),
+                    within: area.withinPercent,
+                    reenroll: area.reenrollPercent,
                   }))}
                   xKey="area"
-                  xText={LEVELS[filters.level]}
+                  xText={t(`quality.levels.${filters.level}`)}
                   series={[
-                    { key: 'reenroll', label: 'A recadastrar', color: 'chart-5' },
-                    { key: 'within', label: 'Dentro dos parâmetros', color: 'chart-2' },
+                    { key: 'reenroll', label: t('quality.areas.reenroll'), color: 'chart-5' },
+                    { key: 'within', label: t('quality.areas.within'), color: 'chart-2' },
                   ]}
                   stacked
                   orientation="horizontal"
                   height={Math.max(160, areas.length * 26 + 60)}
                   formatValue={percent}
-                  showTableText="Ver como tabela"
-                  hideTableText="Ver gráfico"
+                  showTableText={t('chart.showTable')}
+                  hideTableText={t('chart.hideTable')}
                 />
               )}
               <Table
-                caption={`Qualidade da coleta por ${LEVELS[filters.level].toLowerCase()}`}
+                caption={t('quality.areas.caption', { level: t(`quality.levelsInText.${filters.level}`) })}
                 size="small"
                 containerClassName="max-w-full"
               >
                 <thead>
                   <tr>
-                    <TableHeadCell scope="col">{LEVELS[filters.level]}</TableHeadCell>
+                    <TableHeadCell scope="col">{t(`quality.levels.${filters.level}`)}</TableHeadCell>
                     <TableHeadCell scope="col" align="right">
-                      Inscrições
+                      {t('quality.areas.registrations')}
                     </TableHeadCell>
                     <TableHeadCell scope="col" align="right">
-                      Face média
+                      {t('quality.areas.faceAverage')}
                     </TableHeadCell>
                     <TableHeadCell scope="col" align="right">
-                      Digitais boas
+                      {t('quality.areas.goodFingers')}
                     </TableHeadCell>
                     <TableHeadCell scope="col" align="right">
-                      NFIQ médio
+                      {t('quality.areas.nfiqAverage')}
                     </TableHeadCell>
                     <TableHeadCell scope="col" align="right">
-                      A recadastrar
+                      {t('quality.areas.reenroll')}
                     </TableHeadCell>
                   </tr>
                 </thead>
                 <tbody>
                   {areaRows.map((area) => (
                     <tr key={area.key} data-id={area.key}>
-                      <TableCell>{area.label}</TableCell>
+                      <TableCell>{areaName(area)}</TableCell>
                       <TableCell align="right" className="tabular-nums">
                         {formatNumber(area.registrations)}
                       </TableCell>
@@ -286,7 +298,7 @@ export function QualityPage() {
                   count={areaPages}
                   page={areaCurrent}
                   onChange={setAreaPage}
-                  label="Páginas das áreas"
+                  label={t('quality.areas.pagination')}
                   getItemLabel={pageLabels}
                 />
               )}
@@ -296,30 +308,24 @@ export function QualityPage() {
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 id="collections" className="m-0 text-lg font-bold">
-                    Coletas
+                    {t('quality.gallery.title')}
                   </h2>
-                  <p className="m-0 text-sm text-muted-foreground">
-                    A face e as dez digitais de cada inscrição, a pior primeiro. As imagens são ilustrativas e ficam desfocadas, desbotadas
-                    e apagadas conforme a pontuação cai.
-                  </p>
+                  <p className="m-0 text-sm text-muted-foreground">{t('quality.gallery.description')}</p>
                 </div>
                 <div className="w-56">
                   <Select
-                    label="Coleta"
+                    label={t('quality.gallery.filter')}
                     value={filters.verdict}
                     onChange={(verdict) => change({ verdict })}
                     options={[
-                      { value: '' as const, label: 'Todas' },
-                      ...(Object.keys(QUALITY_VERDICTS) as QualityVerdict[]).map((verdict) => ({
-                        value: verdict,
-                        label: QUALITY_VERDICTS[verdict],
-                      })),
+                      { value: '' as const, label: t('quality.gallery.all') },
+                      ...QUALITY_VERDICT_ORDER.map((verdict) => ({ value: verdict, label: qualityVerdictLabel(verdict) })),
                     ]}
                   />
                 </div>
               </div>
               <p className="m-0 text-sm text-muted-foreground" aria-live="polite">
-                {formatNumber(collections.length)} coletas
+                {t('quality.gallery.count', { count: collections.length, formatted: formatNumber(collections.length) })}
               </p>
               <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-2 xl:grid-cols-3">
                 {cards.map((record) => (
@@ -334,7 +340,7 @@ export function QualityPage() {
                   count={galleryPages}
                   page={galleryCurrent}
                   onChange={setGalleryPage}
-                  label="Páginas das coletas"
+                  label={t('quality.gallery.pagination')}
                   getItemLabel={pageLabels}
                 />
               )}
@@ -348,6 +354,7 @@ export function QualityPage() {
 
 /** One collection: the illustrated face and the ten drawn fingerprints, each as good as its score, with the scores. */
 function CollectionCard({ record }: { record: QualityRecord }) {
+  const { t } = useTranslation(['reports', 'common'])
   const { quality } = record
   const photo = useMemo(
     () => registrationPhoto(record.caseId, record.id, record.position, record.sex, record.firstSex, record.sameName),
@@ -366,7 +373,7 @@ function CollectionCard({ record }: { record: QualityRecord }) {
         <figure className="m-0 flex flex-none flex-col items-center gap-1">
           <img src={photo} alt="" className="h-24 w-18 rounded-xl object-cover" style={{ filter: qualityFilter(quality.face) }} />
           <figcaption className={cn('text-xs font-bold tabular-nums', faceGood ? 'text-success-ink' : 'text-destructive-ink')}>
-            Face {quality.face}
+            {t('quality.card.face', { score: quality.face })}
           </figcaption>
         </figure>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -374,31 +381,34 @@ function CollectionCard({ record }: { record: QualityRecord }) {
             {record.name}
           </h3>
           <p className="m-0 text-xs text-muted-foreground">
-            {record.zoneLabel}/{record.stateAbbr}
+            {t('common:zoneOfMunicipality', { number: record.zoneNumber, municipality: record.municipality })}/{record.stateAbbr}
           </p>
           <span className={cn('self-start rounded-full px-2 py-0.5 text-xs font-bold', VERDICT_TONE[record.verdict])}>
-            {QUALITY_VERDICTS[record.verdict]}
+            {qualityVerdictLabel(record.verdict)}
           </span>
           <p className="m-0 text-xs text-muted-foreground">
-            {goodFingers(quality)} de 10 digitais boas ·{' '}
+            {t('quality.card.goodFingers', { good: goodFingers(quality) })} ·{' '}
             <Link to={`/casos/${record.caseId}`} className="font-bold text-primary-ink">
-              Ver caso <span className="sr-only">de {record.name}</span>
+              {t('quality.card.viewCase')} <span className="sr-only">{t('quality.card.viewCaseOf', { name: record.name })}</span>
             </Link>
           </p>
         </div>
       </div>
-      <ul aria-label={`Digitais de ${record.name}`} className="m-0 grid list-none grid-cols-5 gap-x-1 gap-y-2 p-0">
+      <ul
+        aria-label={t('quality.card.fingerprintsOf', { name: record.name })}
+        className="m-0 grid list-none grid-cols-5 gap-x-1 gap-y-2 p-0"
+      >
         {quality.fingers.map(({ hand, finger, score, nfiq }) => {
           const good = score >= QUALITY_THRESHOLD.finger
           return (
             <li key={`${hand}-${finger}`} data-score={score} className="flex flex-col items-center gap-0.5 text-center">
               <FingerprintImage seed={`${record.id}-${hand}-${finger}`} score={score} className="h-12 w-9" />
               <span className="sr-only">
-                {FINGER_NAMES[finger]} {HAND_NAMES[hand]}:
+                {t('quality.card.finger', { finger: t(`quality.fingers.${finger}`), hand: t(`quality.hands.${hand}`) })}
               </span>
               <span className={cn('text-xs font-bold tabular-nums', good ? 'text-success-ink' : 'text-destructive-ink')}>{score}</span>
               <span className="text-[0.625rem] text-muted-foreground">NFIQ {nfiq}</span>
-              <span className="sr-only">{good ? ', dentro dos parâmetros' : ', abaixo dos parâmetros'}</span>
+              <span className="sr-only">{good ? t('quality.card.within') : t('quality.card.below')}</span>
             </li>
           )
         })}

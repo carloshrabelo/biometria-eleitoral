@@ -12,6 +12,7 @@ export type CaseSummary = {
   /** The case's zone (that of its first registration). */
   zoneId: string
   zoneName: string
+  zoneNumber: number
   /** Where the case's zone is (lon, lat), for the maps of the pages. */
   zoneCoordinate: [number, number]
   stateId: string
@@ -48,6 +49,7 @@ export function caseSummaries(offices: Offices): CaseSummary[] {
           kind: group.kind,
           zoneId: zone.id,
           zoneName: `${zone.number}ª Zona Eleitoral (${offices.municipalityName(zone.municipalityId)})`,
+          zoneNumber: zone.number,
           zoneCoordinate: [zone.lon, zone.lat],
           stateId: zone.stateId,
           stateAbbr: ABBR.get(zone.stateId) ?? '',

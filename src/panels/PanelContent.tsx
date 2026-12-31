@@ -1,8 +1,12 @@
 import { type ReactNode, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { ReportRow } from '../data/schema'
+import { officeItems } from '../domain/displays'
 import { layerAtLevel } from '../domain/filters'
 import { occurrenceItems } from '../domain/duplicates'
 import { isReenrollmentLayer, layerItems, buildNsdp, totalsFromGroups } from '../domain/reenrollment'
 import type { PanelData } from '../domain/types'
+import { placeName } from '../i18n/places'
 import type { PanelId } from '../layout/panels'
 import { useLevelReport, useOffices } from '../api/hooks'
 import { Spinner } from '../puniui/components/ui/spinner'
@@ -14,6 +18,8 @@ import { LegendPanel } from './LegendPanel'
 
 /** Each tab's content. What changes the map (base map, layers, filters, office) goes through the store. */
 export function PanelContent({ panel, data }: { panel: PanelId; data: PanelData }) {
+  // The legend items and the Dashboard rows are texts computed here: a new language renders them again.
+  const { t } = useTranslation('map')
   const baseMap = useApp((state) => state.baseMap)
   const layers = useApp((state) => state.layers)
   const level = useApp((state) => state.level)
@@ -26,10 +32,13 @@ export function PanelContent({ panel, data }: { panel: PanelId; data: PanelData 
   const { data: report, loading } = useLevelReport(level)
   // Each zone's municipality: in a state, the Ocorrências shapes are the municipalities.
   const { data: offices } = useOffices()
-  const municipalityOf = useMemo(() => {
-    const byZone = new Map((offices ?? []).map(({ office }) => [office.id, office.municipalityId]))
-    return (zoneId: string) => byZone.get(zoneId)
-  }, [offices])
+  const officeById = useMemo(() => new Map((offices ?? []).map(({ office }) => [office.id, office])), [offices])
+  const municipalityOf = useMemo(() => (zoneId: string) => officeById.get(zoneId)?.municipalityId, [officeById])
+  // A Dashboard row's name: the zone's (in a state), the region's (in the country) or the state's.
+  const areaName = (row: ReportRow) => {
+    const office = officeById.get(row.id)
+    return placeName(office ?? { kind: report?.level === 'country' ? 'region' : undefined, id: row.id, name: row.name })
+  }
   const nsdp = useMemo(
     () =>
       buildNsdp(
@@ -47,7 +56,7 @@ export function PanelContent({ panel, data }: { panel: PanelId; data: PanelData 
     <div data-part="report" aria-busy={loading} className="flex flex-col gap-3">
       {loading && (
         <div data-part="loading" className="text-sm text-muted-foreground">
-          <Spinner size="small" label="Buscando os dados do nível…" />
+          <Spinner size="small" label={t('panel.loading')} />
         </div>
       )}
       <div className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}>{content}</div>
@@ -65,13 +74,14 @@ export function PanelContent({ panel, data }: { panel: PanelId; data: PanelData 
           if (isReenrollmentLayer(layer.id)) return { ...layer, items: layerItems(layer.id, nsdp, lowerLevel) }
           if (layer.id === 'occurrences')
             return { ...layer, items: occurrenceItems(layer.display ?? 'points', report, lowerLevel, municipalityOf) }
-          return layer
+          // The offices: a single item.
+          return { ...layer, items: officeItems() }
         })
       return withLoading(<LegendPanel layers={visible} onLayerChange={changeLayer} totals={totals} onFitLayer={fitLayer} />)
     }
     case 'analysis':
       return <AnalysisPanel />
     case 'dashboard':
-      return withLoading(<DashboardPanel totals={totals} report={report} />)
+      return withLoading(<DashboardPanel totals={totals} report={report} areaName={areaName} />)
   }
 }

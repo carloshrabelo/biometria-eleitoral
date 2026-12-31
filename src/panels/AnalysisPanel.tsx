@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react'
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import type { FingerName, AnalysisRegistration, Hand } from '../domain/types'
 import { maskVoterId } from '../lib/format'
 import { STATES } from '../map/drillDown'
@@ -25,7 +26,7 @@ import { Empty } from '../puniui/components/ui/empty'
 import { Select } from '../puniui/components/ui/select'
 import { Skeleton } from '../puniui/components/ui/skeleton'
 import { Tag } from '../puniui/components/ui/tag'
-import { FAILURES, FALSE_MATCH, type FailureKind, reviewedCase } from '../domain/cases'
+import { type FailureKind, failureLabel, outcomeLabel, reviewedCase } from '../domain/cases'
 import { useReviews } from '../store/useReviews'
 import { FailureChip, PriorityLabel } from '../layout/FailureChip'
 import { VoterStatusChip } from '../layout/VoterStatusChip'
@@ -36,9 +37,7 @@ import { cn } from '../puniui/lib/utils'
 import { SignatureFigure } from './SignatureFigure'
 import { BiometricsFigure } from './BiometricsFigure'
 import { MATCH_THRESHOLD, matchedFingers, type Similarity, similarityScore } from '../domain/biometrics'
-
-const FINGER_NAMES: Record<FingerName, string> = { thumb: 'Polegar', index: 'Indicador', middle: 'Médio', ring: 'Anelar', little: 'Mínimo' }
-const HAND_NAMES: Record<Hand, string> = { left: 'esquerda', right: 'direita' }
+import { placeName } from '../i18n/places'
 
 /**
  * A registration's failure compared with the first: a red side border and light red background for a sign of fraud, the
@@ -56,6 +55,7 @@ const FAILURE_HIGHLIGHT: Partial<Record<FailureKind, string>> = {
  * stick to the top on scroll, and the first person can be pinned with them, to compare with the others.
  */
 export function AnalysisPanel() {
+  const { t } = useTranslation('analysis')
   const office = useApp((state) => state.office)
   const chooseOffice = useApp((state) => state.chooseOffice)
   const openFilters = useApp((state) => state.openFilters)
@@ -149,8 +149,8 @@ export function AnalysisPanel() {
           {level.kind !== 'state' && (
             <Select
               size="small"
-              label="UF"
-              placeholder="UF"
+              label={t('picker.state')}
+              placeholder={t('picker.state')}
               className="w-[calc(3ch+3rem)] shrink-0"
               options={STATES.map(({ id, abbr }) => ({ value: id, label: abbr }))}
               value={stateId ?? ''}
@@ -163,13 +163,13 @@ export function AnalysisPanel() {
           <Select
             size="small"
             className="min-w-0 flex-1"
-            label="Zona eleitoral"
-            placeholder={!officeState ? 'Escolha o estado' : loadingZones ? 'Carregando as zonas…' : 'Buscar a zona'}
+            label={t('picker.zone')}
+            placeholder={!officeState ? t('picker.chooseState') : loadingZones ? t('picker.loadingZones') : t('picker.searchZone')}
             searchable
-            searchLabel="Buscar zona eleitoral"
-            noOptionsText="Nenhuma zona encontrada"
+            searchLabel={t('picker.searchLabel')}
+            noOptionsText={t('picker.noZones')}
             disabled={loadingZones || zones.length === 0}
-            options={zones.map(({ id, name }) => ({ value: id, label: name }))}
+            options={zones.map((zone) => ({ value: zone.id, label: placeName(zone) }))}
             value={zone?.id ?? ''}
             onChange={(id) => chooseOffice(zones.find((candidate) => candidate.id === id))}
           />
@@ -177,19 +177,20 @@ export function AnalysisPanel() {
         {currentCase && (
           <div data-part="pager" data-id={currentCase.id} className="flex items-center justify-between gap-2">
             <IconButton
-              label="Duplicidade anterior"
+              label={t('pager.previous')}
               disabled={index === 0}
               onClick={() => goTo(index - 1)}
               icon={<CaretLeftIcon weight="bold" />}
             />
             <div className="text-center" aria-live="polite">
               <h3 id="duplicates" className="m-0 text-base">
-                {currentCase.registrations.length > 2 ? 'Pluralidade' : 'Duplicidade'}{' '}
+                {currentCase.registrations.length > 2 ? t('pager.plurality') : t('pager.duplicate')}{' '}
                 {/* Only the number animates: it goes up going forward and down going back (View Transitions). */}
-                <span className="pager-count inline-block tabular-nums">{index + 1}</span> de {cases.length}
+                <span className="pager-count inline-block tabular-nums">{index + 1}</span> {t('pager.of', { total: cases.length })}
               </h3>
               <p className="m-0 text-sm text-muted-foreground">
-                {currentCase.registrations.length} inscrições da mesma pessoa · <span className="font-mono">{currentCase.id}</span>
+                {t('pager.registrations', { count: currentCase.registrations.length })} ·{' '}
+                <span className="font-mono">{currentCase.id}</span>
               </p>
               {/* The case's failure and priority: the cases come most urgent first. */}
               <p data-part="case-failure" className="m-0 mt-1 flex items-center justify-center gap-2 text-xs">
@@ -198,7 +199,7 @@ export function AnalysisPanel() {
               </p>
             </div>
             <IconButton
-              label="Próxima duplicidade"
+              label={t('pager.next')}
               disabled={index === cases.length - 1}
               onClick={() => goTo(index + 1)}
               icon={<CaretRightIcon weight="bold" />}
@@ -250,40 +251,36 @@ export function AnalysisPanel() {
         <EmptyState
           part="out-of-filters"
           icon={<FunnelXIcon size={26} weight="bold" aria-hidden="true" />}
-          title={zone && !outsideFilters ? 'Nenhuma ocorrência com estes filtros' : 'Zona fora dos filtros'}
+          title={zone && !outsideFilters ? t('empty.noneWithFilters') : t('empty.zoneOutsideFilters')}
           text={
             !zone
-              ? `Nenhuma zona de ${officeState?.name ?? 'este estado'} passa nos filtros aplicados. Ajuste ou limpe os filtros para analisar.`
+              ? t('empty.noZonePasses', { state: officeState?.name ?? t('empty.thisState') })
               : outsideFilters
-                ? `A ${zone.name} não passa nos filtros aplicados. Ajuste ou limpe os filtros para ver as ocorrências dela.`
-                : `A ${zone.name} não tem ocorrências com os filtros aplicados. Ajuste ou limpe os filtros para ver mais.`
+                ? t('empty.zoneFiltered', { zone: placeName(zone) })
+                : t('empty.zoneWithoutMatches', { zone: placeName(zone) })
           }
         >
           <Button size="small" variant="secondary" onClick={() => openFilters(true)}>
-            Ajustar os filtros
+            {t('empty.adjustFilters')}
           </Button>
           <Button size="small" variant="ghost" onClick={() => applyFilters(initialFilters(panelData.filters))}>
-            Limpar os filtros
+            {t('empty.clearFilters')}
           </Button>
         </EmptyState>
       ) : zone ? (
         <EmptyState
           part="no-occurrences"
           icon={<SealCheckIcon size={26} weight="bold" aria-hidden="true" />}
-          title="Nenhuma ocorrência nesta zona"
-          text={`A ${zone.name} não tem duplicidades nem pluralidades. Escolha outra zona para analisar.`}
+          title={t('empty.noOccurrences')}
+          text={t('empty.noOccurrencesText', { zone: placeName(zone) })}
           tone="success"
         />
       ) : (
         <EmptyState
           part="no-zone"
           icon={<MapPinAreaIcon size={26} weight="bold" aria-hidden="true" />}
-          title="Escolha uma zona eleitoral"
-          text={
-            officeState
-              ? 'Busque a zona acima ou clique num cartório no mapa.'
-              : 'Escolha o estado e a zona acima, ou clique num cartório no mapa.'
-          }
+          title={t('empty.chooseZone')}
+          text={officeState ? t('empty.chooseZoneText') : t('empty.chooseStateAndZoneText')}
         />
       )}
     </div>
@@ -355,9 +352,10 @@ function BoneRow({ label, value }: { label: string; value: string }) {
  * of 20, 20 and 24 px, a 24 px title, 22 px tabs and, in the second one, the 366 × 120 figure).
  */
 function AnalysisSkeleton() {
+  const { t } = useTranslation('analysis')
   return (
     <div data-part="loading" className="flex flex-col gap-3">
-      <output className="sr-only">Buscando as ocorrências da zona…</output>
+      <output className="sr-only">{t('loading')}</output>
       <div aria-hidden="true" className="flex items-center justify-between gap-2">
         <Bone className="size-11 rounded-2xl" />
         <div className="flex flex-col items-center">
@@ -433,6 +431,7 @@ function AnalysisSkeleton() {
 
 /** The zone tag before the name: just the counter, the zone's number in the case (the map pin's; a repeated zone repeats it). */
 function ZoneTag({ order }: { order?: number }) {
+  const { t } = useTranslation('analysis')
   if (order === undefined) return null
   return (
     <span data-part="zone-tag" className="shrink-0">
@@ -442,7 +441,7 @@ function ZoneTag({ order }: { order?: number }) {
         className="border-[color:var(--secondary-shadow,var(--secondary))] bg-secondary text-secondary-foreground"
         value={
           <>
-            <span className="sr-only">Pino </span>
+            <span className="sr-only">{t('zoneTag')}</span>
             {order}
           </>
         }
@@ -477,6 +476,7 @@ function RegistrationCard({
   comparison: Comparison
   onComparisonChange: (comparison: Comparison) => void
 }) {
+  const { t } = useTranslation(['analysis', 'common'])
   const titleId = `registration-${registration.id}`
   const failure = falseMatch ? undefined : registration.failure
   return (
@@ -495,13 +495,13 @@ function RegistrationCard({
         <h4 id={titleId} className="m-0 flex-1 text-lg leading-snug">
           {registration.name}
           {/* The failure shows as the card's colour; screen readers get it as text. */}
-          {failure && FAILURE_HIGHLIGHT[failure] && <span className="sr-only"> ({FAILURES[failure].label})</span>}
-          {falseMatch && <span className="block text-sm font-normal text-muted-foreground">{FALSE_MATCH.label}</span>}
+          {failure && FAILURE_HIGHLIGHT[failure] && <span className="sr-only"> ({failureLabel(failure)})</span>}
+          {falseMatch && <span className="block text-sm font-normal text-muted-foreground">{outcomeLabel('falseMatch')}</span>}
         </h4>
         {onPin && (
           <IconButton
             size="small"
-            label="Fixar a primeira pessoa no topo"
+            label={t('registration.pin')}
             aria-pressed={pinned}
             onClick={() => onPin(!pinned)}
             icon={pinned ? <PushPinSlashIcon weight="bold" /> : <PushPinIcon weight="bold" />}
@@ -519,10 +519,13 @@ function RegistrationCard({
             column={1}
             size="small"
             items={[
-              { label: 'Município', children: `${registration.municipality} – ${registration.stateAbbr}` },
-              { label: 'Zona', children: registration.zoneLabel },
+              { label: t('registration.municipality'), children: `${registration.municipality} – ${registration.stateAbbr}` },
               {
-                label: 'Status',
+                label: t('registration.zone'),
+                children: registration.zoneNumber === undefined ? '' : t('common:zone', { number: registration.zoneNumber }),
+              },
+              {
+                label: t('registration.status'),
                 children: <VoterStatusChip status={registration.status} />,
               },
             ]}
@@ -532,12 +535,12 @@ function RegistrationCard({
             size="small"
             items={[
               {
-                label: 'Nº do título',
+                label: t('registration.voterId'),
                 // The last 4 digits are hidden.
                 children: (
                   <span className="text-base font-bold tabular-nums">
                     {maskVoterId(registration.voterId)}
-                    <span className="sr-only"> (4 últimos dígitos ocultos)</span>
+                    <span className="sr-only">{t('registration.hiddenDigits')}</span>
                   </span>
                 ),
               },
@@ -562,27 +565,26 @@ function ValuesTable({
   fingers: { hand: Hand; finger: FingerName; score: number }[]
   describe: (value: number, kind: 'face' | 'finger') => string
 }) {
+  const { t } = useTranslation('analysis')
   return (
     <table className="sr-only">
       <caption>{caption}</caption>
       <thead>
         <tr>
-          <th scope="col">Coleta</th>
-          <th scope="col">Valor</th>
+          <th scope="col">{t('values.collection')}</th>
+          <th scope="col">{t('values.value')}</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <th scope="row">Face</th>
+          <th scope="row">{t('values.face')}</th>
           <td>
             {face}, {describe(face, 'face')}
           </td>
         </tr>
         {fingers.map(({ hand, finger, score }) => (
           <tr key={`${hand}-${finger}`}>
-            <th scope="row">
-              {FINGER_NAMES[finger]} {HAND_NAMES[hand]}
-            </th>
+            <th scope="row">{t('values.finger', { finger: t(`fingers.${finger}`), hand: t(`hands.${hand}`) })}</th>
             <td>
               {score}, {describe(score, 'finger')}
             </td>
@@ -598,20 +600,21 @@ function ValuesTable({
  * fingers over the match threshold "matched". Simulated: the data has no match scores.
  */
 function SimilarityView({ similarity }: { similarity: Similarity }) {
+  const { t } = useTranslation('analysis')
   return (
     <div className="flex flex-col gap-2">
       <BiometricsFigure face={similarity.face} fingers={similarity.fingers} limits={{ face: MATCH_THRESHOLD, finger: MATCH_THRESHOLD }} />
       <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span className="font-bold">
-          {matchedFingers(similarity)} de 10 dedos bateram · semelhança {similarityScore(similarity)}
+          {t('similarity.matched', { matched: matchedFingers(similarity), score: similarityScore(similarity) })}
         </span>
-        <span className="text-muted-foreground">face {similarity.face} · valores simulados</span>
+        <span className="text-muted-foreground">{t('similarity.face', { face: similarity.face })}</span>
       </p>
       <ValuesTable
-        caption="Semelhança com a inscrição de referência"
+        caption={t('similarity.caption')}
         face={similarity.face}
         fingers={similarity.fingers}
-        describe={(value) => (value >= MATCH_THRESHOLD ? 'bateu' : 'não bateu')}
+        describe={(value) => (value >= MATCH_THRESHOLD ? t('similarity.match') : t('similarity.noMatch'))}
       />
     </div>
   )
@@ -619,9 +622,9 @@ function SimilarityView({ similarity }: { similarity: Similarity }) {
 
 // Only the similarity to the reference here: the collection quality is the Digitais page's.
 type Comparison = 'similarity' | 'signature'
-const COMPARISONS: { id: Comparison; label: string; icon: Icon }[] = [
-  { id: 'similarity', label: 'Semelhança', icon: FingerprintIcon },
-  { id: 'signature', label: 'Assinatura', icon: SignatureIcon },
+const COMPARISONS: { id: Comparison; icon: Icon }[] = [
+  { id: 'similarity', icon: FingerprintIcon },
+  { id: 'signature', icon: SignatureIcon },
 ]
 
 /**
@@ -641,6 +644,7 @@ function RegistrationTabs({
   comparison: Comparison
   onComparisonChange: (comparison: Comparison) => void
 }) {
+  const { t } = useTranslation('analysis')
   const id = (tab: Comparison) => `${tab}-${registration.id}`
   // The arrow keys switch tabs (in every registration) and move the focus along, like the panel's tabs.
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -657,7 +661,7 @@ function RegistrationTabs({
 
   return (
     <div data-part="comparison" className="flex flex-col gap-2">
-      <div role="tablist" aria-label={`Comparação de ${registration.name}`} className="flex gap-4 border-b border-border">
+      <div role="tablist" aria-label={t('comparison.label', { name: registration.name })} className="flex gap-4 border-b border-border">
         {COMPARISONS.map((tab) => (
           <button
             key={tab.id}
@@ -676,7 +680,7 @@ function RegistrationTabs({
             )}
           >
             <tab.icon size={16} weight="bold" aria-hidden="true" />
-            {tab.label}
+            {t(`comparison.${tab.id}`)}
           </button>
         ))}
       </div>
@@ -689,9 +693,7 @@ function RegistrationTabs({
         {comparison === 'signature' ? (
           <SignatureFigure name={registration.name} caseId={caseId} registrationId={registration.id} />
         ) : reference || !registration.similarity ? (
-          <p className="m-0 text-sm text-muted-foreground">
-            Referência da comparação: a biometria das outras inscrições é comparada com a desta.
-          </p>
+          <p className="m-0 text-sm text-muted-foreground">{t('comparison.reference')}</p>
         ) : (
           <SimilarityView similarity={registration.similarity} />
         )}

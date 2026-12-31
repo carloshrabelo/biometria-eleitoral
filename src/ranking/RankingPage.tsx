@@ -1,11 +1,13 @@
 import { MapPinIcon } from '@phosphor-icons/react'
 import { type ReactNode, useCallback, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { requestMapAction } from '../map/mapAction'
 import { useCaseSummaries } from '../api/hooks'
 import type { CaseSummary } from '../data/caseSummaries'
 import { reviewedCase } from '../domain/cases'
 import { FailureChip } from '../layout/FailureChip'
+import { officeName } from '../i18n/places'
 import { formatNumber } from '../lib/format'
 import { Skeleton } from '../puniui/components/ui/skeleton'
 import { Table, TableCell, TableHeadCell } from '../puniui/components/ui/table'
@@ -13,6 +15,10 @@ import { useReviews } from '../store/useReviews'
 import { type RankedZone, RankingMap } from './RankingMap'
 
 const TOP = 10
+
+/** The zone's name in the current language: "12ª Zona Eleitoral (Cidade)". */
+const zoneName = (zone: { zoneNumber: number; municipality: string }) =>
+  officeName({ number: zone.zoneNumber, municipality: zone.municipality })
 
 /** The case's code, a link to its page. */
 const CaseLink = ({ id }: { id: string }) => (
@@ -36,7 +42,8 @@ function Ranking({ id, title, description, children }: { id: string; title: stri
 
 type ZoneRow = {
   zoneId: string
-  zoneName: string
+  zoneNumber: number
+  municipality: string
   stateAbbr: string
   coordinate: [number, number]
   cases: number
@@ -51,6 +58,7 @@ type ZoneRow = {
  * zone on the map.
  */
 export function RankingPage() {
+  const { t } = useTranslation('reports')
   const { data, loading } = useCaseSummaries()
   const falseMatches = useReviews((state) => state.falseMatches)
 
@@ -64,7 +72,8 @@ export function RankingPage() {
     for (const summary of cases) {
       const row = byZone.get(summary.zoneId) ?? {
         zoneId: summary.zoneId,
-        zoneName: summary.zoneName,
+        zoneNumber: summary.zoneNumber,
+        municipality: summary.municipality,
         stateAbbr: summary.stateAbbr,
         coordinate: summary.zoneCoordinate,
         cases: 0,
@@ -81,7 +90,9 @@ export function RankingPage() {
     // Every zone with cases on the map, the first ones numbered as in the table.
     const points = zones.map((zone, index): RankedZone => ({
       zoneId: zone.zoneId,
-      label: `${zone.stateAbbr} · ${zone.zoneName}`,
+      stateAbbr: zone.stateAbbr,
+      zoneNumber: zone.zoneNumber,
+      municipality: zone.municipality,
       lon: zone.coordinate[0],
       lat: zone.coordinate[1],
       cases: zone.cases,
@@ -109,8 +120,8 @@ export function RankingPage() {
     <main data-component="RankingPage" className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 p-4 sm:p-6">
         <header>
-          <h1 className="m-0 text-2xl font-bold">Ranking</h1>
-          <p className="m-0 text-sm text-muted-foreground">Os {TOP} primeiros de cada lista, entre todos os casos.</p>
+          <h1 className="m-0 text-2xl font-bold">{t('ranking.title')}</h1>
+          <p className="m-0 text-sm text-muted-foreground">{t('ranking.description', { count: TOP })}</p>
         </header>
         {loading && !data ? (
           <div data-part="loading" aria-hidden="true" className="flex flex-col gap-3">
@@ -120,23 +131,23 @@ export function RankingPage() {
           </div>
         ) : (
           <>
-            <Ranking
-              id="zone-map"
-              title="Mapa das zonas"
-              description={`Cada zona com casos é um ponto, do tamanho da quantidade; as ${TOP} primeiras estão numeradas. Clicar num ponto abre a zona no mapa.`}
-            >
+            <Ranking id="zone-map" title={t('ranking.map.title')} description={t('ranking.map.description', { count: TOP })}>
               <RankingMap zones={points} onSelect={openZone} />
             </Ranking>
 
-            <Ranking id="top-pluralities" title={`Top ${TOP} pluralidades`} description="Os casos com mais inscrições da mesma pessoa.">
-              <Table caption={`Os ${TOP} casos com mais inscrições`} size="small">
+            <Ranking
+              id="top-pluralities"
+              title={t('ranking.pluralities.title', { count: TOP })}
+              description={t('ranking.pluralities.description')}
+            >
+              <Table caption={t('ranking.pluralities.caption', { count: TOP })} size="small">
                 <thead>
                   <tr>
                     <TableHeadCell numeric>#</TableHeadCell>
-                    <TableHeadCell>Caso</TableHeadCell>
-                    <TableHeadCell numeric>Inscrições</TableHeadCell>
-                    <TableHeadCell>Falha</TableHeadCell>
-                    <TableHeadCell>Zona</TableHeadCell>
+                    <TableHeadCell>{t('ranking.columns.case')}</TableHeadCell>
+                    <TableHeadCell numeric>{t('ranking.columns.registrations')}</TableHeadCell>
+                    <TableHeadCell>{t('ranking.columns.failure')}</TableHeadCell>
+                    <TableHeadCell>{t('ranking.columns.zone')}</TableHeadCell>
                   </tr>
                 </thead>
                 <tbody>
@@ -146,10 +157,10 @@ export function RankingPage() {
                       <TableCell>
                         <CaseLink id={summary.id} />
                       </TableCell>
-                      <TableCell numeric>{summary.registrations}</TableCell>
+                      <TableCell numeric>{formatNumber(summary.registrations)}</TableCell>
                       <TableCell>{failure(summary)}</TableCell>
                       <TableCell className="text-sm">
-                        {summary.stateAbbr} · {summary.zoneName}
+                        {summary.stateAbbr} · {zoneName(summary)}
                       </TableCell>
                     </tr>
                   ))}
@@ -157,16 +168,16 @@ export function RankingPage() {
               </Table>
             </Ranking>
 
-            <Ranking id="reach" title="Abrangência" description="Os casos espalhados por mais UFs e zonas eleitorais.">
-              <Table caption="Os casos em mais UFs e zonas" size="small">
+            <Ranking id="reach" title={t('ranking.reach.title')} description={t('ranking.reach.description')}>
+              <Table caption={t('ranking.reach.caption')} size="small">
                 <thead>
                   <tr>
                     <TableHeadCell numeric>#</TableHeadCell>
-                    <TableHeadCell>Caso</TableHeadCell>
-                    <TableHeadCell numeric>UFs</TableHeadCell>
-                    <TableHeadCell numeric>Zonas</TableHeadCell>
-                    <TableHeadCell numeric>Inscrições</TableHeadCell>
-                    <TableHeadCell>Falha</TableHeadCell>
+                    <TableHeadCell>{t('ranking.columns.case')}</TableHeadCell>
+                    <TableHeadCell numeric>{t('ranking.columns.states')}</TableHeadCell>
+                    <TableHeadCell numeric>{t('ranking.columns.zones')}</TableHeadCell>
+                    <TableHeadCell numeric>{t('ranking.columns.registrations')}</TableHeadCell>
+                    <TableHeadCell>{t('ranking.columns.failure')}</TableHeadCell>
                   </tr>
                 </thead>
                 <tbody>
@@ -178,7 +189,7 @@ export function RankingPage() {
                       </TableCell>
                       <TableCell numeric>{summary.states}</TableCell>
                       <TableCell numeric>{summary.zones}</TableCell>
-                      <TableCell numeric>{summary.registrations}</TableCell>
+                      <TableCell numeric>{formatNumber(summary.registrations)}</TableCell>
                       <TableCell>{failure(summary)}</TableCell>
                     </tr>
                   ))}
@@ -186,17 +197,17 @@ export function RankingPage() {
               </Table>
             </Ranking>
 
-            <Ranking id="zones" title="Zonas eleitorais" description="As zonas com mais casos (pela zona da primeira inscrição).">
-              <Table caption="Zonas eleitorais com mais casos" size="small">
+            <Ranking id="zones" title={t('ranking.zones.title')} description={t('ranking.zones.description')}>
+              <Table caption={t('ranking.zones.caption')} size="small">
                 <thead>
                   <tr>
                     <TableHeadCell numeric>#</TableHeadCell>
-                    <TableHeadCell>Zona</TableHeadCell>
-                    <TableHeadCell numeric>Casos</TableHeadCell>
-                    <TableHeadCell numeric>Pluralidades</TableHeadCell>
-                    <TableHeadCell numeric>Inscrições</TableHeadCell>
+                    <TableHeadCell>{t('ranking.columns.zone')}</TableHeadCell>
+                    <TableHeadCell numeric>{t('ranking.columns.cases')}</TableHeadCell>
+                    <TableHeadCell numeric>{t('ranking.columns.pluralities')}</TableHeadCell>
+                    <TableHeadCell numeric>{t('ranking.columns.registrations')}</TableHeadCell>
                     <TableHeadCell>
-                      <span className="sr-only">No mapa</span>
+                      <span className="sr-only">{t('ranking.columns.onMap')}</span>
                     </TableHeadCell>
                   </tr>
                 </thead>
@@ -205,7 +216,7 @@ export function RankingPage() {
                     <tr key={zone.zoneId}>
                       <TableCell numeric>{index + 1}</TableCell>
                       <TableCell className="text-sm">
-                        {zone.stateAbbr} · {zone.zoneName}
+                        {zone.stateAbbr} · {zoneName(zone)}
                       </TableCell>
                       <TableCell numeric>{formatNumber(zone.cases)}</TableCell>
                       <TableCell numeric>{formatNumber(zone.pluralities)}</TableCell>
@@ -218,7 +229,8 @@ export function RankingPage() {
                           className="inline-flex items-center gap-1 text-sm font-bold text-primary-ink underline"
                         >
                           <MapPinIcon weight="bold" aria-hidden="true" />
-                          Ver no mapa<span className="sr-only">: {zone.zoneName}</span>
+                          {t('ranking.viewOnMap')}
+                          <span className="sr-only">: {zoneName(zone)}</span>
                         </Link>
                       </TableCell>
                     </tr>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { initialFilters } from '../domain/filters'
 import type { FilterOptions, AppliedFilters } from '../domain/types'
 import { FailureSelect } from '../layout/FailureSelect'
@@ -12,6 +13,7 @@ type Props = { filters: FilterOptions; applied: AppliedFilters; onApply: (filter
  * applied they hold on the map, the legend, the Dashboard, the Análise and the Casos page.
  */
 export function FiltersPanel({ filters, applied, onApply }: Props) {
+  const { t } = useTranslation('map')
   const defaults = initialFilters(filters)
   const [values, setValues] = useState(applied)
   const pending = JSON.stringify(values) !== JSON.stringify(applied)
@@ -27,23 +29,23 @@ export function FiltersPanel({ filters, applied, onApply }: Props) {
     >
       <FailureSelect value={values.failures} onChange={(failures) => setValues({ ...values, failures })} />
       <Slider
-        label="Pontuação da face"
+        label={t('filters.faceScore')}
         min={filters.faceScore.limits.min}
         max={filters.faceScore.limits.max}
         value={values.face}
         onChange={(face: [number, number]) => setValues({ ...values, face })}
-        thumbLabels={['mínima', 'máxima']}
+        thumbLabels={[t('filters.minimum'), t('filters.maximum')]}
       />
       <Slider
-        label="Pontuação das digitais"
+        label={t('filters.fingerprintScore')}
         min={filters.fingerprintScore.limits.min}
         max={filters.fingerprintScore.limits.max}
         value={values.fingerprints}
         onChange={(fingerprints: [number, number]) => setValues({ ...values, fingerprints })}
-        thumbLabels={['mínima', 'máxima']}
+        thumbLabels={[t('filters.minimum'), t('filters.maximum')]}
       />
       <Slider
-        label="Número de digitais"
+        label={t('filters.fingerprintCount')}
         min={filters.fingerprintCount.limits.min}
         max={filters.fingerprintCount.limits.max}
         value={values.fingerprintCount}
@@ -60,13 +62,13 @@ export function FiltersPanel({ filters, applied, onApply }: Props) {
             onApply(defaults)
           }}
         >
-          Limpar todos
+          {t('filters.clear')}
         </Button>
         <Button type="submit" disabled={!pending} className="ml-auto">
-          Aplicar
+          {t('filters.apply')}
         </Button>
       </div>
-      <output className="text-sm text-muted-foreground">{pending ? 'Há mudanças ainda não aplicadas.' : 'Filtros aplicados.'}</output>
+      <output className="text-sm text-muted-foreground">{pending ? t('filters.pending') : t('filters.applied')}</output>
     </form>
   )
 }

@@ -1,12 +1,26 @@
-import type { LayerDisplay } from './types'
+import i18n from '../i18n'
+import type { LayerDisplay, LayerId, LegendItem } from './types'
 
 /** The displays of the Ocorrências layer in the legend, in legend order: the zones as points, or the areas. */
-export const DISPLAYS: readonly { value: LayerDisplay; label: string }[] = [
-  { value: 'points', label: 'Pontos' },
-  { value: 'cluster', label: 'Agrupamento' },
-  { value: 'heat', label: 'Mapa de calor' },
-  { value: 'shape', label: 'Áreas' },
-]
+export const DISPLAYS: readonly LayerDisplay[] = ['points', 'cluster', 'heat', 'shape']
+
+/** A display's name in the current language. */
+export const displayLabel = (display: LayerDisplay) => i18n.t(`map:displays.${display}`)
+
+/** A legend layer's title in the current language. */
+export const layerTitle = (id: LayerId) => i18n.t(`map:layers.${id}.title`)
+
+/** A legend layer's note in the current language: the Ocorrências one, the re-enrollment one, or none (the offices). */
+export function layerNote(id: LayerId): string | undefined {
+  if (id === 'offices') return undefined
+  return id === 'occurrences' ? i18n.t('map:layers.occurrences.note') : i18n.t('map:layers.reenrollmentNote')
+}
+
+/** The color of the offices in the legend. */
+export const OFFICE_COLOR = '#2D3776'
+
+/** The legend of the offices layer: a single item. */
+export const officeItems = (): LegendItem[] => [{ label: i18n.t('map:legend.office'), color: OFFICE_COLOR, registrations: 0 }]
 
 /** The color of the aggregated points (cluster). */
 export const CLUSTER_COLOR = '#39E388'

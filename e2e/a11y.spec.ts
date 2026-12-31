@@ -580,3 +580,56 @@ test('the digitais page shows the collection quality: histogram, by area and the
   await expect(areas).toHaveCount(7, { timeout: 30000 })
   expect(await page.evaluate(() => localStorage.getItem('biometria-eleitoral:quality:filters'))).toContain('"level":"state"')
 })
+
+test.describe('in English', () => {
+  test.use({ locale: 'en-US' })
+
+  test('the browser language picks English; the switch goes to Portuguese and keeps the choice', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
+    await expect(page).toHaveTitle('Electoral Biometrics')
+    const languages = page.getByRole('group', { name: 'Language' })
+    await expect(languages.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Summary' })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Map level' })).toHaveText('Brazil')
+    await openTab(page, 'Legend')
+    await expect(page.getByRole('checkbox', { name: 'Occurrences' })).toBeChecked()
+    // As in the panel tests: the report loaded and the panel done fading in, before axe reads the contrast.
+    await page.mouse.move(0, 0)
+    await expect(page.locator('#side-panel [aria-busy="true"]')).toHaveCount(0, { timeout: 30000 })
+    await page.waitForFunction(() =>
+      (document.getElementById('side-panel')?.getAnimations({ subtree: true }) ?? []).every(({ playState }) => playState !== 'running'),
+    )
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+
+    await languages.getByRole('button', { name: 'Português' }).click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR')
+    await expect(page.getByRole('navigation', { name: 'Páginas' }).getByRole('link', { name: 'Resumo' })).toBeVisible()
+    await expect(page.getByRole('checkbox', { name: 'Ocorrências' })).toBeChecked()
+    await page.reload()
+    await expect(page.getByRole('group', { name: 'Idioma' }).getByRole('button', { name: 'Português' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  for (const [path, heading] of [
+    ['/resumo', 'Summary'],
+    ['/casos', 'Cases'],
+    ['/ranking', 'Ranking'],
+    ['/digitais', 'Fingerprints'],
+  ] as const) {
+    test(`the ${path} page in English, with no Portuguese left and no axe violations`, async ({ page }) => {
+      await page.goto(path)
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 }).first()).toContainText(heading)
+      await page.waitForLoadState('networkidle')
+      // Accented words are a sign of untranslated text; names of people, states and municipalities are excluded.
+      const text = await page.getByRole('main').innerText()
+      const leftovers = (text.match(/\b(de|da|do|dos|das|não|são|eleitores|inscrições|zona|casos?)\b/gi) ?? []).filter(
+        (word) => !/^(da|de|do|dos|das)$/i.test(word),
+      )
+      expect(leftovers).toEqual([])
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    })
+  }
+})

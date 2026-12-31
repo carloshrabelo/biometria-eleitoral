@@ -1,10 +1,11 @@
-import { goodFingers, QUALITY_VERDICTS, type QualityVerdict } from '../domain/biometrics'
+import { goodFingers, QUALITY_VERDICT_ORDER, type QualityVerdict } from '../domain/biometrics'
 import type { QualityRecord } from '../data/qualityRecords'
+import i18n from '../i18n'
+import { placeName } from '../i18n/places'
 
 /** The quality of the collections of an area (a region, a state or a zone). */
 export type AreaQuality = {
   key: string
-  label: string
   registrations: number
   faceAverage: number
   goodFingersAverage: number
@@ -17,31 +18,40 @@ export type AreaQuality = {
 
 export type AreaLevel = 'region' | 'state' | 'zone'
 
-const AREA: Record<AreaLevel, (record: QualityRecord) => [key: string, label: string]> = {
-  region: (record) => [record.regionId, record.regionName],
-  state: (record) => [record.stateId, record.stateAbbr],
-  zone: (record) => [record.zoneId, `${record.zoneLabel}/${record.stateAbbr}`],
+/** An area of the grouping: its totals and one of its registrations, to name it. */
+export type AreaRow = AreaQuality & { level: AreaLevel; sample: QualityRecord }
+
+const AREA_KEY: Record<AreaLevel, (record: QualityRecord) => string> = {
+  region: (record) => record.regionId,
+  state: (record) => record.stateId,
+  zone: (record) => record.zoneId,
+}
+
+/** The area's name in the current language, from one of its registrations: read at render time, never kept. */
+export function areaName({ level, sample }: Pick<AreaRow, 'level' | 'sample'>) {
+  if (level === 'region') return placeName({ kind: 'region', id: sample.regionId, name: sample.regionName })
+  if (level === 'state') return sample.stateAbbr
+  return `${i18n.t('common:zoneOfMunicipality', { number: sample.zoneNumber, municipality: sample.municipality })}/${sample.stateAbbr}`
 }
 
 const round = (value: number) => Math.round(value * 10) / 10
-const emptyVerdicts = () =>
-  Object.fromEntries(Object.keys(QUALITY_VERDICTS).map((verdict) => [verdict, 0])) as Record<QualityVerdict, number>
+const emptyVerdicts = () => Object.fromEntries(QUALITY_VERDICT_ORDER.map((verdict) => [verdict, 0])) as Record<QualityVerdict, number>
 
 /** The registrations grouped by area, the worst first (the largest share to re-enroll). */
-export function qualityByArea(records: QualityRecord[], level: AreaLevel): AreaQuality[] {
-  const areas = new Map<string, { label: string; records: QualityRecord[] }>()
+export function qualityByArea(records: QualityRecord[], level: AreaLevel): AreaRow[] {
+  const areas = new Map<string, QualityRecord[]>()
   for (const record of records) {
-    const [key, label] = AREA[level](record)
-    const area = areas.get(key) ?? areas.set(key, { label, records: [] }).get(key)!
-    area.records.push(record)
+    const key = AREA_KEY[level](record)
+    const area = areas.get(key) ?? areas.set(key, []).get(key)!
+    area.push(record)
   }
   return [...areas]
-    .map(([key, { label, records: group }]) => summarize(key, label, group))
+    .map(([key, group]): AreaRow => ({ ...summarize(key, group), level, sample: group[0] }))
     .sort((a, b) => b.reenrollPercent - a.reenrollPercent || b.registrations - a.registrations)
 }
 
 /** The totals of a set of registrations. */
-export function summarize(key: string, label: string, records: QualityRecord[]): AreaQuality {
+export function summarize(key: string, records: QualityRecord[]): AreaQuality {
   const verdicts = emptyVerdicts()
   let face = 0
   let good = 0
@@ -57,7 +67,6 @@ export function summarize(key: string, label: string, records: QualityRecord[]):
   const count = records.length || 1
   return {
     key,
-    label,
     registrations: records.length,
     faceAverage: round(face / count),
     goodFingersAverage: round(good / count),

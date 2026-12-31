@@ -1,10 +1,12 @@
 import { ArrowBendLeftUpIcon, ArrowBendRightDownIcon, XIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Totals } from '../domain/types'
 import { formatNumber } from '../lib/format'
 import { Button, IconButton } from '../puniui/components/ui/button'
 import * as Biometrics from '../biometrics/Icon'
-import { type Area, AREA_KIND_LABELS } from './drillDown'
+import { placeName } from '../i18n/places'
+import type { Area } from './drillDown'
 
 type Props = {
   area: Area
@@ -21,6 +23,7 @@ type Props = {
  * actions. Opens with focus on it; Esc closes it.
  */
 export function AreaPopup({ area, totals, onDrillDown, onDrillUp, onClose }: Props) {
+  const { t } = useTranslation('map')
   const titleId = useId()
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -29,9 +32,9 @@ export function AreaPopup({ area, totals, onDrillDown, onDrillUp, onClose }: Pro
   }, [])
 
   const rows = [
-    { kind: 'faceAndFingerprint', label: 'Face e digital', value: totals.faceAndFingerprint },
-    { kind: 'fingerprint', label: 'Digital', value: totals.fingerprint },
-    { kind: 'face', label: 'Face', value: totals.face },
+    { kind: 'faceAndFingerprint', label: t('measures.faceAndFingerprint'), value: totals.faceAndFingerprint },
+    { kind: 'fingerprint', label: t('measures.fingerprint'), value: totals.fingerprint },
+    { kind: 'face', label: t('measures.face'), value: totals.face },
   ] as const
 
   return (
@@ -51,19 +54,19 @@ export function AreaPopup({ area, totals, onDrillDown, onDrillUp, onClose }: Pro
     >
       <div className="flex items-center gap-2 py-1 pr-1 pl-4">
         <h2 id={titleId} className="m-0 flex-1 text-base text-balance">
-          <span className="font-normal text-muted-foreground">{AREA_KIND_LABELS[area.kind]}:</span> {area.name}
+          <span className="font-normal text-muted-foreground">{t(`popup.kind.${area.kind}`)}:</span> {placeName(area)}
         </h2>
-        <IconButton size="small" label="Fechar" onClick={onClose} icon={<XIcon weight="bold" />} />
+        <IconButton size="small" label={t('popup.close')} onClick={onClose} icon={<XIcon weight="bold" />} />
       </div>
 
       <div className="grid grid-cols-[1fr_auto] gap-3 px-4 pb-3">
         <dl className="m-0 flex flex-col justify-center gap-3 rounded-xl bg-muted p-3">
           <div>
-            <dt className="text-xs text-muted-foreground"># Total de eleitores</dt>
+            <dt className="text-xs text-muted-foreground">{t('popup.totalVoters')}</dt>
             <dd className="m-0 font-display text-xl font-bold tabular-nums">{formatNumber(totals.totalVoters)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground"># Abaixo dos parâmetros</dt>
+            <dt className="text-xs text-muted-foreground">{t('popup.belowThresholds')}</dt>
             <dd className="m-0 font-display text-xl font-bold tabular-nums">{formatNumber(totals.belowThresholds)}</dd>
           </div>
         </dl>
@@ -83,7 +86,7 @@ export function AreaPopup({ area, totals, onDrillDown, onDrillUp, onClose }: Pro
 
       <div className="flex justify-between border-t-2 border-border px-2 py-1">
         <Button variant="ghost" size="small" disabled={!onDrillUp} onClick={onDrillUp} startIcon={<ArrowBendLeftUpIcon weight="bold" />}>
-          Drill up
+          {t('popup.drillUp')}
         </Button>
         <Button
           variant="ghost"
@@ -92,7 +95,7 @@ export function AreaPopup({ area, totals, onDrillDown, onDrillUp, onClose }: Pro
           onClick={onDrillDown}
           endIcon={<ArrowBendRightDownIcon weight="bold" />}
         >
-          Drill down
+          {t('popup.drillDown')}
         </Button>
       </div>
     </dialog>

@@ -16,7 +16,10 @@ import Overlay from 'ol/Overlay'
 import Control from 'ol/control/Control'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CLUSTER_COLOR, HEAT_GRADIENT } from '../domain/displays'
+import { useTranslation } from 'react-i18next'
+import { CLUSTER_COLOR, HEAT_GRADIENT, layerTitle } from '../domain/displays'
+import i18n from '../i18n'
+import { placeName } from '../i18n/places'
 import { layerAtLevel } from '../domain/filters'
 import type { LayerId } from '../domain/types'
 import { useApp } from '../store/useApp'
@@ -182,7 +185,7 @@ const occurrenceRadius = (value: number, largest: number, lowerLevel: boolean) =
 const occurrencesOf = ({ duplicates, pluralities }: Pick<Office, 'duplicates' | 'pluralities'>) => duplicates + pluralities
 
 /** The tooltip of a zone's pie: where the pointer is (px in the map), the zone, the layer and the slices. */
-type PieTip = { x: number; y: number; zone: string; layer: string; slices: { color: string; value: number; label: string }[] }
+type PieTip = { x: number; y: number; zone: string; layer: LayerId; slices: { color: string; value: number; label: string }[] }
 
 /** A zone's pie: the slices in the legend colours, with a light border. Drawn by hand on the OpenLayers canvas. */
 function pieStyle(slices: { color: string; value: number }[], radius: number, halo: Rgb) {
@@ -312,6 +315,7 @@ export function MapView() {
   const navigate = useApp((state) => state.navigate)
   const selectArea = useApp((state) => state.selectArea)
   const framing = useApp((state) => state.framing)
+  const { t } = useTranslation(['map', 'common'])
   const { targetRef, map } = useMap(baseMap)
   useCaseZonesLayer(map)
   const state = useRef({
@@ -408,7 +412,7 @@ export function MapView() {
         const region = area(feature) as Region
         // After the drill down, the regions are hidden: the region's states take its place.
         if (current.kind !== 'country') return undefined
-        return styleOf(feature, colors!, highlightOf(region, 'normal'), isHovered(region), region.name)
+        return styleOf(feature, colors!, highlightOf(region, 'normal'), isHovered(region), placeName(region))
       },
     })
     const states = new VectorLayer({
@@ -486,8 +490,8 @@ export function MapView() {
       const item = zones.byKey[indicator].get(zoneId)
       if (!item) return undefined
       const slices = [
-        { color: REENROLL_COLOR, value: item.reenroll, label: 'Recadastrar' },
-        { color: KEEP_COLOR, value: item.keep, label: 'Não recadastrar' },
+        { color: REENROLL_COLOR, value: item.reenroll, label: i18n.t('map:slices.reenroll') },
+        { color: KEEP_COLOR, value: item.keep, label: i18n.t('map:slices.keep') },
       ]
       return { slices, radius: pieRadius(item.reenroll, zones.largest[indicator]) }
     }
@@ -589,8 +593,7 @@ export function MapView() {
           const inside = members(feature)
           if (inside && inside.length !== 1) return undefined
           const zone = area(inside ? inside[0] : feature) as Office
-          const layerTitle = state.current.legend.find((layer) => layer.id === 'occurrences')?.title ?? ''
-          return { x, y, zone: zone.name, layer: layerTitle, slices: zoneSlices(zone) }
+          return { x, y, zone: placeName(zone), layer: 'occurrences', slices: zoneSlices(zone) }
         },
         { layerFilter: (layer) => layer === occurrencePoints || layer === occurrenceCluster },
       )
@@ -600,8 +603,8 @@ export function MapView() {
         (feature): PieTip | undefined => {
           const measures = state.current.occurrenceAreas.get(String(feature.get('id')))
           if (!measures?.occurrences) return undefined
-          const layerTitle = state.current.legend.find((layer) => layer.id === 'occurrences')?.title ?? ''
-          return { x, y, zone: String(feature.get('name')), layer: layerTitle, slices: zoneSlices(measures) }
+          // An area below the level (a region or a state) or, in a state, a municipality (it has no kind).
+          return { x, y, zone: placeName(area(feature)), layer: 'occurrences', slices: zoneSlices(measures) }
         },
         { layerFilter: (layer) => layer === thematic.occurrences },
       )
@@ -614,8 +617,7 @@ export function MapView() {
           const target = area(feature)
           const pie = id && target.kind === 'office' ? pieOf(id, target.id) : undefined
           if (!id || !pie) return undefined
-          const layerTitle = state.current.legend.find((layer) => layer.id === id)?.title ?? ''
-          return { x, y, zone: target.name, layer: layerTitle, slices: pie.slices }
+          return { x, y, zone: placeName(target), layer: id, slices: pie.slices }
         },
         { layerFilter: (layer) => Object.values(thematic).some((legendLayer) => legendLayer === layer) },
       )
@@ -748,6 +750,14 @@ export function MapView() {
     })
   }, [layers, legend, lowerLevel])
 
+  // A new language: the labels drawn on the canvas (the regions' names) are drawn again.
+  useEffect(() => {
+    if (!layers) return
+    const onChange = () => redraw(layers)
+    i18n.on('languageChanged', onChange)
+    return () => i18n.off('languageChanged', onChange)
+  }, [layers])
+
   // The office in the Análise tab is highlighted on the map.
   useEffect(() => {
     state.current.office = office && keyOf(office)
@@ -799,7 +809,7 @@ export function MapView() {
     return totalsFromGroups(row?.reenrollment ?? { faceOnly: 0, fingerprintOnly: 0, both: 0, none: 0 })
   }
   return (
-    <section data-component="MapView" data-level={level.kind} aria-label="Mapa" className="relative min-w-0 flex-1">
+    <section data-component="MapView" data-level={level.kind} aria-label={t('common:nav.map')} className="relative min-w-0 flex-1">
       <div data-part="ol-target" ref={targetRef} className="absolute inset-0" onPointerLeave={() => setPieTip(undefined)} />
       {pieTip && (
         // The values of the pie under the pointer. A mouse aid: the same numbers are in the legend and the Análise, so
@@ -811,7 +821,7 @@ export function MapView() {
           style={{ left: pieTip.x, top: pieTip.y }}
         >
           <p className="m-0 font-bold">{pieTip.zone}</p>
-          <p className="m-0 mb-1 text-xs text-muted-foreground">{pieTip.layer}</p>
+          <p className="m-0 mb-1 text-xs text-muted-foreground">{layerTitle(pieTip.layer)}</p>
           <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
             {pieTip.slices.map(({ label, color, value }) => {
               const total = pieTip.slices.reduce((sum, slice) => sum + slice.value, 0)
@@ -835,7 +845,7 @@ export function MapView() {
           data-part="loading"
           className="pointer-events-none absolute top-3 left-1/2 z-10 -translate-x-1/2 rounded-full border-2 border-border bg-card px-3 py-1.5 text-sm font-semibold shadow-lg"
         >
-          <Spinner size="small" label="Carregando os dados do mapa…" />
+          <Spinner size="small" label={t('map.loading')} />
         </div>
       )}
       {createPortal(<MapControls map={map} onFit={() => map && layers && fitLevel(map, layers, level, 400)} />, controls)}

@@ -1,0 +1,71 @@
+import type pt from '../pt/analysis'
+import type { Messages } from '../../types'
+
+/** English texts of the analysis namespace: the same keys as the Portuguese one (the compiler checks). */
+export default {
+  picker: {
+    state: 'State',
+    zone: 'Electoral zone',
+    chooseState: 'Choose the state',
+    loadingZones: 'Loading the zones…',
+    searchZone: 'Search the zone',
+    searchLabel: 'Search electoral zone',
+    noZones: 'No zone found',
+  },
+  pager: {
+    previous: 'Previous duplicate',
+    next: 'Next duplicate',
+    duplicate: 'Duplicate',
+    plurality: 'Plurality',
+    of: 'of {{total}}',
+    registrations_one: '{{count}} registration of the same person',
+    registrations_other: '{{count}} registrations of the same person',
+  },
+  empty: {
+    noneWithFilters: 'No occurrences with these filters',
+    zoneOutsideFilters: 'Zone outside the filters',
+    noZonePasses: 'No zone in {{state}} passes the applied filters. Adjust or clear the filters to analyze.',
+    thisState: 'this state',
+    zoneFiltered: '{{zone}} does not pass the applied filters. Adjust or clear the filters to see its occurrences.',
+    zoneWithoutMatches: '{{zone}} has no occurrences with the applied filters. Adjust or clear the filters to see more.',
+    adjustFilters: 'Adjust the filters',
+    clearFilters: 'Clear the filters',
+    noOccurrences: 'No occurrences in this zone',
+    noOccurrencesText: '{{zone}} has no duplicates or pluralities. Choose another zone to analyze.',
+    chooseZone: 'Choose an electoral zone',
+    chooseZoneText: 'Search the zone above or click an electoral office on the map.',
+    chooseStateAndZoneText: 'Choose the state and the zone above, or click an electoral office on the map.',
+  },
+  loading: "Fetching the zone's occurrences…",
+  zoneTag: 'Pin ',
+  registration: {
+    pin: 'Pin the first person to the top',
+    municipality: 'Municipality',
+    zone: 'Zone',
+    status: 'Status',
+    voterId: 'Voter ID',
+    hiddenDigits: ' (last 4 digits hidden)',
+  },
+  values: {
+    collection: 'Collection',
+    value: 'Value',
+    face: 'Face',
+    finger: '{{hand}} {{finger}}',
+  },
+  fingers: { thumb: 'thumb', index: 'index finger', middle: 'middle finger', ring: 'ring finger', little: 'little finger' },
+  hands: { left: 'Left', right: 'Right' },
+  similarity: {
+    matched: '{{matched}} of 10 fingers matched · similarity {{score}}',
+    face: 'face {{face}} · simulated values',
+    caption: 'Similarity to the reference registration',
+    match: 'matched',
+    noMatch: 'did not match',
+  },
+  comparison: {
+    label: 'Comparison of {{name}}',
+    similarity: 'Similarity',
+    signature: 'Signature',
+    reference: "Comparison reference: the other registrations' biometrics are compared with this one's.",
+  },
+  signature: 'Signature of {{name}} (illustrative)',
+} satisfies Messages<typeof pt>

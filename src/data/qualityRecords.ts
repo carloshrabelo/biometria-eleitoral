@@ -16,7 +16,9 @@ export type QualityRecord = {
   firstSex?: Sex
   sameName: boolean
   zoneId: string
-  zoneLabel: string
+  /** The zone's number and municipality (shown as t('common:zoneOfMunicipality')). */
+  zoneNumber: number
+  municipality: string
   stateId: string
   stateAbbr: string
   regionId: string
@@ -48,7 +50,8 @@ export function qualityRecords(offices: Offices): QualityRecord[] {
           firstSex: first.sex,
           sameName: index > 0 && registration.name.toLowerCase() === first.name.toLowerCase(),
           zoneId: zone.id,
-          zoneLabel: `${zone.number}ª Zona · ${offices.municipalityName(zone.municipalityId)}`,
+          zoneNumber: zone.number,
+          municipality: offices.municipalityName(zone.municipalityId),
           stateId: zone.stateId,
           stateAbbr: state?.abbr ?? '',
           regionId: region?.id ?? '',

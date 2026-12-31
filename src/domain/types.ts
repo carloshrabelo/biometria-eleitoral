@@ -6,10 +6,10 @@ import type { Sex, VoterStatus } from '../data/schema'
  * follow later (see "Fundação" in the TODO).
  */
 
-/** A base map of the "Mapa de fundo" panel. */
 /** The base maps the map can draw (src/map/config.ts). */
 export type BaseMapId = 'streets' | 'humanitarian' | 'relief' | 'topographic' | 'satellite' | 'light' | 'dark'
-export type BaseMap = { id: BaseMapId; label: string; description: string }
+/** A base map of the "Mapa de fundo" panel; its name and description come from the texts (map:baseMaps). */
+export type BaseMap = { id: BaseMapId }
 
 /** A class in a layer's legend: the color (or a CSS gradient), what it means and how many voters are in it. */
 export type LegendItem = { label: string; color: string; registrations: number }
@@ -23,15 +23,14 @@ export type LayerId = 'offices' | 'face-or-fingerprint' | 'face-and-fingerprint'
 /**
  * A layer of the "Legenda" panel. The thematic ones are a copy of the level's shapes, overlaid and painted by the
  * classes (`items`); the same configuration applies on the levels below. `opacity` from 0 to 100. The list order is the
- * map's: the first one is on top.
+ * map's: the first one is on top. The title and the note come from the texts, in the current language (`layerTitle`,
+ * `layerNote` in src/domain/displays.ts).
  */
 export type LegendLayer = {
   id: LayerId
-  title: string
   visible: boolean
   opacity: number
   items: LegendItem[]
-  note?: string
   /** Only in the Ocorrências layer: the zones as points (each one, clustered or as heat) or the areas. */
   display?: LayerDisplay
 }
@@ -79,7 +78,8 @@ export type AnalysisRegistration = {
   name: string
   stateAbbr: string
   municipality: string
-  zoneLabel: string
+  /** The electoral zone's number (shown as t('common:zone')). */
+  zoneNumber?: number
   /** The electoral zone code and where its pin sits on the map (lon, lat). */
   zoneId: string
   coordinate?: [number, number]

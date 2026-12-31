@@ -9,6 +9,7 @@ import { panelData } from '../mocks/panelData'
 import { FiltersPanel } from '../panels/FiltersPanel'
 import { PanelContent } from '../panels/PanelContent'
 import { useApp } from '../store/useApp'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Runs the action another page left for the map (src/map/mapAction.ts), then removes it: "Ver no mapa" on a case
@@ -31,6 +32,7 @@ function useMapAction() {
  * localStorage: the drill-down level and the breadcrumb come back on the next visit, not from the URL.
  */
 export function MapPage() {
+  const { t } = useTranslation()
   useMapAction()
   const tab = useApp((state) => state.tab)
   const panelOpen = useApp((state) => state.panelOpen)
@@ -57,7 +59,7 @@ export function MapPage() {
             open: filtersOpen,
             onOpenChange: openFilters,
             count: activeFilters,
-            countLabel: `${activeFilters} ${activeFilters === 1 ? 'aplicado' : 'aplicados'}`,
+            countLabel: t('panels.filtersApplied', { count: activeFilters }),
             content: <FiltersPanel filters={panelData.filters} applied={filters} onApply={applyFilters} />,
           }}
         >

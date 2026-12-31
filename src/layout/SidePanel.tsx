@@ -1,5 +1,6 @@
 import { XIcon } from '@phosphor-icons/react'
 import { type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { IconButton } from '../puniui/components/ui/button'
 import { Badge } from '../puniui/components/ui/badge'
 import { cn } from '../puniui/lib/utils'
@@ -32,6 +33,7 @@ export type SidePanelProps = {
  * Keyboard: the tabs follow the ARIA tabs pattern (arrows, Home and End switch tabs; Enter or space toggles).
  */
 export function SidePanel({ active, open, onActiveChange, onOpenChange, children, filters }: SidePanelProps) {
+  const { t } = useTranslation()
   const current = PANELS.find(({ id }) => id === active) ?? PANELS[0]
 
   // Esc inside the filters drawer closes it and gives the focus back to the button.
@@ -72,7 +74,7 @@ export function SidePanel({ active, open, onActiveChange, onOpenChange, children
       data-component="SidePanel"
       data-open={open}
       data-active={active}
-      aria-label="Painel lateral"
+      aria-label={t('panels.side')}
       className="relative z-20 flex shrink-0 max-md:absolute max-md:inset-y-0 max-md:right-0"
     >
       {/* Tabs stuck to the panel's edge (or the screen's, with the panel collapsed), with no bar behind: the column is
@@ -80,8 +82,8 @@ export function SidePanel({ active, open, onActiveChange, onOpenChange, children
       <div data-part="rail" className="absolute top-0 right-full flex flex-col overflow-hidden rounded-bl-2xl shadow-lg">
         {/* The tab list holds only tabs; with `contents`, its buttons go straight into the column and `order` puts
             Filtros (not a tab) in its former position, after Legenda. */}
-        <div data-part="tabs" role="tablist" aria-label="Painéis" aria-orientation="vertical" className="contents">
-          {PANELS.map(({ id, label, icon: PanelIcon }, index) => (
+        <div data-part="tabs" role="tablist" aria-label={t('panels.tabs')} aria-orientation="vertical" className="contents">
+          {PANELS.map(({ id, icon: PanelIcon }, index) => (
             <button
               style={{ order: index < FILTERS_ORDER ? index : index + 1 }}
               key={id}
@@ -103,7 +105,7 @@ export function SidePanel({ active, open, onActiveChange, onOpenChange, children
               )}
             >
               <PanelIcon size={24} weight="fill" aria-hidden="true" />
-              {label}
+              {t(`panels.${id}`)}
             </button>
           ))}
         </div>
@@ -126,7 +128,7 @@ export function SidePanel({ active, open, onActiveChange, onOpenChange, children
             <Badge content={filters.count}>
               <FILTERS.icon size={24} weight="fill" aria-hidden="true" />
             </Badge>
-            {FILTERS.label}
+            {t('panels.filters')}
             {filters.count > 0 && <span className="sr-only"> ({filters.countLabel})</span>}
           </button>
         )}
@@ -151,10 +153,10 @@ export function SidePanel({ active, open, onActiveChange, onOpenChange, children
           <div className="flex h-full w-[min(22rem,calc(100vw-5rem))] flex-col md:w-80">
             <div className="flex items-center gap-2 border-b-2 border-border py-2 pr-2 pl-4">
               <h2 id="filters-title" className="m-0 flex-1 text-lg">
-                {FILTERS.label}
+                {t('panels.filters')}
               </h2>
               <IconButton
-                label="Fechar os filtros"
+                label={t('panels.closeFilters')}
                 size="small"
                 onClick={() => {
                   filters.onOpenChange(false)
@@ -184,7 +186,7 @@ export function SidePanel({ active, open, onActiveChange, onOpenChange, children
       >
         <div className="flex h-full w-[min(22rem,calc(100vw-5rem))] flex-col md:w-96">
           <h2 data-part="title" className="m-0 border-b-2 border-border px-4 py-3 text-lg">
-            {current.label}
+            {t(`panels.${current.id}`)}
           </h2>
           {/* relative: the sr-only (absolute) elements are contained here, without stretching the page. */}
           <div data-part="content" className="pager-viewport relative flex-1 overflow-y-auto p-4">

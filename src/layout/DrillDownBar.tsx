@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { breadcrumb } from '../map/drillDown'
 import { Breadcrumbs } from '../puniui/components/ui/breadcrumbs'
 import { useApp } from '../store/useApp'
@@ -9,17 +10,18 @@ import { useApp } from '../store/useApp'
 export function DrillDownBar() {
   const level = useApp((state) => state.level)
   const navigate = useApp((state) => state.navigate)
+  const { t } = useTranslation()
   const items = breadcrumb(level)
 
   return (
     <section
       data-component="DrillDownBar"
       data-level={level.kind}
-      aria-label="Drill down do mapa"
+      aria-label={t('drillDown.label')}
       className="flex min-h-12 items-center border-b-2 border-border bg-card px-4 py-1.5"
     >
       <Breadcrumbs
-        label="Nível do mapa"
+        label={t('drillDown.track')}
         className="flex-1"
         // The href only identifies the item; navigation goes through the store, with buttons.
         items={items.map(({ label }, index) => ({ label, href: String(index) }))}

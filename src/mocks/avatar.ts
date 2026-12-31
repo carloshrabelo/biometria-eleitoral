@@ -42,7 +42,7 @@ export function registrationLook(caseId: string, registrationId: string, positio
   const hairs = hairsForSex(sex)
   const hair = pick(hairs, `hair-${seed}`)
   // A third of the people start with glasses.
-  const glasses = hashRandom(`tem-oculos-${seed}`) < 0.33 ? pick(GLASSES.default, `glasses-${seed}`) : undefined
+  const glasses = hashRandom(`has-glasses-${seed}`) < 0.33 ? pick(GLASSES.default, `glasses-${seed}`) : undefined
   if (position === 0 || sex !== firstSex || sameName) return { hair, glasses }
   if (hashRandom(`change-${registrationId}`) < 0.5) return { hair: another(hairs, hair, `hair-${registrationId}`), glasses }
   if (!glasses) return { hair, glasses: pick(GLASSES.default, `glasses-${registrationId}`) }

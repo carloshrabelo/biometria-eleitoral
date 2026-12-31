@@ -1,4 +1,5 @@
 import type { VoterStatus } from '../data/schema'
+import i18n from '../i18n'
 
 /**
  * The registration failure a case points to, comparing each registration with the first one:
@@ -9,11 +10,15 @@ import type { VoterStatus } from '../data/schema'
  */
 export type FailureKind = 'system' | 'reenrollment' | 'fraud'
 
-export const FAILURES: Record<FailureKind, { label: string; short: string; severity: number }> = {
-  system: { label: 'Duplicação do sistema', short: 'Sistema', severity: 1 },
-  reenrollment: { label: 'Recadastro', short: 'Recadastro', severity: 2 },
-  fraud: { label: 'Indício de fraude', short: 'Fraude', severity: 3 },
+export const FAILURES: Record<FailureKind, { severity: number }> = {
+  system: { severity: 1 },
+  reenrollment: { severity: 2 },
+  fraud: { severity: 3 },
 }
+
+/** The failure's name in the current language ("Indício de fraude"), and its short form ("Fraude"). */
+export const failureLabel = (failure: FailureKind) => i18n.t(`common:failures.${failure}.label`)
+export const failureShort = (failure: FailureKind) => i18n.t(`common:failures.${failure}.short`)
 
 /** What the rules read from a registration. */
 export type RegistrationFacts = { name: string; voterId: string; status: VoterStatus; zoneId: string }
@@ -50,7 +55,10 @@ export function casePriority(registrations: RegistrationFacts[]): number {
 }
 
 export type PriorityLevel = 'high' | 'medium' | 'low'
-export const PRIORITY_LEVELS: Record<PriorityLevel, string> = { high: 'Alta', medium: 'Média', low: 'Baixa' }
+/** The priority bands, from the most urgent. */
+export const PRIORITY_ORDER: readonly PriorityLevel[] = ['high', 'medium', 'low']
+/** The band's name in the current language ("Alta"). */
+export const priorityLabel = (level: PriorityLevel) => i18n.t(`common:priority.${level}`)
 
 /** The priority band: high from 300 (any fraud), medium from 200 (re-enrollment or a spread system copy), else low. */
 export const priorityLevel = (priority: number): PriorityLevel => (priority >= 300 ? 'high' : priority >= 200 ? 'medium' : 'low')
@@ -58,7 +66,9 @@ export const priorityLevel = (priority: number): PriorityLevel => (priority >= 3
 /** What a case points to after the triage: a failure, or nothing but false matches (the biometrics matched wrongly). */
 export type CaseOutcome = FailureKind | 'falseMatch'
 
-export const FALSE_MATCH = { label: 'Falso duplicado', short: 'Falso duplicado' }
+/** The outcome's name in the current language: the failure's, or "Falso duplicado". */
+export const outcomeLabel = (outcome: CaseOutcome) =>
+  outcome === 'falseMatch' ? i18n.t('common:failures.falseMatch') : failureLabel(outcome)
 
 /**
  * The case without the registrations the analyst marked as false matches (by position; the first one is the reference

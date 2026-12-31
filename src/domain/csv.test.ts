@@ -13,4 +13,8 @@ describe('toCsv', () => {
       ),
     ).toBe('\uFEFFCaso;Nota\r\n1A;"disse ""sim""; ok"\r\n2B;3\r\n')
   })
+
+  it('separates with "," in English, quoting the cells with a comma instead', () => {
+    expect(toCsv(['Case', 'Note'], [['1A', 'yes, ok; fine']], ',')).toBe('\uFEFFCase,Note\r\n1A,"yes, ok; fine"\r\n')
+  })
 })

@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useCaseSummaries } from '../api/hooks'
 import {
   type CaseOutcome,
-  FAILURES,
   type FailureKind,
-  FALSE_MATCH,
-  PRIORITY_LEVELS,
+  failureShort,
+  outcomeLabel,
+  PRIORITY_ORDER,
+  priorityLabel,
   type PriorityLevel,
   priorityLevel,
   reviewedCase,
@@ -16,7 +18,7 @@ import { BarChart } from '../puniui/components/ui/chart/bar-chart'
 import { DonutChart } from '../puniui/components/ui/chart/donut-chart'
 import { Skeleton } from '../puniui/components/ui/skeleton'
 import { Statistic } from '../puniui/components/ui/statistic'
-import { REVIEW_STATUSES, type ReviewStatus, statusOf, useReviews } from '../store/useReviews'
+import { REVIEW_ORDER, reviewLabel, type ReviewStatus, statusOf, useReviews } from '../store/useReviews'
 
 /** The side border of each outcome's number: the same colours as the cards in the Análise. */
 const OUTCOME_BORDERS: Record<CaseOutcome, string> = {
@@ -26,13 +28,7 @@ const OUTCOME_BORDERS: Record<CaseOutcome, string> = {
   falseMatch: 'border-border',
 }
 const OUTCOMES: CaseOutcome[] = ['fraud', 'reenrollment', 'system', 'falseMatch']
-const VOTER_STATUSES: Record<VoterStatus, string> = {
-  REGULAR: 'Regular',
-  CANCELED: 'Cancelado',
-  SUSPENDED: 'Suspenso',
-  RELEASED: 'Liberado',
-  NOT_RELEASED: 'Não liberado',
-}
+const VOTER_STATUSES: VoterStatus[] = ['REGULAR', 'CANCELED', 'SUSPENDED', 'RELEASED', 'NOT_RELEASED']
 const TRIAGE_COLORS = { pending: 'muted', confirmed: 'destructive', systemError: 'chart-2', dismissed: 'success' } as const
 
 /**
@@ -40,6 +36,7 @@ const TRIAGE_COLORS = { pending: 'muted', confirmed: 'destructive', systemError:
  * triage), where the triage stands and the status of the registrations. Every case: the map's filters stay on the map.
  */
 export function SummaryPage() {
+  const { t } = useTranslation(['reports', 'common'])
   const { data, loading } = useCaseSummaries()
   const reviews = useReviews((state) => state.reviews)
   const falseMatches = useReviews((state) => state.falseMatches)
@@ -48,8 +45,8 @@ export function SummaryPage() {
     const cases = data ?? []
     const byOutcome = Object.fromEntries(OUTCOMES.map((outcome) => [outcome, 0])) as Record<CaseOutcome, number>
     const byPriority: Record<PriorityLevel, number> = { high: 0, medium: 0, low: 0 }
-    const byTriage = Object.fromEntries(Object.keys(REVIEW_STATUSES).map((status) => [status, 0])) as Record<ReviewStatus, number>
-    const byVoterStatus = Object.fromEntries(Object.keys(VOTER_STATUSES).map((status) => [status, 0])) as Record<VoterStatus, number>
+    const byTriage = Object.fromEntries(REVIEW_ORDER.map((status) => [status, 0])) as Record<ReviewStatus, number>
+    const byVoterStatus = Object.fromEntries(VOTER_STATUSES.map((status) => [status, 0])) as Record<VoterStatus, number>
     let registrations = 0
     let pluralities = 0
     let severalActive = 0
@@ -94,7 +91,7 @@ export function SummaryPage() {
       matchedAverage: average(matchedSum, compared),
       matched,
       byFailure: (Object.keys(byFailure) as FailureKind[]).map((failure) => ({
-        failure: FAILURES[failure].short,
+        failure,
         fingerprints: average(byFailure[failure].score, byFailure[failure].count),
         face: average(byFailure[failure].face, byFailure[failure].count),
       })),
@@ -102,15 +99,16 @@ export function SummaryPage() {
   }, [data])
 
   const format = (value: number | string) => formatNumber(Number(value))
-  const decimal = (value: number | string) => Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+  const decimal = (value: number | string) => formatNumber(Number(value), { maximumFractionDigits: 1 })
+  const chartTexts = { showTableText: t('chart.showTable'), hideTableText: t('chart.hideTable') }
   const reviewed = numbers.cases - numbers.byTriage.pending
 
   return (
     <main data-component="SummaryPage" className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
         <header>
-          <h1 className="m-0 text-2xl font-bold">Resumo</h1>
-          <p className="m-0 text-sm text-muted-foreground">Todos os casos de duplicidade e pluralidade.</p>
+          <h1 className="m-0 text-2xl font-bold">{t('summary.title')}</h1>
+          <p className="m-0 text-sm text-muted-foreground">{t('summary.description')}</p>
         </header>
 
         {loading && !data ? (
@@ -121,16 +119,16 @@ export function SummaryPage() {
           </div>
         ) : (
           <>
-            <section aria-label="Totais" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <Statistic title="Casos" value={numbers.cases} formatter={format} />
-              <Statistic title="Inscrições envolvidas" value={numbers.registrations} formatter={format} />
-              <Statistic title="Duplicidades" value={numbers.cases - numbers.pluralities} formatter={format} />
-              <Statistic title="Pluralidades" value={numbers.pluralities} formatter={format} />
+            <section aria-label={t('summary.totals')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <Statistic title={t('summary.cases')} value={numbers.cases} formatter={format} />
+              <Statistic title={t('summary.registrations')} value={numbers.registrations} formatter={format} />
+              <Statistic title={t('summary.duplicates')} value={numbers.cases - numbers.pluralities} formatter={format} />
+              <Statistic title={t('summary.pluralities')} value={numbers.pluralities} formatter={format} />
             </section>
 
             <section aria-labelledby="by-failure" className="flex flex-col gap-3">
               <h2 id="by-failure" className="m-0 text-lg font-bold">
-                Casos por falha
+                {t('summary.byFailure')}
               </h2>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {OUTCOMES.map((outcome) => (
@@ -139,19 +137,15 @@ export function SummaryPage() {
                     data-outcome={outcome}
                     className={`rounded-r-2xl border-l-4 bg-card px-4 py-3 ${OUTCOME_BORDERS[outcome]}`}
                   >
-                    <Statistic
-                      title={outcome === 'falseMatch' ? FALSE_MATCH.label : FAILURES[outcome].label}
-                      value={numbers.byOutcome[outcome]}
-                      formatter={format}
-                    />
+                    <Statistic title={outcomeLabel(outcome)} value={numbers.byOutcome[outcome]} formatter={format} />
                   </div>
                 ))}
               </div>
               <p className="m-0 text-sm text-muted-foreground">
-                Prioridade:{' '}
-                {(Object.keys(PRIORITY_LEVELS) as PriorityLevel[])
-                  .map((level) => `${PRIORITY_LEVELS[level].toLowerCase()} ${formatNumber(numbers.byPriority[level])}`)
-                  .join(' · ')}
+                {t('summary.priority')}{' '}
+                {PRIORITY_ORDER.map((level) => `${priorityLabel(level).toLowerCase()} ${formatNumber(numbers.byPriority[level])}`).join(
+                  ' · ',
+                )}
               </p>
             </section>
 
@@ -159,48 +153,48 @@ export function SummaryPage() {
             <section aria-labelledby="similarity" data-part="similarity" className="flex flex-col gap-3">
               <div>
                 <h2 id="similarity" className="m-0 text-lg font-bold">
-                  Semelhança nas conciliações
+                  {t('summary.similarity.title')}
                 </h2>
-                <p className="m-0 text-sm text-muted-foreground">
-                  Quanto cada inscrição se parece com a primeira do caso, dedo a dedo e na face. Valores simulados, coerentes com o tipo de
-                  falha: num indício de fraude as digitais batem, mas o rosto não. A qualidade da coleta fica na página Digitais.
-                </p>
+                <p className="m-0 text-sm text-muted-foreground">{t('summary.similarity.description')}</p>
               </div>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Statistic title="Inscrições comparadas" value={biometrics.compared} formatter={format} />
-                <Statistic title="Semelhança média das digitais" value={biometrics.scoreAverage} formatter={decimal} />
-                <Statistic title="Dedos que bateram" value={biometrics.matchedAverage} formatter={decimal} suffix="de 10" />
+                <Statistic title={t('summary.similarity.compared')} value={biometrics.compared} formatter={format} />
+                <Statistic title={t('summary.similarity.fingerprintsAverage')} value={biometrics.scoreAverage} formatter={decimal} />
                 <Statistic
-                  title="Face, nos indícios de fraude"
-                  value={biometrics.byFailure.find(({ failure }) => failure === FAILURES.fraud.short)?.face ?? 0}
+                  title={t('summary.similarity.matched')}
+                  value={biometrics.matchedAverage}
+                  formatter={decimal}
+                  suffix={t('ofTen')}
+                />
+                <Statistic
+                  title={t('summary.similarity.fraudFace')}
+                  value={biometrics.byFailure.find(({ failure }) => failure === 'fraud')?.face ?? 0}
                   formatter={decimal}
                 />
               </div>
               <div className="grid gap-6 lg:grid-cols-2">
                 <BarChart
-                  label="Semelhança média das digitais e da face, por tipo de falha"
-                  data={biometrics.byFailure}
+                  label={t('summary.similarity.byFailureChart')}
+                  data={biometrics.byFailure.map((row) => ({ ...row, failure: failureShort(row.failure) }))}
                   xKey="failure"
-                  xText="Falha"
+                  xText={t('summary.similarity.failure')}
                   series={[
-                    { key: 'fingerprints', label: 'Digitais', color: 'chart-1' },
-                    { key: 'face', label: 'Face', color: 'chart-4' },
+                    { key: 'fingerprints', label: t('summary.similarity.fingerprints'), color: 'chart-1' },
+                    { key: 'face', label: t('summary.similarity.face'), color: 'chart-4' },
                   ]}
                   height={220}
-                  formatValue={(value) => value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}
-                  showTableText="Ver como tabela"
-                  hideTableText="Ver gráfico"
+                  formatValue={decimal}
+                  {...chartTexts}
                 />
                 <BarChart
-                  label="Inscrições pelo número de dedos que bateram"
+                  label={t('summary.similarity.matchedChart')}
                   data={biometrics.matched.map((registrations, fingers) => ({ fingers: String(fingers), registrations }))}
                   xKey="fingers"
-                  xText="Dedos que bateram"
-                  series={[{ key: 'registrations', label: 'Inscrições', color: 'chart-3' }]}
+                  xText={t('summary.similarity.matched')}
+                  series={[{ key: 'registrations', label: t('summary.similarity.registrations'), color: 'chart-3' }]}
                   height={220}
                   formatValue={formatNumber}
-                  showTableText="Ver como tabela"
-                  hideTableText="Ver gráfico"
+                  {...chartTexts}
                 />
               </div>
             </section>
@@ -208,45 +202,43 @@ export function SummaryPage() {
             <div className="grid gap-6 lg:grid-cols-2">
               <section aria-labelledby="triage" className="flex flex-col items-center gap-3">
                 <h2 id="triage" className="m-0 self-start text-lg font-bold">
-                  Triagem: analisados {formatNumber(reviewed)} de {formatNumber(numbers.cases)}
+                  {t('summary.triage.title', { reviewed: formatNumber(reviewed), total: formatNumber(numbers.cases) })}
                 </h2>
                 <DonutChart
-                  label="Casos pela situação da triagem"
+                  label={t('summary.triage.chart')}
                   size={200}
-                  data={(Object.keys(REVIEW_STATUSES) as ReviewStatus[]).map((status) => ({
-                    label: REVIEW_STATUSES[status],
+                  data={REVIEW_ORDER.map((status) => ({
+                    label: reviewLabel(status),
                     value: numbers.byTriage[status],
                     color: TRIAGE_COLORS[status],
                   }))}
                   formatValue={formatNumber}
-                  showTableText="Ver como tabela"
-                  hideTableText="Ver gráfico"
-                  tableHeaders={['Situação', 'Casos', '%']}
+                  {...chartTexts}
+                  tableHeaders={[t('summary.triage.status'), t('summary.triage.cases'), '%']}
                 />
               </section>
 
               {/* The registrations' status (the "Situação Cadastral" of the source system). */}
               <section aria-labelledby="voter-status" className="flex flex-col gap-3">
                 <h2 id="voter-status" className="m-0 text-lg font-bold">
-                  Situação cadastral
+                  {t('summary.voterStatus.title')}
                 </h2>
                 <p className="m-0 text-sm text-muted-foreground">
-                  {formatNumber(numbers.severalActive)} casos têm mais de uma inscrição regular.
+                  {t('summary.voterStatus.severalActive', { count: numbers.severalActive, formatted: formatNumber(numbers.severalActive) })}
                 </p>
                 <BarChart
-                  label="Inscrições dos casos pela situação cadastral"
-                  data={(Object.keys(VOTER_STATUSES) as VoterStatus[]).map((status) => ({
-                    status: VOTER_STATUSES[status],
+                  label={t('summary.voterStatus.chart')}
+                  data={VOTER_STATUSES.map((status) => ({
+                    status: t(`common:voterStatus.${status}`),
                     registrations: numbers.byVoterStatus[status],
                   }))}
                   xKey="status"
-                  xText="Situação"
-                  series={[{ key: 'registrations', label: 'Inscrições', color: 'chart-1' }]}
+                  xText={t('summary.voterStatus.status')}
+                  series={[{ key: 'registrations', label: t('summary.voterStatus.registrations'), color: 'chart-1' }]}
                   orientation="horizontal"
                   height={220}
                   formatValue={formatNumber}
-                  showTableText="Ver como tabela"
-                  hideTableText="Ver gráfico"
+                  {...chartTexts}
                 />
               </section>
             </div>

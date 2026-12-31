@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { COUNTRY, enter, REGIONS, type Office } from '../map/drillDown'
+import { layerTitle } from '../domain/displays'
 import { panelData } from '../mocks/panelData'
 import { useApp } from './useApp'
 
@@ -56,7 +57,8 @@ describe('useApp', () => {
   it('starts with Ocorrências first and on (as points), Recadastro (Face e Digital) on and the offices off', () => {
     const visible = panelData.layers.filter((layer) => layer.visible).map((layer) => layer.id)
     expect(visible).toEqual(['occurrences', 'face-and-fingerprint'])
-    expect(panelData.layers[0]).toMatchObject({ id: 'occurrences', title: 'Ocorrências', display: 'points' })
+    expect(panelData.layers[0]).toMatchObject({ id: 'occurrences', display: 'points' })
+    expect(layerTitle(panelData.layers[0].id)).toBe('Ocorrências')
     expect(panelData.layers.find((layer) => layer.id === 'offices')?.display).toBeUndefined()
   })
 

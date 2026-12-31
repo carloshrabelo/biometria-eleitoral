@@ -6,12 +6,23 @@ import { fromLonLat } from 'ol/proj'
 import VectorSource from 'ol/source/Vector'
 import { Circle, Fill, Stroke, Style, Text } from 'ol/style'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { officeName } from '../i18n/places'
 import { formatNumber } from '../lib/format'
 import { useMap } from '../map/useMap'
 import { useApp } from '../store/useApp'
 
-/** A zone on the ranking map: where it is, how many cases and, among the first ones, its place in the ranking. */
-export type RankedZone = { zoneId: string; label: string; lon: number; lat: number; cases: number; rank?: number }
+/** A zone on the ranking map: which, where it is, how many cases and, among the first ones, its place in the ranking. */
+export type RankedZone = {
+  zoneId: string
+  stateAbbr: string
+  zoneNumber: number
+  municipality: string
+  lon: number
+  lat: number
+  cases: number
+  rank?: number
+}
 
 // The colours of the Duplicidades layer; the ranked zones stand out in a darker red, with their number.
 const DOT = new Fill({ color: 'rgba(217, 0, 0, 0.35)' })
@@ -33,6 +44,7 @@ const styleOf = (zone: RankedZone, largest: number) =>
  * in the table. Hovering a dot shows the zone; clicking it calls `onSelect`.
  */
 export function RankingMap({ zones, onSelect }: { zones: RankedZone[]; onSelect: (zoneId: string) => void }) {
+  const { t } = useTranslation('reports')
   const baseMap = useApp((state) => state.baseMap)
   const { targetRef, map } = useMap(baseMap)
   const [tip, setTip] = useState<{ x: number; y: number; zone: RankedZone }>()
@@ -86,10 +98,10 @@ export function RankingMap({ zones, onSelect }: { zones: RankedZone[]; onSelect:
           style={{ left: tip.x + 12, top: tip.y + 12 }}
         >
           <strong className="block">
-            {tip.zone.rank ? `${tip.zone.rank}º · ` : ''}
-            {tip.zone.label}
+            {tip.zone.rank ? `${t('ranking.map.rank', { rank: tip.zone.rank })} · ` : ''}
+            {tip.zone.stateAbbr} · {officeName({ number: tip.zone.zoneNumber, municipality: tip.zone.municipality })}
           </strong>
-          {formatNumber(tip.zone.cases)} {tip.zone.cases === 1 ? 'caso' : 'casos'}
+          {t('ranking.map.cases', { count: tip.zone.cases, formatted: formatNumber(tip.zone.cases) })}
         </div>
       )}
     </div>

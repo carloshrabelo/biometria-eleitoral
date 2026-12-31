@@ -1,4 +1,5 @@
 import type { DuplicateMeasures, LevelReport, ReportRow } from '../data/schema'
+import i18n from '../i18n'
 import { formatNumber } from '../lib/format'
 import { type Classification, classifyValues } from './reenrollment'
 import { CLUSTER_COLOR, HEAT_GRADIENT } from './displays'
@@ -11,6 +12,9 @@ export const PLURALITIES_COLOR = '#D90000'
 /** The choropleth classes, from the most occurrences to the fewest (red, orange, green). */
 const TONS = ['#D90000', '#D96D00', '#89B000']
 
+/** A choropleth class limit: "12 ocorrências". */
+const occurrencesLabel = (value: number) => i18n.t('map:legend.occurrences', { count: value, value: formatNumber(value) })
+
 /**
  * The level's areas by occurrences (groups of registrations of the same person): Jenks with 3 classes. The legend's
  * count is the registrations involved.
@@ -19,7 +23,7 @@ export const classifyOccurrences = (rows: readonly ReportRow[]): Classification 
   classifyValues(
     rows.map(({ id, duplicates }) => ({ key: id, value: duplicates.occurrences, counts: duplicates.registrations })),
     TONS,
-    (value) => `${formatNumber(value)} ocorrências`,
+    occurrencesLabel,
   )
 
 /**
@@ -30,7 +34,7 @@ export function classifyMunicipalOccurrences(rows: readonly ReportRow[], municip
   return classifyValues(
     [...sumByMunicipality(rows, municipalityOf)].map(([key, sum]) => ({ key, value: sum.occurrences, counts: sum.registrations })),
     TONS,
-    (value) => `${formatNumber(value)} ocorrências`,
+    occurrencesLabel,
   )
 }
 
@@ -53,8 +57,8 @@ export function sumByMunicipality(rows: readonly ReportRow[], municipalityOf: (z
 
 /** The slices of a zone's pie: its duplicates and pluralities. */
 export const zoneSlices = ({ duplicates, pluralities }: { duplicates: number; pluralities: number }) => [
-  { color: DUPLICATES_COLOR, value: duplicates, label: 'Duplicidades' },
-  { color: PLURALITIES_COLOR, value: pluralities, label: 'Pluralidades' },
+  { color: DUPLICATES_COLOR, value: duplicates, label: i18n.t('map:slices.duplicates') },
+  { color: PLURALITIES_COLOR, value: pluralities, label: i18n.t('map:slices.pluralities') },
 ]
 
 /**
@@ -74,13 +78,13 @@ export function occurrenceItems(
   if (display === 'heat')
     return [
       {
-        label: 'Densidade de ocorrências (pluralidades pesam 3), da baixa à alta',
+        label: i18n.t('map:legend.heat'),
         color: `linear-gradient(to right, ${HEAT_GRADIENT.join(', ')})`,
         registrations: 0,
       },
     ]
   const slices = zoneSliceItems(report)
-  if (display === 'cluster') return [...slices, { label: 'Zonas agrupadas (com as ocorrências)', color: CLUSTER_COLOR, registrations: 0 }]
+  if (display === 'cluster') return [...slices, { label: i18n.t('map:legend.cluster'), color: CLUSTER_COLOR, registrations: 0 }]
   return slices
 }
 
@@ -89,7 +93,11 @@ function zoneSliceItems(report: LevelReport): LegendItem[] {
   const { duplicates, pluralities, registrations } = report.total.duplicates
   // Duplicates have two registrations per group; the rest belong to the pluralities.
   return [
-    { label: `Duplicidades (${formatNumber(duplicates)})`, color: DUPLICATES_COLOR, registrations: duplicates * 2 },
-    { label: `Pluralidades (${formatNumber(pluralities)})`, color: PLURALITIES_COLOR, registrations: registrations - duplicates * 2 },
+    { label: i18n.t('map:legend.duplicates', { value: formatNumber(duplicates) }), color: DUPLICATES_COLOR, registrations: duplicates * 2 },
+    {
+      label: i18n.t('map:legend.pluralities', { value: formatNumber(pluralities) }),
+      color: PLURALITIES_COLOR,
+      registrations: registrations - duplicates * 2,
+    },
   ]
 }

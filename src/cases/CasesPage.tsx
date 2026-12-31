@@ -1,9 +1,10 @@
 import { DownloadSimpleIcon } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useCaseSummaries } from '../api/hooks'
 import type { CaseSummary } from '../data/caseSummaries'
-import { FAILURES, FALSE_MATCH, type FailureKind, PRIORITY_LEVELS, priorityLevel, reviewedCase } from '../domain/cases'
+import { type FailureKind, outcomeLabel, priorityLabel, priorityLevel, reviewedCase } from '../domain/cases'
 import { download, toCsv } from '../domain/csv'
 import { FailureChip, PriorityLabel } from '../layout/FailureChip'
 import { FailureSelect } from '../layout/FailureSelect'
@@ -15,13 +16,24 @@ import { Select } from '../puniui/components/ui/select'
 import { Skeleton } from '../puniui/components/ui/skeleton'
 import { Table, TableCell, TableHeadCell } from '../puniui/components/ui/table'
 import { TextField } from '../puniui/components/ui/text-field'
-import { REVIEW_STATUSES, type ReviewStatus, statusOf, useReviews } from '../store/useReviews'
+import { REVIEW_ORDER, reviewLabel, type ReviewStatus, statusOf, useReviews } from '../store/useReviews'
+import { formatNumber } from '../lib/format'
+import i18n from '../i18n'
+import { officeName } from '../i18n/places'
 import { ReviewChip } from './ReviewChip'
+import { currentLanguage } from '../i18n'
 
 const PAGE_SIZE = 25
 
+/** The columns of the CSV, in order (their names in the current language). */
+const CSV_COLUMNS = ['case', 'kind', 'failure', 'priority', 'points', 'state', 'zone', 'registrations', 'zones', 'status', 'note'] as const
+
 type Filters = { search: string; state: string; failures: FailureKind[]; status: ReviewStatus | ''; spread: '' | 'several' }
 const NO_FILTERS: Filters = { search: '', state: '', failures: [], status: '', spread: '' }
+
+/** The case's zone in the current language. */
+const zoneOf = (summary: Pick<CaseSummary, 'zoneNumber' | 'municipality'>) =>
+  officeName({ number: summary.zoneNumber, municipality: summary.municipality })
 
 const matches = (summary: CaseSummary, status: ReviewStatus, { search, state, spread, ...rest }: Filters) => {
   const text = search.trim().toLowerCase()
@@ -33,7 +45,12 @@ const matches = (summary: CaseSummary, status: ReviewStatus, { search, state, sp
       summary.id.toLowerCase().includes(text) ||
       summary.voterIds.some((id) => id.includes(text)) ||
       summary.names.some((name) => name.toLowerCase().includes(text)) ||
-      summary.zoneName.toLowerCase().includes(text))
+      // The zone in either language (zoneName is the Portuguese one), so the list does not depend on the current one.
+      summary.zoneName.toLowerCase().includes(text) ||
+      i18n
+        .t('common:officeName', { number: summary.zoneNumber, municipality: summary.municipality, lng: 'en' })
+        .toLowerCase()
+        .includes(text))
   )
 }
 
@@ -42,6 +59,7 @@ const matches = (summary: CaseSummary, status: ReviewStatus, { search, state, sp
  * stands. Filters of its own (not the map's) narrow the list, and the list goes out as CSV.
  */
 export function CasesPage() {
+  const { t } = useTranslation('cases')
   const { data, loading } = useCaseSummaries()
   const reviews = useReviews((state) => state.reviews)
   // The page's own filters (not the map's), kept for the next visit.
@@ -72,22 +90,23 @@ export function CasesPage() {
 
   const exportCsv = () =>
     download(
-      'casos.csv',
+      t('list.fileName'),
       toCsv(
-        ['Caso', 'Tipo', 'Falha', 'Prioridade', 'Pontos', 'UF', 'Zona', 'Inscrições', 'Zonas', 'Situação', 'Nota'],
+        CSV_COLUMNS.map((column) => t(`list.columns.${column}`)),
         shown.map((summary) => [
           summary.id,
-          summary.kind === 'plurality' ? 'Pluralidade' : 'Duplicidade',
-          summary.failure === 'falseMatch' ? FALSE_MATCH.label : FAILURES[summary.failure].label,
-          PRIORITY_LEVELS[priorityLevel(summary.priority)],
+          t(`kind.${summary.kind}`),
+          outcomeLabel(summary.failure),
+          priorityLabel(priorityLevel(summary.priority)),
           summary.priority,
           summary.stateAbbr,
-          summary.zoneName,
+          zoneOf(summary),
           summary.registrations,
           summary.zones,
-          REVIEW_STATUSES[statusOf(reviews, summary.id)],
+          reviewLabel(statusOf(reviews, summary.id)),
           reviews[summary.id]?.note ?? '',
         ]),
+        currentLanguage() === 'pt' ? ';' : ',',
       ),
     )
 
@@ -96,58 +115,58 @@ export function CasesPage() {
       <div className="mx-auto flex max-w-6xl flex-col gap-4 p-4 sm:p-6">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="m-0 text-2xl font-bold">Casos</h1>
+            <h1 className="m-0 text-2xl font-bold">{t('list.title')}</h1>
             <p data-part="progress" className="m-0 text-sm text-muted-foreground">
               {loading && !data
-                ? 'Buscando os casos…'
-                : `Analisados ${reviewed.toLocaleString('pt-BR')} de ${all.length.toLocaleString('pt-BR')}`}
+                ? t('list.loading')
+                : t('list.progress', { reviewed: formatNumber(reviewed), total: formatNumber(all.length) })}
             </p>
           </div>
           <Button variant="secondary" startIcon={<DownloadSimpleIcon weight="bold" />} disabled={!shown.length} onClick={exportCsv}>
-            Exportar CSV
+            {t('list.exportCsv')}
           </Button>
         </header>
 
-        <section aria-label="Filtros dos casos" data-part="filters" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <section aria-label={t('list.filters.label')} data-part="filters" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <TextField
-            label="Buscar"
-            placeholder="Caso, nome, título ou zona"
+            label={t('list.filters.search')}
+            placeholder={t('list.filters.searchPlaceholder')}
             value={filters.search}
             onChange={(event) => change({ search: event.target.value })}
             className="sm:col-span-2 lg:col-span-1"
           />
           <FailureSelect value={filters.failures} onChange={(failures) => change({ failures })} />
           <Select
-            label="UF"
+            label={t('list.filters.state')}
             value={filters.state}
             onChange={(state) => change({ state })}
             options={[
-              { value: '', label: 'Todas' },
+              { value: '', label: t('list.filters.all') },
               ...STATES.map((state) => ({ value: state.abbr, label: state.abbr })).sort((a, b) => a.label.localeCompare(b.label)),
             ]}
           />
           <Select
-            label="Situação"
+            label={t('list.filters.status')}
             value={filters.status}
             onChange={(status) => change({ status })}
             options={[
-              { value: '' as const, label: 'Todas' },
-              ...Object.entries(REVIEW_STATUSES).map(([value, label]) => ({ value: value as ReviewStatus, label })),
+              { value: '' as const, label: t('list.filters.all') },
+              ...REVIEW_ORDER.map((value) => ({ value, label: reviewLabel(value) })),
             ]}
           />
           <Select
-            label="Zonas"
+            label={t('list.filters.zones')}
             value={filters.spread}
             onChange={(spread) => change({ spread })}
             options={[
-              { value: '' as const, label: 'Todos os casos' },
-              { value: 'several' as const, label: 'Em mais de uma zona' },
+              { value: '' as const, label: t('list.filters.allCases') },
+              { value: 'several' as const, label: t('list.filters.severalZones') },
             ]}
           />
         </section>
 
         <p aria-live="polite" className="m-0 text-sm text-muted-foreground">
-          {data && `${shown.length.toLocaleString('pt-BR')} ${shown.length === 1 ? 'caso' : 'casos'}`}
+          {data && t('list.count', { count: shown.length, formatted: formatNumber(shown.length) })}
         </p>
 
         {loading && !data ? (
@@ -157,16 +176,16 @@ export function CasesPage() {
             ))}
           </div>
         ) : (
-          <Table caption="Casos, do mais urgente ao menos urgente" size="small">
+          <Table caption={t('list.caption')} size="small">
             <thead>
               <tr>
-                <TableHeadCell>Caso</TableHeadCell>
-                <TableHeadCell>Falha</TableHeadCell>
-                <TableHeadCell>Prioridade</TableHeadCell>
-                <TableHeadCell>Zona</TableHeadCell>
-                <TableHeadCell numeric>Inscrições</TableHeadCell>
-                <TableHeadCell numeric>Zonas</TableHeadCell>
-                <TableHeadCell>Situação</TableHeadCell>
+                <TableHeadCell>{t('list.columns.case')}</TableHeadCell>
+                <TableHeadCell>{t('list.columns.failure')}</TableHeadCell>
+                <TableHeadCell>{t('list.columns.priority')}</TableHeadCell>
+                <TableHeadCell>{t('list.columns.zone')}</TableHeadCell>
+                <TableHeadCell numeric>{t('list.columns.registrations')}</TableHeadCell>
+                <TableHeadCell numeric>{t('list.columns.zones')}</TableHeadCell>
+                <TableHeadCell>{t('list.columns.status')}</TableHeadCell>
               </tr>
             </thead>
             <tbody>
@@ -184,10 +203,10 @@ export function CasesPage() {
                     <PriorityLabel priority={summary.priority} />
                   </TableCell>
                   <TableCell className="text-sm">
-                    {summary.stateAbbr} · {summary.zoneName}
+                    {summary.stateAbbr} · {zoneOf(summary)}
                   </TableCell>
-                  <TableCell numeric>{summary.registrations}</TableCell>
-                  <TableCell numeric>{summary.zones}</TableCell>
+                  <TableCell numeric>{formatNumber(summary.registrations)}</TableCell>
+                  <TableCell numeric>{formatNumber(summary.zones)}</TableCell>
                   <TableCell>
                     <ReviewChip status={statusOf(reviews, summary.id)} />
                   </TableCell>
@@ -196,7 +215,7 @@ export function CasesPage() {
               {!rows.length && (
                 <tr>
                   <TableCell colSpan={7} className="py-8 text-center text-muted-foreground">
-                    Nenhum caso com esses filtros.
+                    {t('list.empty')}
                   </TableCell>
                 </tr>
               )}
@@ -210,11 +229,9 @@ export function CasesPage() {
             count={pages}
             page={current}
             onChange={setPage}
-            label="Páginas dos casos"
+            label={t('list.pagination.label')}
             getItemLabel={(type, number, selected) =>
-              type === 'page'
-                ? `${selected ? 'Página' : 'Ir para a página'} ${number}`
-                : { first: 'Primeira página', previous: 'Página anterior', next: 'Próxima página', last: 'Última página' }[type]
+              type === 'page' ? t(selected ? 'list.pagination.page' : 'list.pagination.goToPage', { number }) : t(`list.pagination.${type}`)
             }
           />
         )}

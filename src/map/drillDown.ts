@@ -1,5 +1,6 @@
 import regioesGeo from './geo/regions.geo.json'
 import ufsGeo from './geo/ufs.geo.json'
+import { placeName } from '../i18n/places'
 
 export type Region = { kind: 'region'; id: string; abbr: string; name: string }
 export type State = { kind: 'state'; id: string; abbr: string; name: string; region: string }
@@ -10,7 +11,10 @@ export type State = { kind: 'state'; id: string; abbr: string; name: string; reg
 export type Office = {
   kind: 'office'
   id: string
+  /** The name as the data has it (Portuguese); show `placeName(office)`, which follows the language. */
   name: string
+  /** The municipality's name, for the translated name. */
+  municipality?: string
   /** The zone number in the state (made up at import for those that come without a number). */
   number: number
   municipalityId: string
@@ -25,13 +29,6 @@ export type Office = {
 }
 /** Any area of the map. Municipality and office are the last level for now. */
 export type Area = Region | State | Office
-
-/** "Região", "Estado" or "Cartório", for the popup title and the labels. */
-export const AREA_KIND_LABELS: Record<Area['kind'], string> = {
-  region: 'Região',
-  state: 'Estado',
-  office: 'Cartório',
-}
 
 /** Where the drill down is: the country by regions, a region by states, or a state by municipalities. */
 export type Level = { kind: 'country' } | { kind: 'region'; region: Region } | { kind: 'state'; region: Region; state: State }
@@ -70,8 +67,8 @@ export function childAreas(level: Level): (Region | State)[] {
 
 /** The breadcrumb trail, from the country to the current level, with the level each item leads to. */
 export function breadcrumb(level: Level): { label: string; level: Level }[] {
-  const items = [{ label: 'Brasil', level: COUNTRY }]
-  if (level.kind !== 'country') items.push({ label: level.region.name, level: { kind: 'region', region: level.region } })
+  const items = [{ label: placeName(COUNTRY), level: COUNTRY }]
+  if (level.kind !== 'country') items.push({ label: placeName(level.region), level: { kind: 'region', region: level.region } })
   if (level.kind === 'state') items.push({ label: level.state.name, level })
   return items
 }

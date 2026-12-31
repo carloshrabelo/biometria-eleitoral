@@ -1,4 +1,6 @@
 import type { ReenrollmentGroups } from '../data/schema'
+import i18n from '../i18n'
+import { formatNumber } from '../lib/format'
 import type { LayerId, LegendItem, Totals } from './types'
 
 /**
@@ -78,8 +80,9 @@ export const KEEP_COLOR = '#445843'
 /** The choropleth shades, from the highest percentage to the lowest, starting at `#b71c1c`. */
 const TONS = ['#b71c1c', '#e53935', '#e57373', '#ef9a9a', '#ffcdd2']
 
-const percentual = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const formatPercent = (percent: number) => `${percentual.format(percent)}%`
+/** A percentage (2.26 = 2.26%) with two decimal places, in the current language: 2,26% or 2.26%. */
+const formatPercent = (percent: number) =>
+  formatNumber(percent / 100, { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 /**
  * Jenks natural breaks (Fisher-Jenks, like geostats' `getClassJenks`): the class limits, from the lowest value to the
@@ -182,8 +185,8 @@ export const classify = (items: readonly ItemNsdp[]): Classification =>
 /** The legend of the zone's pie: Recadastrar and Não Recadastrar, with the indicator's totals in the state. */
 export function pieLegend(item: ItemNsdp | undefined): LegendItem[] {
   return [
-    { label: 'Recadastrar', color: REENROLL_COLOR, registrations: item?.reenroll ?? 0 },
-    { label: 'Não Recadastrar', color: KEEP_COLOR, registrations: item?.keep ?? 0 },
+    { label: i18n.t('map:legend.reenroll'), color: REENROLL_COLOR, registrations: item?.reenroll ?? 0 },
+    { label: i18n.t('map:legend.keep'), color: KEEP_COLOR, registrations: item?.keep ?? 0 },
   ]
 }
 

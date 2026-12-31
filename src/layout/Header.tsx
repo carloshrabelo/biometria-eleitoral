@@ -1,20 +1,23 @@
 import { ChartPieSliceIcon, FingerprintIcon, ListChecksIcon, MapTrifoldIcon, MoonIcon, RankingIcon } from '@phosphor-icons/react'
+import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { AppBar, AppBarTitle } from '../puniui/components/ui/app-bar'
 import { Switch } from '../puniui/components/ui/switch'
 import { useColorMode } from '../theme/useColorMode'
+import { LanguageSwitch } from './LanguageSwitch'
 
 /** The app's pages, in the header: the summary, the map, the triage of the cases, the rankings and the collection quality. */
 const PAGES = [
-  { to: '/resumo', label: 'Resumo', Icon: ChartPieSliceIcon },
-  { to: '/mapa', label: 'Mapa', Icon: MapTrifoldIcon },
-  { to: '/casos', label: 'Casos', Icon: ListChecksIcon },
-  { to: '/ranking', label: 'Ranking', Icon: RankingIcon },
-  { to: '/digitais', label: 'Digitais', Icon: FingerprintIcon },
-]
+  { to: '/resumo', key: 'summary', Icon: ChartPieSliceIcon },
+  { to: '/mapa', key: 'map', Icon: MapTrifoldIcon },
+  { to: '/casos', key: 'cases', Icon: ListChecksIcon },
+  { to: '/ranking', key: 'ranking', Icon: RankingIcon },
+  { to: '/digitais', key: 'quality', Icon: FingerprintIcon },
+] as const
 
-/** The header: the system's name, the pages and the light/dark theme switch. */
+/** The header: the system's name, the pages, the language and the light/dark theme switch. */
 export function Header() {
+  const { t } = useTranslation()
   const [mode, setMode] = useColorMode()
 
   return (
@@ -23,14 +26,17 @@ export function Header() {
       <AppBarTitle
         title={
           <>
-            Biometria<span className="max-sm:sr-only"> Eleitoral</span>
+            <span aria-hidden="true" className="sm:hidden">
+              {t('app.shortTitle')}
+            </span>
+            <span className="max-sm:sr-only">{t('app.title')}</span>
           </>
         }
         className="flex-none"
       />
       {/* The app's pages; the current one is marked (aria-current). */}
-      <nav aria-label="Páginas" className="ml-2 flex flex-1 gap-1 sm:ml-4">
-        {PAGES.map(({ to, label, Icon }) => (
+      <nav aria-label={t('nav.label')} className="ml-2 flex flex-1 gap-1 sm:ml-4">
+        {PAGES.map(({ to, key, Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -38,14 +44,15 @@ export function Header() {
           >
             <Icon size={20} weight="bold" aria-hidden="true" />
             {/* On a phone only the icons show; the name stays for screen readers. */}
-            <span className="max-md:sr-only">{label}</span>
+            <span className="max-md:sr-only">{t(`nav.${key}`)}</span>
           </NavLink>
         ))}
       </nav>
+      <LanguageSwitch />
       <Switch
         checked={mode === 'dark'}
         onChange={(dark) => setMode(dark ? 'dark' : 'light')}
-        label={<MoonIcon aria-label="Tema escuro" weight="fill" />}
+        label={<MoonIcon aria-label={t('theme.dark')} weight="fill" />}
       />
     </AppBar>
   )

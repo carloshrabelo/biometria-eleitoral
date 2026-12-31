@@ -1,4 +1,5 @@
 import type { FingerName, Hand } from './types'
+import i18n from '../i18n'
 
 /**
  * Two different measures, kept apart:
@@ -41,12 +42,10 @@ export function qualityVerdict(quality: CollectionQuality): QualityVerdict {
   const fingers = goodFingers(quality) < GOOD_FINGERS_NEEDED
   return face && fingers ? 'both' : face ? 'face' : fingers ? 'fingerprints' : 'ok'
 }
-export const QUALITY_VERDICTS: Record<QualityVerdict, string> = {
-  ok: 'Dentro dos parâmetros',
-  face: 'Recadastrar a face',
-  fingerprints: 'Recadastrar as digitais',
-  both: 'Recadastrar face e digitais',
-}
+/** The verdicts, from the good one. */
+export const QUALITY_VERDICT_ORDER: readonly QualityVerdict[] = ['ok', 'face', 'fingerprints', 'both']
+/** The verdict's name in the current language ("Recadastrar a face"). */
+export const qualityVerdictLabel = (verdict: QualityVerdict) => i18n.t(`common:qualityVerdict.${verdict}`)
 
 /** The fingers that matched the reference's. */
 export const matchedFingers = ({ fingers }: Similarity) => fingers.filter(({ score }) => score >= MATCH_THRESHOLD).length

@@ -50,6 +50,7 @@ const loadOfficeData = cached(async (): Promise<Offices> => {
       id: zone.id,
       name: `${zone.number}ª Zona Eleitoral (${municipalityName(zone.municipalityId)})`,
       number: zone.number,
+      municipality: municipalityName(zone.municipalityId),
       municipalityId: zone.municipalityId,
       stateId: zone.stateId,
       faceAverage: zone.faceAverage,

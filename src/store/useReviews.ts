@@ -1,16 +1,15 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import i18n from '../i18n'
 import { storageKey } from './storage'
 
 /** Where a case stands in the triage. */
 export type ReviewStatus = 'pending' | 'confirmed' | 'systemError' | 'dismissed'
 
-export const REVIEW_STATUSES: Record<ReviewStatus, string> = {
-  pending: 'Pendente',
-  confirmed: 'Fraude confirmada',
-  systemError: 'Falha do sistema',
-  dismissed: 'Descartado',
-}
+/** The statuses, in the triage's order. */
+export const REVIEW_ORDER: readonly ReviewStatus[] = ['pending', 'confirmed', 'systemError', 'dismissed']
+/** The status's name in the current language ("Fraude confirmada"). */
+export const reviewLabel = (status: ReviewStatus) => i18n.t(`common:review.${status}`)
 
 /** A case's review: its status, a note and when it last changed (ISO 8601). */
 export type Review = { status: ReviewStatus; note: string; updatedAt: string }

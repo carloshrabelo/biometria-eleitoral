@@ -4,6 +4,7 @@ import { always } from 'ol/events/condition'
 import DragBox from 'ol/interaction/DragBox'
 import DragPan from 'ol/interaction/DragPan'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { IconButton } from '../puniui/components/ui/button'
 import { ButtonGroup } from '../puniui/components/ui/button-group'
 
@@ -43,6 +44,7 @@ function useBoxZoom(map: Map | undefined, active: boolean, turnOff: () => void) 
  * area and fit the current level's area).
  */
 export function MapControls({ map, onFit }: { map?: Map; onFit: () => void }) {
+  const { t } = useTranslation('map')
   const [areaZoom, setAreaZoom] = useState(false)
   const [turnOff] = useState(() => () => setAreaZoom(false))
   useBoxZoom(map, areaZoom, turnOff)
@@ -57,19 +59,19 @@ export function MapControls({ map, onFit }: { map?: Map; onFit: () => void }) {
   const attached = '[&>*:not(:last-child)]:border-b-2'
   return (
     <div data-component="MapControls" className="absolute top-4 left-4 z-10 flex flex-col gap-2">
-      <ButtonGroup label="Zoom" orientation="vertical" variant="tool" size="small" className={attached}>
-        <IconButton label="Aproximar" onClick={() => zoomBy(1)} icon={<PlusIcon weight="bold" />} />
-        <IconButton label="Afastar" onClick={() => zoomBy(-1)} icon={<MinusIcon weight="bold" />} />
+      <ButtonGroup label={t('controls.zoom')} orientation="vertical" variant="tool" size="small" className={attached}>
+        <IconButton label={t('controls.zoomIn')} onClick={() => zoomBy(1)} icon={<PlusIcon weight="bold" />} />
+        <IconButton label={t('controls.zoomOut')} onClick={() => zoomBy(-1)} icon={<MinusIcon weight="bold" />} />
       </ButtonGroup>
-      <ButtonGroup label="Ferramentas do mapa" orientation="vertical" variant="tool" size="small" className={attached}>
+      <ButtonGroup label={t('controls.tools')} orientation="vertical" variant="tool" size="small" className={attached}>
         <IconButton
-          label="Zoom por área"
+          label={t('controls.areaZoom')}
           aria-pressed={areaZoom}
-          title="Zoom por área: arraste no mapa para desenhar a área"
+          title={t('controls.areaZoomHint')}
           onClick={() => setAreaZoom(!areaZoom)}
           icon={<MagnifyingGlassPlusIcon weight="bold" />}
         />
-        <IconButton label="Enquadrar o nível atual" onClick={onFit} icon={<ArrowsOutIcon weight="bold" />} />
+        <IconButton label={t('controls.fitLevel')} onClick={onFit} icon={<ArrowsOutIcon weight="bold" />} />
       </ButtonGroup>
     </div>
   )

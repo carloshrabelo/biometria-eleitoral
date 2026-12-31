@@ -22,6 +22,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
+    // The tests read the Portuguese texts (src/test/setup.ts).
+    setupFiles: ['src/test/setup.ts'],
     restoreMocks: true,
   },
 })

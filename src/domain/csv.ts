@@ -1,15 +1,15 @@
-/** A CSV cell: quoted when it has a separator, a quote or a line break (the quotes doubled). */
-const cell = (value: string | number) => {
+/** A CSV cell: quoted when it has the separator, a quote or a line break (the quotes doubled). */
+const cell = (value: string | number, separator: string) => {
   const text = String(value)
-  return /[;"\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
+  return text.includes(separator) || /["\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }
 
 /**
- * Rows as CSV with ";" between cells (what spreadsheets in Portuguese read), a BOM so the accents open right, and CRLF
- * line breaks.
+ * Rows as CSV, a BOM so the accents open right, and CRLF line breaks. The separator: ";" by default (what spreadsheets
+ * in Portuguese read, where the comma is the decimal mark); "," for English.
  */
-export function toCsv(header: string[], rows: (string | number)[][]): string {
-  return `\uFEFF${[header, ...rows].map((row) => row.map(cell).join(';')).join('\r\n')}\r\n`
+export function toCsv(header: string[], rows: (string | number)[][], separator = ';'): string {
+  return `\uFEFF${[header, ...rows].map((row) => row.map((value) => cell(value, separator)).join(separator)).join('\r\n')}\r\n`
 }
 
 /** Downloads a text as a file. */

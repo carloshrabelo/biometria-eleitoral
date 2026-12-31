@@ -1,8 +1,16 @@
-const numero = new Intl.NumberFormat('pt-BR')
+import { currentLocale } from '../i18n'
 
-/** An integer in the Brazilian format: 1.376.180. */
-export function formatNumber(value: number) {
-  return numero.format(value)
+const formatters = new Map<string, Intl.NumberFormat>()
+
+/**
+ * A number in the current language's format: 1.376.180 in Portuguese, 1,376,180 in English. `options` as in
+ * Intl.NumberFormat (decimals, percent…); the formatters are kept per locale and options.
+ */
+export function formatNumber(value: number, options?: Intl.NumberFormatOptions) {
+  const key = `${currentLocale()} ${JSON.stringify(options ?? {})}`
+  let formatter = formatters.get(key)
+  if (!formatter) formatters.set(key, (formatter = new Intl.NumberFormat(currentLocale(), options)))
+  return formatter.format(value)
 }
 
 /** The voter ID with the 12-digit mask: 0000 0000 0000. Accepts the number with or without the mask. */
