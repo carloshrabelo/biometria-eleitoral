@@ -7,6 +7,8 @@ export default {
     progress: 'Analisados {{reviewed}} de {{total}}',
     exportCsv: 'Exportar CSV',
     fileName: 'casos.csv',
+    // Portuguese takes 0 as singular ("0 eleitor"): zero gets the plural.
+    count_zero: '{{formatted}} casos',
     count_one: '{{formatted}} caso',
     count_other: '{{formatted}} casos',
     caption: 'Casos, do mais urgente ao menos urgente',

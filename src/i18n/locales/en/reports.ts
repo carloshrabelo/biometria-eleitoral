@@ -38,6 +38,7 @@ export default {
     },
     voterStatus: {
       title: 'Registration status',
+      severalActive_zero: '{{formatted}} cases have more than one regular registration.',
       severalActive_one: '{{formatted}} case has more than one regular registration.',
       severalActive_other: '{{formatted}} cases have more than one regular registration.',
       chart: "Cases' registrations by registration status",
@@ -53,6 +54,7 @@ export default {
       description:
         'Each zone with cases is a dot, sized by how many; the top {{count}} are numbered. Clicking a dot opens the zone on the map.',
       rank: '#{{rank}}',
+      cases_zero: '{{formatted}} cases',
       cases_one: '{{formatted}} case',
       cases_other: '{{formatted}} cases',
     },
@@ -132,6 +134,7 @@ export default {
         'The face and the ten fingerprints of each registration, worst first. The images are illustrative and get blurred, washed out and faded as the score drops.',
       filter: 'Collection',
       all: 'All',
+      count_zero: '{{formatted}} collections',
       count_one: '{{formatted}} collection',
       count_other: '{{formatted}} collections',
       pagination: 'Collection pages',

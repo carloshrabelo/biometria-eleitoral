@@ -22,6 +22,8 @@ export default {
     dashboard: 'Dashboard',
     filters: 'Filtros',
     closeFilters: 'Fechar os filtros',
+    // Portuguese takes 0 as singular ("0 eleitor"): zero gets the plural.
+    filtersApplied_zero: '{{count}} aplicados',
     filtersApplied_one: '{{count}} aplicado',
     filtersApplied_other: '{{count}} aplicados',
   },

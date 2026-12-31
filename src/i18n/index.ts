@@ -28,6 +28,19 @@ void withPlugin(LanguageDetector)
     load: 'languageOnly',
     detection: { order: ['localStorage', 'navigator'], lookupLocalStorage: LANGUAGE_KEY, caches: [] },
     interpolation: { escapeValue: false },
+    // In development (and so in the e2e), a key missing in the language is an error in the console.
+    saveMissing: import.meta.env.DEV,
+    missingKeyHandler: (languages, namespace, key) => console.error(`Missing translation: ${namespace}:${key} (${languages.join(', ')})`),
+  })
+
+// In development, an edited text file reaches the open page: the new texts go into i18next (initialized only once, so
+// without this the page would show the keys of the texts added since it loaded).
+if (import.meta.hot)
+  import.meta.hot.accept('./resources', (module) => {
+    if (!module) return
+    for (const [language, namespaces] of Object.entries((module as unknown as { resources: typeof resources }).resources))
+      for (const [namespace, messages] of Object.entries(namespaces)) i18n.addResourceBundle(language, namespace, messages, true, true)
+    void changeLanguage(i18n.language)
   })
 
 /** The current language: pt or en (pt-BR becomes pt; any other language, en). */

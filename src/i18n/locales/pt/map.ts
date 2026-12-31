@@ -50,6 +50,8 @@ export default {
   displays: { points: 'Pontos', cluster: 'Agrupamento', heat: 'Mapa de calor', shape: 'Áreas' },
   legend: {
     office: 'Cartório',
+    // Portuguese takes 0 as singular ("0 eleitor"): zero gets the plural.
+    voters_zero: '{{value}} eleitores',
     voters_one: '{{value}} eleitor',
     voters_other: '{{value}} eleitores',
     collapse: 'Recolher {{layer}}',

@@ -10,6 +10,7 @@ export default {
     progress: 'Reviewed {{reviewed}} of {{total}}',
     exportCsv: 'Export CSV',
     fileName: 'cases.csv',
+    count_zero: '{{formatted}} cases',
     count_one: '{{formatted}} case',
     count_other: '{{formatted}} cases',
     caption: 'Cases, from most to least urgent',

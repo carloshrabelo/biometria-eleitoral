@@ -1,6 +1,21 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 
+/** Missing translations the page reported (src/i18n logs them in development): every test ends with none. */
+const missingTranslations = new WeakMap<Page, string[]>()
+
+test.beforeEach(({ page }) => {
+  const missing: string[] = []
+  missingTranslations.set(page, missing)
+  page.on('console', (message) => {
+    if (message.type() === 'error' && message.text().startsWith('Missing translation')) missing.push(message.text())
+  })
+})
+
+test.afterEach(({ page }) => {
+  expect([...new Set(missingTranslations.get(page))]).toEqual([])
+})
+
 /** Opens the panel on the given tab, going by the tab's aria-expanded, which changes at once (the panel animates). */
 async function openTab(page: Page, tabName: string) {
   const tab = page.getByRole('tab', { name: tabName })
@@ -17,9 +32,9 @@ async function drillDown(page: Page) {
   const popup = page.getByRole('dialog')
   await page.waitForTimeout(500)
   const mapBox = (await page.getByRole('region', { name: 'Mapa', exact: true }).boundingBox())!
-  const meio = { x: mapBox.x + 48 + (mapBox.width - 48 - 128) / 2, y: mapBox.y + mapBox.height / 2 }
+  const middle = { x: mapBox.x + 48 + (mapBox.width - 48 - 128) / 2, y: mapBox.y + mapBox.height / 2 }
   for (let step = 0; step < 12 && !(await popup.count()); step++) {
-    await page.mouse.click(meio.x + step * 14, meio.y + step * 8)
+    await page.mouse.click(middle.x + step * 14, middle.y + step * 8)
     await page.waitForTimeout(150)
   }
   const name = ((await popup.getAttribute('aria-label')) ?? (await popup.locator('h2, h3').first().textContent()) ?? '').replace(
@@ -160,12 +175,12 @@ test('drills down through the area popup, from Brasil to the municipality and th
 
   // The map fits each area in the middle of the free part (48px margin, and 128px on the right because of the tabs).
   const mapBox = (await page.getByRole('region', { name: 'Mapa', exact: true }).boundingBox())!
-  const meio = { x: mapBox.x + 48 + (mapBox.width - 48 - 128) / 2, y: mapBox.y + mapBox.height / 2 }
+  const middle = { x: mapBox.x + 48 + (mapBox.width - 48 - 128) / 2, y: mapBox.y + mapBox.height / 2 }
   const popup = page.getByRole('dialog')
 
   // Clicking an area opens the popup; the drill down goes through it. The middle of Brasil is in the Centro-Oeste.
   await page.waitForTimeout(500)
-  await page.mouse.click(meio.x, meio.y)
+  await page.mouse.click(middle.x, middle.y)
   await expect(popup).toHaveAccessibleName('Região: Centro-Oeste')
   await expect(popup).toContainText('Total de eleitores')
   await expect(popup.getByRole('button', { name: 'Drill up' })).toBeDisabled()
@@ -190,7 +205,7 @@ test('drills down through the area popup, from Brasil to the municipality and th
   if ((page.viewportSize()?.width ?? 0) < 768) await page.getByRole('tab', { name: 'Legenda' }).click()
   // The middle of the fitted view may fall outside the outline (DF sits inside Goiás): finds a point inside the state.
   for (let step = 0; step < 10 && !(await popup.count()); step++) {
-    await page.mouse.click(meio.x - step * 12, meio.y + step * 6)
+    await page.mouse.click(middle.x - step * 12, middle.y + step * 6)
     await page.waitForTimeout(100)
   }
   await expect(popup).toHaveAccessibleName(`Estado: ${state}`)

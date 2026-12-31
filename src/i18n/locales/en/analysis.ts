@@ -18,6 +18,7 @@ export default {
     duplicate: 'Duplicate',
     plurality: 'Plurality',
     of: 'of {{total}}',
+    registrations_zero: '{{count}} registrations of the same person',
     registrations_one: '{{count}} registration of the same person',
     registrations_other: '{{count}} registrations of the same person',
   },

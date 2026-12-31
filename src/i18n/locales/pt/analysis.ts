@@ -15,6 +15,8 @@ export default {
     duplicate: 'Duplicidade',
     plurality: 'Pluralidade',
     of: 'de {{total}}',
+    // Portuguese takes 0 as singular ("0 eleitor"): zero gets the plural.
+    registrations_zero: '{{count}} inscrições da mesma pessoa',
     registrations_one: '{{count}} inscrição da mesma pessoa',
     registrations_other: '{{count}} inscrições da mesma pessoa',
   },

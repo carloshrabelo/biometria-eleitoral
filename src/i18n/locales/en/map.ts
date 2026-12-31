@@ -53,6 +53,7 @@ export default {
   displays: { points: 'Points', cluster: 'Clusters', heat: 'Heat map', shape: 'Areas' },
   legend: {
     office: 'Electoral office',
+    voters_zero: '{{value}} voters',
     voters_one: '{{value}} voter',
     voters_other: '{{value}} voters',
     collapse: 'Collapse {{layer}}',

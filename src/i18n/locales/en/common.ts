@@ -25,6 +25,7 @@ export default {
     dashboard: 'Dashboard',
     filters: 'Filters',
     closeFilters: 'Close the filters',
+    filtersApplied_zero: '{{count}} applied',
     filtersApplied_one: '{{count}} applied',
     filtersApplied_other: '{{count}} applied',
   },

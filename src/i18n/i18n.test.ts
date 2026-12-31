@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { formatNumber } from '../lib/format'
-import { changeLanguage } from 'i18next'
+import { changeLanguage, t } from 'i18next'
 import { chooseLanguage, currentLanguage, currentLocale } from './index'
 import { placeName } from './places'
 import { resources } from './resources'
@@ -48,5 +48,15 @@ describe('i18n', () => {
     expect(currentLanguage()).toBe('pt')
     await changeLanguage('es')
     expect(currentLanguage()).toBe('en')
+  })
+})
+
+describe('plurals', () => {
+  it('zero is plural in Portuguese, as in English', async () => {
+    const voters = (count: number) => t('map:legend.voters', { count, value: String(count) })
+    expect([0, 1, 2].map(voters)).toEqual(['0 eleitores', '1 eleitor', '2 eleitores'])
+    await changeLanguage('en')
+    expect([0, 1, 2].map(voters)).toEqual(['0 voters', '1 voter', '2 voters'])
+    await changeLanguage('pt')
   })
 })

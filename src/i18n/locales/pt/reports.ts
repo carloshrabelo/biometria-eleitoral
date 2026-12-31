@@ -35,6 +35,8 @@ export default {
     },
     voterStatus: {
       title: 'Situação cadastral',
+      // Portuguese takes 0 as singular ("0 eleitor"): zero gets the plural.
+      severalActive_zero: '{{formatted}} casos têm mais de uma inscrição regular.',
       severalActive_one: '{{formatted}} caso tem mais de uma inscrição regular.',
       severalActive_other: '{{formatted}} casos têm mais de uma inscrição regular.',
       chart: 'Inscrições dos casos pela situação cadastral',
@@ -50,6 +52,8 @@ export default {
       description:
         'Cada zona com casos é um ponto, do tamanho da quantidade; as {{count}} primeiras estão numeradas. Clicar num ponto abre a zona no mapa.',
       rank: '{{rank}}º',
+      // Portuguese takes 0 as singular ("0 eleitor"): zero gets the plural.
+      cases_zero: '{{formatted}} casos',
       cases_one: '{{formatted}} caso',
       cases_other: '{{formatted}} casos',
     },
@@ -130,6 +134,8 @@ export default {
         'A face e as dez digitais de cada inscrição, a pior primeiro. As imagens são ilustrativas e ficam desfocadas, desbotadas e apagadas conforme a pontuação cai.',
       filter: 'Coleta',
       all: 'Todas',
+      // Portuguese takes 0 as singular ("0 eleitor"): zero gets the plural.
+      count_zero: '{{formatted}} coletas',
       count_one: '{{formatted}} coleta',
       count_other: '{{formatted}} coletas',
       pagination: 'Páginas das coletas',
