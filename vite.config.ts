@@ -8,6 +8,8 @@ import { defineConfig } from 'vite'
 const analyze = process.env.ANALYZE === 'true'
 
 export default defineConfig({
+  // GitHub Pages serves the app under /<repo>/: the deploy job sets BASE_PATH; locally it is the root.
+  base: process.env.BASE_PATH ?? '/',
   plugins: [react(), tailwindcss(), analyze && visualizer({ filename: 'bundle-stats.html', gzipSize: true, open: true })],
   build: {
     rolldownOptions: {

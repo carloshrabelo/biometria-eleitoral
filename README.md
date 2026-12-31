@@ -116,6 +116,13 @@ pnpm dev
 | `pnpm sync:puniui ../puniui`       | Atualiza as cópias dos componentes da PuniUI em `src/puniui`.          |
 | `pnpm sync:geo`                    | Baixa do IBGE as malhas de regiões, UFs e municípios.                  |
 
+### CI e deploy
+
+O CI (`.github/workflows/ci.yml`) roda em cada PR e na main: formatação, lint, tipos, Knip, testes, build e e2e.
+Na main, se tudo passa, o build vai para o GitHub Pages, em `https://carloshrabelo.github.io/biometria-eleitoral/`.
+O Pages serve o app num subcaminho: o job de deploy passa `BASE_PATH=/<repo>/` (o `base` do Vite e o `basename` das
+rotas) e copia o `index.html` para `404.html`, para que um link direto (`/casos/…`) abra o app.
+
 ## Estrutura
 
 ```
