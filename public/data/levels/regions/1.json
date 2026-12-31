@@ -1,0 +1,55 @@
+{
+  "level": "region",
+  "id": "1",
+  "name": "Norte",
+  "total": {
+    "id": "1",
+    "name": "Norte",
+    "reenrollment": { "faceOnly": 98757, "fingerprintOnly": 951076, "both": 103464, "none": 1115200 },
+    "duplicates": { "occurrences": 585, "duplicates": 582, "pluralities": 3, "registrations": 1173 }
+  },
+  "rows": [
+    {
+      "id": "12",
+      "name": "Acre",
+      "reenrollment": { "faceOnly": 16547, "fingerprintOnly": 91490, "both": 10975, "none": 99326 },
+      "duplicates": { "occurrences": 60, "duplicates": 60, "pluralities": 0, "registrations": 120 }
+    },
+    {
+      "id": "16",
+      "name": "Amapá",
+      "reenrollment": { "faceOnly": 8879, "fingerprintOnly": 204457, "both": 8021, "none": 219723 },
+      "duplicates": { "occurrences": 92, "duplicates": 92, "pluralities": 0, "registrations": 184 }
+    },
+    {
+      "id": "13",
+      "name": "Amazonas",
+      "reenrollment": { "faceOnly": 1347, "fingerprintOnly": 71232, "both": 1218, "none": 104281 },
+      "duplicates": { "occurrences": 75, "duplicates": 75, "pluralities": 0, "registrations": 150 }
+    },
+    {
+      "id": "15",
+      "name": "Pará",
+      "reenrollment": { "faceOnly": 30143, "fingerprintOnly": 285960, "both": 49242, "none": 221007 },
+      "duplicates": { "occurrences": 110, "duplicates": 109, "pluralities": 1, "registrations": 221 }
+    },
+    {
+      "id": "11",
+      "name": "Rondônia",
+      "reenrollment": { "faceOnly": 27263, "fingerprintOnly": 162645, "both": 24894, "none": 236312 },
+      "duplicates": { "occurrences": 117, "duplicates": 115, "pluralities": 2, "registrations": 236 }
+    },
+    {
+      "id": "14",
+      "name": "Roraima",
+      "reenrollment": { "faceOnly": 10033, "fingerprintOnly": 52689, "both": 6124, "none": 91794 },
+      "duplicates": { "occurrences": 19, "duplicates": 19, "pluralities": 0, "registrations": 38 }
+    },
+    {
+      "id": "17",
+      "name": "Tocantins",
+      "reenrollment": { "faceOnly": 4545, "fingerprintOnly": 82603, "both": 2990, "none": 142757 },
+      "duplicates": { "occurrences": 112, "duplicates": 112, "pluralities": 0, "registrations": 224 }
+    }
+  ]
+}

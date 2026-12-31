@@ -1,0 +1,595 @@
+{
+  "level": "state",
+  "id": "22",
+  "name": "Piauí",
+  "total": {
+    "id": "22",
+    "name": "Piauí",
+    "reenrollment": { "faceOnly": 28431, "fingerprintOnly": 253795, "both": 22075, "none": 381171 },
+    "duplicates": { "occurrences": 145, "duplicates": 145, "pluralities": 0, "registrations": 290 }
+  },
+  "rows": [
+    {
+      "id": "1466",
+      "name": "1ª Zona Eleitoral (Teresina)",
+      "reenrollment": { "faceOnly": 672, "fingerprintOnly": 4487, "both": 431, "none": 4954 },
+      "duplicates": { "occurrences": 21, "duplicates": 21, "pluralities": 0, "registrations": 42 }
+    },
+    {
+      "id": "1467",
+      "name": "2ª Zona Eleitoral (Teresina)",
+      "reenrollment": { "faceOnly": 474, "fingerprintOnly": 2490, "both": 279, "none": 3428 },
+      "duplicates": { "occurrences": 2, "duplicates": 2, "pluralities": 0, "registrations": 4 }
+    },
+    {
+      "id": "1468",
+      "name": "3ª Zona Eleitoral (Parnaíba)",
+      "reenrollment": { "faceOnly": 157, "fingerprintOnly": 1538, "both": 107, "none": 1989 },
+      "duplicates": { "occurrences": 12, "duplicates": 12, "pluralities": 0, "registrations": 24 }
+    },
+    {
+      "id": "1469",
+      "name": "4ª Zona Eleitoral (Parnaíba)",
+      "reenrollment": { "faceOnly": 41, "fingerprintOnly": 321, "both": 50, "none": 882 },
+      "duplicates": { "occurrences": 3, "duplicates": 3, "pluralities": 0, "registrations": 6 }
+    },
+    {
+      "id": "1470",
+      "name": "5ª Zona Eleitoral (Oeiras)",
+      "reenrollment": { "faceOnly": 42, "fingerprintOnly": 645, "both": 37, "none": 682 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1471",
+      "name": "6ª Zona Eleitoral (Barras)",
+      "reenrollment": { "faceOnly": 85, "fingerprintOnly": 696, "both": 67, "none": 763 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1517",
+      "name": "7ª Zona Eleitoral (Água Branca)",
+      "reenrollment": { "faceOnly": 55, "fingerprintOnly": 785, "both": 59, "none": 1063 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1507",
+      "name": "8ª Zona Eleitoral (Alto Longá)",
+      "reenrollment": { "faceOnly": 141, "fingerprintOnly": 1095, "both": 62, "none": 1269 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1474",
+      "name": "9ª Zona Eleitoral (Floriano)",
+      "reenrollment": { "faceOnly": 19, "fingerprintOnly": 251, "both": 10, "none": 250 },
+      "duplicates": { "occurrences": 4, "duplicates": 4, "pluralities": 0, "registrations": 8 }
+    },
+    {
+      "id": "1475",
+      "name": "10ª Zona Eleitoral (Picos)",
+      "reenrollment": { "faceOnly": 185, "fingerprintOnly": 1450, "both": 82, "none": 1178 },
+      "duplicates": { "occurrences": 7, "duplicates": 7, "pluralities": 0, "registrations": 14 }
+    },
+    {
+      "id": "1476",
+      "name": "11ª Zona Eleitoral (Piripiri)",
+      "reenrollment": { "faceOnly": 77, "fingerprintOnly": 497, "both": 59, "none": 1429 },
+      "duplicates": { "occurrences": 23, "duplicates": 23, "pluralities": 0, "registrations": 46 }
+    },
+    {
+      "id": "1497",
+      "name": "12ª Zona Eleitoral (Altos)",
+      "reenrollment": { "faceOnly": 638, "fingerprintOnly": 7537, "both": 712, "none": 11526 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1473",
+      "name": "13ª Zona Eleitoral (Amarante)",
+      "reenrollment": { "faceOnly": 156, "fingerprintOnly": 736, "both": 125, "none": 2092 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1549",
+      "name": "14ª Zona Eleitoral (Angical do Piauí)",
+      "reenrollment": { "faceOnly": 106, "fingerprintOnly": 1300, "both": 165, "none": 1285 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1543",
+      "name": "15ª Zona Eleitoral (Antônio Almeida)",
+      "reenrollment": { "faceOnly": 201, "fingerprintOnly": 1567, "both": 103, "none": 1159 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1557",
+      "name": "16ª Zona Eleitoral (Aroazes)",
+      "reenrollment": { "faceOnly": 613, "fingerprintOnly": 2524, "both": 482, "none": 8127 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1542",
+      "name": "17ª Zona Eleitoral (Arraial)",
+      "reenrollment": { "faceOnly": 62, "fingerprintOnly": 1008, "both": 64, "none": 1210 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1553",
+      "name": "18ª Zona Eleitoral (Avelino Lopes)",
+      "reenrollment": { "faceOnly": 304, "fingerprintOnly": 3311, "both": 163, "none": 2667 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1484",
+      "name": "19ª Zona Eleitoral (Jaicós)",
+      "reenrollment": { "faceOnly": 395, "fingerprintOnly": 4073, "both": 571, "none": 7532 },
+      "duplicates": { "occurrences": 3, "duplicates": 3, "pluralities": 0, "registrations": 6 }
+    },
+    {
+      "id": "1510",
+      "name": "20ª Zona Eleitoral (Batalha)",
+      "reenrollment": { "faceOnly": 508, "fingerprintOnly": 4575, "both": 450, "none": 4951 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1486",
+      "name": "21ª Zona Eleitoral (Piracuruca)",
+      "reenrollment": { "faceOnly": 78, "fingerprintOnly": 681, "both": 77, "none": 982 },
+      "duplicates": { "occurrences": 6, "duplicates": 6, "pluralities": 0, "registrations": 12 }
+    },
+    {
+      "id": "1512",
+      "name": "22ª Zona Eleitoral (Beneditinos)",
+      "reenrollment": { "faceOnly": 140, "fingerprintOnly": 884, "both": 56, "none": 1196 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1493",
+      "name": "23ª Zona Eleitoral (Bertolínia)",
+      "reenrollment": { "faceOnly": 510, "fingerprintOnly": 4911, "both": 272, "none": 6297 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1489",
+      "name": "24ª Zona Eleitoral (José de Freitas)",
+      "reenrollment": { "faceOnly": 642, "fingerprintOnly": 3867, "both": 541, "none": 10667 },
+      "duplicates": { "occurrences": 1, "duplicates": 1, "pluralities": 0, "registrations": 2 }
+    },
+    {
+      "id": "1490",
+      "name": "25ª Zona Eleitoral (Jerumenha)",
+      "reenrollment": { "faceOnly": 54, "fingerprintOnly": 388, "both": 62, "none": 679 },
+      "duplicates": { "occurrences": 7, "duplicates": 7, "pluralities": 0, "registrations": 14 }
+    },
+    {
+      "id": "1558",
+      "name": "26ª Zona Eleitoral (Bocaina)",
+      "reenrollment": { "faceOnly": 350, "fingerprintOnly": 3391, "both": 146, "none": 4866 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1480",
+      "name": "27ª Zona Eleitoral (Bom Jesus)",
+      "reenrollment": { "faceOnly": 153, "fingerprintOnly": 1271, "both": 138, "none": 3905 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1498",
+      "name": "28ª Zona Eleitoral (Buriti dos Lopes)",
+      "reenrollment": { "faceOnly": 77, "fingerprintOnly": 829, "both": 65, "none": 1044 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1472",
+      "name": "29ª Zona Eleitoral (Campo Maior)",
+      "reenrollment": { "faceOnly": 58, "fingerprintOnly": 330, "both": 41, "none": 615 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1561",
+      "name": "30ª Zona Eleitoral (Campo Maior)",
+      "reenrollment": { "faceOnly": 125, "fingerprintOnly": 1606, "both": 144, "none": 2197 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1501",
+      "name": "31ª Zona Eleitoral (Canto do Buriti)",
+      "reenrollment": { "faceOnly": 325, "fingerprintOnly": 3073, "both": 261, "none": 5195 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1536",
+      "name": "32ª Zona Eleitoral (Capitão de Campos)",
+      "reenrollment": { "faceOnly": 368, "fingerprintOnly": 3736, "both": 270, "none": 5911 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1544",
+      "name": "33ª Zona Eleitoral (Caracol)",
+      "reenrollment": { "faceOnly": 73, "fingerprintOnly": 707, "both": 58, "none": 810 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1499",
+      "name": "34ª Zona Eleitoral (Castelo do Piauí)",
+      "reenrollment": { "faceOnly": 370, "fingerprintOnly": 1715, "both": 359, "none": 2660 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1518",
+      "name": "35ª Zona Eleitoral (Cocal)",
+      "reenrollment": { "faceOnly": 104, "fingerprintOnly": 1003, "both": 68, "none": 1418 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1515",
+      "name": "36ª Zona Eleitoral (Conceição do Canindé)",
+      "reenrollment": { "faceOnly": 190, "fingerprintOnly": 1055, "both": 104, "none": 1614 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1487",
+      "name": "37ª Zona Eleitoral (Corrente)",
+      "reenrollment": { "faceOnly": 68, "fingerprintOnly": 560, "both": 64, "none": 845 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1534",
+      "name": "38ª Zona Eleitoral (Cristalândia do Piauí)",
+      "reenrollment": { "faceOnly": 385, "fingerprintOnly": 3391, "both": 345, "none": 7459 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1524",
+      "name": "39ª Zona Eleitoral (Cristino Castro)",
+      "reenrollment": { "faceOnly": 210, "fingerprintOnly": 2058, "both": 162, "none": 3752 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1516",
+      "name": "40ª Zona Eleitoral (Curimatá)",
+      "reenrollment": { "faceOnly": 46, "fingerprintOnly": 748, "both": 47, "none": 1054 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1519",
+      "name": "41ª Zona Eleitoral (Demerval Lobão)",
+      "reenrollment": { "faceOnly": 668, "fingerprintOnly": 5038, "both": 449, "none": 7229 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1513",
+      "name": "42ª Zona Eleitoral (Elesbão Veloso)",
+      "reenrollment": { "faceOnly": 762, "fingerprintOnly": 9268, "both": 872, "none": 11735 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1555",
+      "name": "43ª Zona Eleitoral (Eliseu Martins)",
+      "reenrollment": { "faceOnly": 673, "fingerprintOnly": 8945, "both": 518, "none": 14878 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1506",
+      "name": "44ª Zona Eleitoral (Esperantina)",
+      "reenrollment": { "faceOnly": 61, "fingerprintOnly": 1105, "both": 55, "none": 1461 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1539",
+      "name": "45ª Zona Eleitoral (Francinópolis)",
+      "reenrollment": { "faceOnly": 737, "fingerprintOnly": 7863, "both": 606, "none": 10896 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1511",
+      "name": "46ª Zona Eleitoral (Guadalupe)",
+      "reenrollment": { "faceOnly": 337, "fingerprintOnly": 2803, "both": 199, "none": 5431 },
+      "duplicates": { "occurrences": 1, "duplicates": 1, "pluralities": 0, "registrations": 2 }
+    },
+    {
+      "id": "1505",
+      "name": "47ª Zona Eleitoral (Fronteiras)",
+      "reenrollment": { "faceOnly": 452, "fingerprintOnly": 3934, "both": 275, "none": 5520 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1500",
+      "name": "48ª Zona Eleitoral (Gilbués)",
+      "reenrollment": { "faceOnly": 85, "fingerprintOnly": 402, "both": 56, "none": 687 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1529",
+      "name": "49ª Zona Eleitoral (Inhuma)",
+      "reenrollment": { "faceOnly": 76, "fingerprintOnly": 963, "both": 76, "none": 995 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1554",
+      "name": "50ª Zona Eleitoral (Ipiranga do Piauí)",
+      "reenrollment": { "faceOnly": 154, "fingerprintOnly": 1177, "both": 210, "none": 2210 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1537",
+      "name": "51ª Zona Eleitoral (Itaueira)",
+      "reenrollment": { "faceOnly": 401, "fingerprintOnly": 3039, "both": 482, "none": 9044 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1550",
+      "name": "52ª Zona Eleitoral (Joaquim Pires)",
+      "reenrollment": { "faceOnly": 387, "fingerprintOnly": 2181, "both": 367, "none": 3654 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1540",
+      "name": "53ª Zona Eleitoral (Landri Sales)",
+      "reenrollment": { "faceOnly": 426, "fingerprintOnly": 7200, "both": 365, "none": 10088 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1556",
+      "name": "54ª Zona Eleitoral (Luís Correia)",
+      "reenrollment": { "faceOnly": 495, "fingerprintOnly": 7876, "both": 383, "none": 7368 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1520",
+      "name": "55ª Zona Eleitoral (Pimenteiras)",
+      "reenrollment": { "faceOnly": 634, "fingerprintOnly": 3071, "both": 339, "none": 9288 },
+      "duplicates": { "occurrences": 1, "duplicates": 1, "pluralities": 0, "registrations": 2 }
+    },
+    {
+      "id": "1492",
+      "name": "56ª Zona Eleitoral (Luzilândia)",
+      "reenrollment": { "faceOnly": 108, "fingerprintOnly": 786, "both": 106, "none": 947 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1522",
+      "name": "57ª Zona Eleitoral (Itainópolis)",
+      "reenrollment": { "faceOnly": 63, "fingerprintOnly": 556, "both": 43, "none": 816 },
+      "duplicates": { "occurrences": 1, "duplicates": 1, "pluralities": 0, "registrations": 2 }
+    },
+    {
+      "id": "1532",
+      "name": "58ª Zona Eleitoral (Manoel Emídio)",
+      "reenrollment": { "faceOnly": 124, "fingerprintOnly": 1211, "both": 65, "none": 1964 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1552",
+      "name": "59ª Zona Eleitoral (Marcos Parente)",
+      "reenrollment": { "faceOnly": 73, "fingerprintOnly": 528, "both": 32, "none": 488 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1545",
+      "name": "60ª Zona Eleitoral (Matias Olímpio)",
+      "reenrollment": { "faceOnly": 209, "fingerprintOnly": 2034, "both": 258, "none": 2544 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1526",
+      "name": "61ª Zona Eleitoral (Floriano)",
+      "reenrollment": { "faceOnly": 65, "fingerprintOnly": 814, "both": 58, "none": 872 },
+      "duplicates": { "occurrences": 6, "duplicates": 6, "pluralities": 0, "registrations": 12 }
+    },
+    {
+      "id": "1527",
+      "name": "62ª Zona Eleitoral (Picos)",
+      "reenrollment": { "faceOnly": 581, "fingerprintOnly": 3523, "both": 240, "none": 6094 },
+      "duplicates": { "occurrences": 4, "duplicates": 4, "pluralities": 0, "registrations": 8 }
+    },
+    {
+      "id": "1528",
+      "name": "63ª Zona Eleitoral (Teresina)",
+      "reenrollment": { "faceOnly": 232, "fingerprintOnly": 1924, "both": 161, "none": 1763 },
+      "duplicates": { "occurrences": 13, "duplicates": 13, "pluralities": 0, "registrations": 26 }
+    },
+    {
+      "id": "1482",
+      "name": "64ª Zona Eleitoral (Miguel Alves)",
+      "reenrollment": { "faceOnly": 878, "fingerprintOnly": 8439, "both": 540, "none": 9844 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1530",
+      "name": "65ª Zona Eleitoral (Francisco Santos)",
+      "reenrollment": { "faceOnly": 94, "fingerprintOnly": 748, "both": 62, "none": 913 },
+      "duplicates": { "occurrences": 1, "duplicates": 1, "pluralities": 0, "registrations": 2 }
+    },
+    {
+      "id": "1523",
+      "name": "66ª Zona Eleitoral (Monsenhor Gil)",
+      "reenrollment": { "faceOnly": 142, "fingerprintOnly": 726, "both": 124, "none": 1613 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1559",
+      "name": "67ª Zona Eleitoral (Monte Alegre do Piauí)",
+      "reenrollment": { "faceOnly": 78, "fingerprintOnly": 837, "both": 70, "none": 1563 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1525",
+      "name": "68ª Zona Eleitoral (Nazaré do Piauí)",
+      "reenrollment": { "faceOnly": 610, "fingerprintOnly": 4382, "both": 258, "none": 5352 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1551",
+      "name": "69ª Zona Eleitoral (Nossa Senhora dos Remédios)",
+      "reenrollment": { "faceOnly": 430, "fingerprintOnly": 4696, "both": 496, "none": 5569 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1533",
+      "name": "70ª Zona Eleitoral (Padre Marcos)",
+      "reenrollment": { "faceOnly": 64, "fingerprintOnly": 531, "both": 53, "none": 973 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1548",
+      "name": "71ª Zona Eleitoral (Paes Landim)",
+      "reenrollment": { "faceOnly": 129, "fingerprintOnly": 730, "both": 113, "none": 1807 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1496",
+      "name": "72ª Zona Eleitoral (Palmeirais)",
+      "reenrollment": { "faceOnly": 327, "fingerprintOnly": 1961, "both": 205, "none": 3131 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1491",
+      "name": "73ª Zona Eleitoral (Parnaguá)",
+      "reenrollment": { "faceOnly": 763, "fingerprintOnly": 7667, "both": 678, "none": 13193 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1503",
+      "name": "74ª Zona Eleitoral (Paulistana)",
+      "reenrollment": { "faceOnly": 333, "fingerprintOnly": 2228, "both": 196, "none": 2841 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1477",
+      "name": "75ª Zona Eleitoral (Pedro II)",
+      "reenrollment": { "faceOnly": 334, "fingerprintOnly": 2366, "both": 178, "none": 2887 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1494",
+      "name": "76ª Zona Eleitoral (Pio IX)",
+      "reenrollment": { "faceOnly": 475, "fingerprintOnly": 4365, "both": 255, "none": 6386 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1514",
+      "name": "77ª Zona Eleitoral (Porto)",
+      "reenrollment": { "faceOnly": 356, "fingerprintOnly": 5404, "both": 465, "none": 6222 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1508",
+      "name": "78ª Zona Eleitoral (Regeneração)",
+      "reenrollment": { "faceOnly": 286, "fingerprintOnly": 2294, "both": 177, "none": 3156 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1509",
+      "name": "79ª Zona Eleitoral (Ribeiro Gonçalves)",
+      "reenrollment": { "faceOnly": 278, "fingerprintOnly": 1489, "both": 157, "none": 1928 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1531",
+      "name": "80ª Zona Eleitoral (Santa Cruz do Piauí)",
+      "reenrollment": { "faceOnly": 57, "fingerprintOnly": 674, "both": 69, "none": 561 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1546",
+      "name": "81ª Zona Eleitoral (Campinas do Piauí)",
+      "reenrollment": { "faceOnly": 1123, "fingerprintOnly": 6173, "both": 626, "none": 9723 },
+      "duplicates": { "occurrences": 1, "duplicates": 1, "pluralities": 0, "registrations": 2 }
+    },
+    {
+      "id": "1541",
+      "name": "82ª Zona Eleitoral (São Félix do Piauí)",
+      "reenrollment": { "faceOnly": 62, "fingerprintOnly": 518, "both": 84, "none": 1236 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1535",
+      "name": "83ª Zona Eleitoral (São Gonçalo do Piauí)",
+      "reenrollment": { "faceOnly": 726, "fingerprintOnly": 6600, "both": 667, "none": 9031 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1485",
+      "name": "84ª Zona Eleitoral (São João do Piauí)",
+      "reenrollment": { "faceOnly": 90, "fingerprintOnly": 862, "both": 77, "none": 1173 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1504",
+      "name": "85ª Zona Eleitoral (São Miguel do Tapuio)",
+      "reenrollment": { "faceOnly": 503, "fingerprintOnly": 5903, "both": 528, "none": 9497 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1495",
+      "name": "86ª Zona Eleitoral (São Pedro do Piauí)",
+      "reenrollment": { "faceOnly": 253, "fingerprintOnly": 1689, "both": 194, "none": 5108 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1478",
+      "name": "87ª Zona Eleitoral (São Raimundo Nonato)",
+      "reenrollment": { "faceOnly": 222, "fingerprintOnly": 1956, "both": 114, "none": 3317 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1560",
+      "name": "88ª Zona Eleitoral (São Raimundo Nonato)",
+      "reenrollment": { "faceOnly": 145, "fingerprintOnly": 613, "both": 53, "none": 1014 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1521",
+      "name": "89ª Zona Eleitoral (Simões)",
+      "reenrollment": { "faceOnly": 994, "fingerprintOnly": 6911, "both": 771, "none": 11904 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1502",
+      "name": "90ª Zona Eleitoral (Simplício Mendes)",
+      "reenrollment": { "faceOnly": 280, "fingerprintOnly": 3997, "both": 219, "none": 4962 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1538",
+      "name": "91ª Zona Eleitoral (Socorro do Piauí)",
+      "reenrollment": { "faceOnly": 48, "fingerprintOnly": 810, "both": 56, "none": 735 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1481",
+      "name": "92ª Zona Eleitoral (União)",
+      "reenrollment": { "faceOnly": 191, "fingerprintOnly": 2115, "both": 121, "none": 2990 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1479",
+      "name": "93ª Zona Eleitoral (Uruçuí)",
+      "reenrollment": { "faceOnly": 97, "fingerprintOnly": 861, "both": 64, "none": 1172 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1483",
+      "name": "94ª Zona Eleitoral (Valença do Piauí)",
+      "reenrollment": { "faceOnly": 136, "fingerprintOnly": 1116, "both": 175, "none": 3135 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1547",
+      "name": "95ª Zona Eleitoral (Várzea Grande)",
+      "reenrollment": { "faceOnly": 128, "fingerprintOnly": 1171, "both": 104, "none": 1418 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "1562",
+      "name": "97ª Zona Eleitoral (Teresina)",
+      "reenrollment": { "faceOnly": 337, "fingerprintOnly": 3034, "both": 179, "none": 3860 },
+      "duplicates": { "occurrences": 14, "duplicates": 14, "pluralities": 0, "registrations": 28 }
+    },
+    {
+      "id": "Bd4107040218130520",
+      "name": "98ª Zona Eleitoral (Teresina)",
+      "reenrollment": { "faceOnly": 402, "fingerprintOnly": 6598, "both": 374, "none": 5383 },
+      "duplicates": { "occurrences": 14, "duplicates": 14, "pluralities": 0, "registrations": 28 }
+    }
+  ]
+}

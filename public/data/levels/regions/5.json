@@ -1,0 +1,37 @@
+{
+  "level": "region",
+  "id": "5",
+  "name": "Centro-Oeste",
+  "total": {
+    "id": "5",
+    "name": "Centro-Oeste",
+    "reenrollment": { "faceOnly": 216562, "fingerprintOnly": 1598674, "both": 199105, "none": 1712092 },
+    "duplicates": { "occurrences": 686, "duplicates": 628, "pluralities": 58, "registrations": 1674 }
+  },
+  "rows": [
+    {
+      "id": "53",
+      "name": "Distrito Federal",
+      "reenrollment": { "faceOnly": 70880, "fingerprintOnly": 916105, "both": 74117, "none": 834542 },
+      "duplicates": { "occurrences": 195, "duplicates": 179, "pluralities": 16, "registrations": 448 }
+    },
+    {
+      "id": "52",
+      "name": "Goiás",
+      "reenrollment": { "faceOnly": 106122, "fingerprintOnly": 545032, "both": 82704, "none": 742333 },
+      "duplicates": { "occurrences": 424, "duplicates": 382, "pluralities": 42, "registrations": 1092 }
+    },
+    {
+      "id": "51",
+      "name": "Mato Grosso",
+      "reenrollment": { "faceOnly": 28030, "fingerprintOnly": 111658, "both": 31718, "none": 100913 },
+      "duplicates": { "occurrences": 58, "duplicates": 58, "pluralities": 0, "registrations": 116 }
+    },
+    {
+      "id": "50",
+      "name": "Mato Grosso do Sul",
+      "reenrollment": { "faceOnly": 11530, "fingerprintOnly": 25879, "both": 10566, "none": 34304 },
+      "duplicates": { "occurrences": 9, "duplicates": 9, "pluralities": 0, "registrations": 18 }
+    }
+  ]
+}

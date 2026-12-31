@@ -1,0 +1,67 @@
+{
+  "level": "region",
+  "id": "2",
+  "name": "Nordeste",
+  "total": {
+    "id": "2",
+    "name": "Nordeste",
+    "reenrollment": { "faceOnly": 689844, "fingerprintOnly": 3258567, "both": 525306, "none": 4394488 },
+    "duplicates": { "occurrences": 2932, "duplicates": 2908, "pluralities": 24, "registrations": 5893 }
+  },
+  "rows": [
+    {
+      "id": "27",
+      "name": "Alagoas",
+      "reenrollment": { "faceOnly": 146675, "fingerprintOnly": 549484, "both": 94988, "none": 874817 },
+      "duplicates": { "occurrences": 940, "duplicates": 933, "pluralities": 7, "registrations": 1889 }
+    },
+    {
+      "id": "29",
+      "name": "Bahia",
+      "reenrollment": { "faceOnly": 12819, "fingerprintOnly": 173900, "both": 15951, "none": 142080 },
+      "duplicates": { "occurrences": 92, "duplicates": 91, "pluralities": 1, "registrations": 185 }
+    },
+    {
+      "id": "23",
+      "name": "Ceará",
+      "reenrollment": { "faceOnly": 20377, "fingerprintOnly": 180869, "both": 28490, "none": 159303 },
+      "duplicates": { "occurrences": 84, "duplicates": 82, "pluralities": 2, "registrations": 170 }
+    },
+    {
+      "id": "21",
+      "name": "Maranhão",
+      "reenrollment": { "faceOnly": 49045, "fingerprintOnly": 307491, "both": 51147, "none": 345336 },
+      "duplicates": { "occurrences": 276, "duplicates": 274, "pluralities": 2, "registrations": 554 }
+    },
+    {
+      "id": "25",
+      "name": "Paraíba",
+      "reenrollment": { "faceOnly": 31830, "fingerprintOnly": 322928, "both": 36214, "none": 279592 },
+      "duplicates": { "occurrences": 141, "duplicates": 140, "pluralities": 1, "registrations": 283 }
+    },
+    {
+      "id": "26",
+      "name": "Pernambuco",
+      "reenrollment": { "faceOnly": 167900, "fingerprintOnly": 779684, "both": 112414, "none": 1214008 },
+      "duplicates": { "occurrences": 373, "duplicates": 372, "pluralities": 1, "registrations": 747 }
+    },
+    {
+      "id": "22",
+      "name": "Piauí",
+      "reenrollment": { "faceOnly": 28431, "fingerprintOnly": 253795, "both": 22075, "none": 381171 },
+      "duplicates": { "occurrences": 145, "duplicates": 145, "pluralities": 0, "registrations": 290 }
+    },
+    {
+      "id": "24",
+      "name": "Rio Grande do Norte",
+      "reenrollment": { "faceOnly": 51976, "fingerprintOnly": 359383, "both": 50808, "none": 397767 },
+      "duplicates": { "occurrences": 619, "duplicates": 618, "pluralities": 1, "registrations": 1239 }
+    },
+    {
+      "id": "28",
+      "name": "Sergipe",
+      "reenrollment": { "faceOnly": 180791, "fingerprintOnly": 331033, "both": 113219, "none": 600414 },
+      "duplicates": { "occurrences": 262, "duplicates": 253, "pluralities": 9, "registrations": 536 }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "level": "state",
+  "id": "16",
+  "name": "Amapá",
+  "total": {
+    "id": "16",
+    "name": "Amapá",
+    "reenrollment": { "faceOnly": 8879, "fingerprintOnly": 204457, "both": 8021, "none": 219723 },
+    "duplicates": { "occurrences": 92, "duplicates": 92, "pluralities": 0, "registrations": 184 }
+  },
+  "rows": [
+    {
+      "id": "2858",
+      "name": "1ª Zona Eleitoral (Amapá)",
+      "reenrollment": { "faceOnly": 650, "fingerprintOnly": 7463, "both": 478, "none": 8585 },
+      "duplicates": { "occurrences": 1, "duplicates": 1, "pluralities": 0, "registrations": 2 }
+    },
+    {
+      "id": "2853",
+      "name": "2ª Zona Eleitoral (Macapá)",
+      "reenrollment": { "faceOnly": 430, "fingerprintOnly": 15022, "both": 381, "none": 12855 },
+      "duplicates": { "occurrences": 34, "duplicates": 34, "pluralities": 0, "registrations": 68 }
+    },
+    {
+      "id": "2851",
+      "name": "3ª Zona Eleitoral (Calçoene)",
+      "reenrollment": { "faceOnly": 185, "fingerprintOnly": 3174, "both": 239, "none": 4209 },
+      "duplicates": { "occurrences": 5, "duplicates": 5, "pluralities": 0, "registrations": 10 }
+    },
+    {
+      "id": "2854",
+      "name": "4ª Zona Eleitoral (Oiapoque)",
+      "reenrollment": { "faceOnly": 554, "fingerprintOnly": 6400, "both": 428, "none": 7595 },
+      "duplicates": { "occurrences": 10, "duplicates": 10, "pluralities": 0, "registrations": 20 }
+    },
+    {
+      "id": "2848",
+      "name": "5ª Zona Eleitoral (Mazagão)",
+      "reenrollment": { "faceOnly": 1358, "fingerprintOnly": 34252, "both": 1722, "none": 47758 },
+      "duplicates": { "occurrences": 1, "duplicates": 1, "pluralities": 0, "registrations": 2 }
+    },
+    {
+      "id": "2856",
+      "name": "6ª Zona Eleitoral (Santana)",
+      "reenrollment": { "faceOnly": 336, "fingerprintOnly": 7455, "both": 295, "none": 6877 },
+      "duplicates": { "occurrences": 11, "duplicates": 11, "pluralities": 0, "registrations": 22 }
+    },
+    {
+      "id": "2849",
+      "name": "7ª Zona Eleitoral (Laranjal do Jari)",
+      "reenrollment": { "faceOnly": 1139, "fingerprintOnly": 45446, "both": 1439, "none": 41096 },
+      "duplicates": { "occurrences": 2, "duplicates": 2, "pluralities": 0, "registrations": 4 }
+    },
+    {
+      "id": "2855",
+      "name": "8ª Zona Eleitoral (Tartarugalzinho)",
+      "reenrollment": { "faceOnly": 875, "fingerprintOnly": 17015, "both": 428, "none": 17121 },
+      "duplicates": { "occurrences": 3, "duplicates": 3, "pluralities": 0, "registrations": 6 }
+    },
+    {
+      "id": "2850",
+      "name": "9ª Zona Eleitoral (Ferreira Gomes)",
+      "reenrollment": { "faceOnly": 442, "fingerprintOnly": 12403, "both": 360, "none": 8495 },
+      "duplicates": { "occurrences": 2, "duplicates": 2, "pluralities": 0, "registrations": 4 }
+    },
+    {
+      "id": "2852",
+      "name": "10ª Zona Eleitoral (Macapá)",
+      "reenrollment": { "faceOnly": 337, "fingerprintOnly": 9304, "both": 126, "none": 3521 },
+      "duplicates": { "occurrences": 20, "duplicates": 20, "pluralities": 0, "registrations": 40 }
+    },
+    {
+      "id": "2857",
+      "name": "11ª Zona Eleitoral (Serra do Navio)",
+      "reenrollment": { "faceOnly": 891, "fingerprintOnly": 17105, "both": 478, "none": 17472 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "Ba0f09062917211961",
+      "name": "12ª Zona Eleitoral (Porto Grande)",
+      "reenrollment": { "faceOnly": 783, "fingerprintOnly": 13836, "both": 863, "none": 23588 },
+      "duplicates": { "occurrences": 2, "duplicates": 2, "pluralities": 0, "registrations": 4 }
+    },
+    {
+      "id": "Ba4909062917214455",
+      "name": "13ª Zona Eleitoral (Vitória do Jari)",
+      "reenrollment": { "faceOnly": 899, "fingerprintOnly": 15582, "both": 784, "none": 20551 },
+      "duplicates": { "occurrences": 1, "duplicates": 1, "pluralities": 0, "registrations": 2 }
+    }
+  ]
+}

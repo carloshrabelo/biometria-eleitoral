@@ -1,0 +1,73 @@
+{
+  "level": "state",
+  "id": "12",
+  "name": "Acre",
+  "total": {
+    "id": "12",
+    "name": "Acre",
+    "reenrollment": { "faceOnly": 16547, "fingerprintOnly": 91490, "both": 10975, "none": 99326 },
+    "duplicates": { "occurrences": 60, "duplicates": 60, "pluralities": 0, "registrations": 120 }
+  },
+  "rows": [
+    {
+      "id": "1",
+      "name": "1ª Zona Eleitoral (Rio Branco)",
+      "reenrollment": { "faceOnly": 1999, "fingerprintOnly": 6581, "both": 1412, "none": 14571 },
+      "duplicates": { "occurrences": 16, "duplicates": 16, "pluralities": 0, "registrations": 32 }
+    },
+    {
+      "id": "7",
+      "name": "2ª Zona Eleitoral (Feijó)",
+      "reenrollment": { "faceOnly": 2265, "fingerprintOnly": 14087, "both": 1349, "none": 20849 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "8",
+      "name": "3ª Zona Eleitoral (Senador Guiomard)",
+      "reenrollment": { "faceOnly": 633, "fingerprintOnly": 3480, "both": 345, "none": 3662 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "4",
+      "name": "4ª Zona Eleitoral (Cruzeiro do Sul)",
+      "reenrollment": { "faceOnly": 2214, "fingerprintOnly": 10731, "both": 2016, "none": 15615 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "3",
+      "name": "5ª Zona Eleitoral (Sena Madureira)",
+      "reenrollment": { "faceOnly": 166, "fingerprintOnly": 919, "both": 227, "none": 1872 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "6",
+      "name": "6ª Zona Eleitoral (Brasiléia)",
+      "reenrollment": { "faceOnly": 2573, "fingerprintOnly": 21123, "both": 1285, "none": 11718 },
+      "duplicates": { "occurrences": 12, "duplicates": 12, "pluralities": 0, "registrations": 24 }
+    },
+    {
+      "id": "5",
+      "name": "7ª Zona Eleitoral (Tarauacá)",
+      "reenrollment": { "faceOnly": 1988, "fingerprintOnly": 11267, "both": 1255, "none": 8686 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "2",
+      "name": "8ª Zona Eleitoral (Xapuri)",
+      "reenrollment": { "faceOnly": 736, "fingerprintOnly": 4727, "both": 549, "none": 3984 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "9",
+      "name": "9ª Zona Eleitoral (Rio Branco)",
+      "reenrollment": { "faceOnly": 3065, "fingerprintOnly": 14333, "both": 1760, "none": 14239 },
+      "duplicates": { "occurrences": 23, "duplicates": 23, "pluralities": 0, "registrations": 46 }
+    },
+    {
+      "id": "10",
+      "name": "10ª Zona Eleitoral (Rio Branco)",
+      "reenrollment": { "faceOnly": 908, "fingerprintOnly": 4242, "both": 777, "none": 4130 },
+      "duplicates": { "occurrences": 9, "duplicates": 9, "pluralities": 0, "registrations": 18 }
+    }
+  ]
+}

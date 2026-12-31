@@ -1,0 +1,61 @@
+{
+  "level": "state",
+  "id": "14",
+  "name": "Roraima",
+  "total": {
+    "id": "14",
+    "name": "Roraima",
+    "reenrollment": { "faceOnly": 10033, "fingerprintOnly": 52689, "both": 6124, "none": 91794 },
+    "duplicates": { "occurrences": 19, "duplicates": 19, "pluralities": 0, "registrations": 38 }
+  },
+  "rows": [
+    {
+      "id": "2116",
+      "name": "1ª Zona Eleitoral (Boa Vista)",
+      "reenrollment": { "faceOnly": 392, "fingerprintOnly": 3183, "both": 259, "none": 5887 },
+      "duplicates": { "occurrences": 6, "duplicates": 6, "pluralities": 0, "registrations": 12 }
+    },
+    {
+      "id": "2118",
+      "name": "2ª Zona Eleitoral (Alto Alegre)",
+      "reenrollment": { "faceOnly": 928, "fingerprintOnly": 5836, "both": 388, "none": 13062 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "2117",
+      "name": "3ª Zona Eleitoral (Caracaraí)",
+      "reenrollment": { "faceOnly": 457, "fingerprintOnly": 1812, "both": 296, "none": 4467 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "Bb8f09050616492226",
+      "name": "4ª Zona Eleitoral (Mucajaí)",
+      "reenrollment": { "faceOnly": 650, "fingerprintOnly": 3955, "both": 515, "none": 10786 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "900103091717500001",
+      "name": "5ª Zona Eleitoral (Boa Vista)",
+      "reenrollment": { "faceOnly": 166, "fingerprintOnly": 1756, "both": 87, "none": 2000 },
+      "duplicates": { "occurrences": 13, "duplicates": 13, "pluralities": 0, "registrations": 26 }
+    },
+    {
+      "id": "B74008021909362059",
+      "name": "6ª Zona Eleitoral (Pacaraima)",
+      "reenrollment": { "faceOnly": 1184, "fingerprintOnly": 6214, "both": 788, "none": 10424 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "Bb7009052821141362",
+      "name": "7ª Zona Eleitoral (Rorainópolis)",
+      "reenrollment": { "faceOnly": 5537, "fingerprintOnly": 26604, "both": 3485, "none": 37460 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    },
+    {
+      "id": "2119",
+      "name": "8ª Zona Eleitoral (São Luiz do Anauá)",
+      "reenrollment": { "faceOnly": 719, "fingerprintOnly": 3329, "both": 306, "none": 7708 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    }
+  ]
+}

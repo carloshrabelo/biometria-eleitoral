@@ -1,0 +1,31 @@
+{
+  "level": "region",
+  "id": "4",
+  "name": "Sul",
+  "total": {
+    "id": "4",
+    "name": "Sul",
+    "reenrollment": { "faceOnly": 160155, "fingerprintOnly": 999906, "both": 143390, "none": 1195919 },
+    "duplicates": { "occurrences": 237, "duplicates": 237, "pluralities": 0, "registrations": 474 }
+  },
+  "rows": [
+    {
+      "id": "41",
+      "name": "Paraná",
+      "reenrollment": { "faceOnly": 130102, "fingerprintOnly": 649645, "both": 114760, "none": 769503 },
+      "duplicates": { "occurrences": 137, "duplicates": 137, "pluralities": 0, "registrations": 274 }
+    },
+    {
+      "id": "43",
+      "name": "Rio Grande do Sul",
+      "reenrollment": { "faceOnly": 23311, "fingerprintOnly": 309582, "both": 23469, "none": 372208 },
+      "duplicates": { "occurrences": 83, "duplicates": 83, "pluralities": 0, "registrations": 166 }
+    },
+    {
+      "id": "42",
+      "name": "Santa Catarina",
+      "reenrollment": { "faceOnly": 6742, "fingerprintOnly": 40679, "both": 5161, "none": 54208 },
+      "duplicates": { "occurrences": 17, "duplicates": 17, "pluralities": 0, "registrations": 34 }
+    }
+  ]
+}

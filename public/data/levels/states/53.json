@@ -1,0 +1,145 @@
+{
+  "level": "state",
+  "id": "53",
+  "name": "Distrito Federal",
+  "total": {
+    "id": "53",
+    "name": "Distrito Federal",
+    "reenrollment": { "faceOnly": 70880, "fingerprintOnly": 916105, "both": 74117, "none": 834542 },
+    "duplicates": { "occurrences": 195, "duplicates": 179, "pluralities": 16, "registrations": 448 }
+  },
+  "rows": [
+    {
+      "id": "452",
+      "name": "1ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 7319, "fingerprintOnly": 85033, "both": 3663, "none": 87285 },
+      "duplicates": { "occurrences": 5, "duplicates": 4, "pluralities": 1, "registrations": 23 }
+    },
+    {
+      "id": "453",
+      "name": "2ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 5399, "fingerprintOnly": 85657, "both": 3910, "none": 80399 },
+      "duplicates": { "occurrences": 12, "duplicates": 12, "pluralities": 0, "registrations": 24 }
+    },
+    {
+      "id": "454",
+      "name": "3ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 948, "fingerprintOnly": 10130, "both": 1328, "none": 9308 },
+      "duplicates": { "occurrences": 7, "duplicates": 7, "pluralities": 0, "registrations": 14 }
+    },
+    {
+      "id": "455",
+      "name": "4ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 4425, "fingerprintOnly": 64628, "both": 7357, "none": 58049 },
+      "duplicates": { "occurrences": 9, "duplicates": 9, "pluralities": 0, "registrations": 18 }
+    },
+    {
+      "id": "456",
+      "name": "5ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 2939, "fingerprintOnly": 23407, "both": 3795, "none": 26450 },
+      "duplicates": { "occurrences": 14, "duplicates": 14, "pluralities": 0, "registrations": 28 }
+    },
+    {
+      "id": "457",
+      "name": "6ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 5043, "fingerprintOnly": 61616, "both": 5462, "none": 41818 },
+      "duplicates": { "occurrences": 10, "duplicates": 10, "pluralities": 0, "registrations": 20 }
+    },
+    {
+      "id": "458",
+      "name": "7ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 5742, "fingerprintOnly": 96376, "both": 10284, "none": 71125 },
+      "duplicates": { "occurrences": 3, "duplicates": 3, "pluralities": 0, "registrations": 6 }
+    },
+    {
+      "id": "459",
+      "name": "8ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 559, "fingerprintOnly": 7414, "both": 531, "none": 6939 },
+      "duplicates": { "occurrences": 8, "duplicates": 7, "pluralities": 1, "registrations": 17 }
+    },
+    {
+      "id": "460",
+      "name": "9ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 2120, "fingerprintOnly": 33683, "both": 2822, "none": 26534 },
+      "duplicates": { "occurrences": 13, "duplicates": 12, "pluralities": 1, "registrations": 27 }
+    },
+    {
+      "id": "461",
+      "name": "10ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 5330, "fingerprintOnly": 69439, "both": 4441, "none": 64337 },
+      "duplicates": { "occurrences": 12, "duplicates": 11, "pluralities": 1, "registrations": 25 }
+    },
+    {
+      "id": "462",
+      "name": "11ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 3094, "fingerprintOnly": 38464, "both": 3059, "none": 27697 },
+      "duplicates": { "occurrences": 10, "duplicates": 10, "pluralities": 0, "registrations": 20 }
+    },
+    {
+      "id": "463",
+      "name": "12ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 873, "fingerprintOnly": 8321, "both": 542, "none": 5840 },
+      "duplicates": { "occurrences": 4, "duplicates": 3, "pluralities": 1, "registrations": 26 }
+    },
+    {
+      "id": "464",
+      "name": "13ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 466, "fingerprintOnly": 4738, "both": 545, "none": 7409 },
+      "duplicates": { "occurrences": 11, "duplicates": 10, "pluralities": 1, "registrations": 23 }
+    },
+    {
+      "id": "465",
+      "name": "14ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 11708, "fingerprintOnly": 101097, "both": 6012, "none": 130588 },
+      "duplicates": { "occurrences": 9, "duplicates": 9, "pluralities": 0, "registrations": 18 }
+    },
+    {
+      "id": "999999041411000000",
+      "name": "15ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 1265, "fingerprintOnly": 23339, "both": 2230, "none": 26124 },
+      "duplicates": { "occurrences": 20, "duplicates": 18, "pluralities": 2, "registrations": 47 }
+    },
+    {
+      "id": "900102040517211001",
+      "name": "16ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 6281, "fingerprintOnly": 108618, "both": 10837, "none": 82705 },
+      "duplicates": { "occurrences": 14, "duplicates": 11, "pluralities": 3, "registrations": 38 }
+    },
+    {
+      "id": "900102052710521001",
+      "name": "17ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 1581, "fingerprintOnly": 13797, "both": 1944, "none": 23904 },
+      "duplicates": { "occurrences": 6, "duplicates": 5, "pluralities": 1, "registrations": 13 }
+    },
+    {
+      "id": "B13e07100511560772",
+      "name": "18ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 1438, "fingerprintOnly": 25710, "both": 2780, "none": 28568 },
+      "duplicates": { "occurrences": 5, "duplicates": 5, "pluralities": 0, "registrations": 10 }
+    },
+    {
+      "id": "B13f07100512003420",
+      "name": "19ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 2516, "fingerprintOnly": 32321, "both": 1241, "none": 14802 },
+      "duplicates": { "occurrences": 4, "duplicates": 4, "pluralities": 0, "registrations": 8 }
+    },
+    {
+      "id": "B14007100512024091",
+      "name": "20ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 344, "fingerprintOnly": 5490, "both": 313, "none": 3743 },
+      "duplicates": { "occurrences": 9, "duplicates": 9, "pluralities": 0, "registrations": 18 }
+    },
+    {
+      "id": "B14107100512031030",
+      "name": "21ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 772, "fingerprintOnly": 9234, "both": 439, "none": 6332 },
+      "duplicates": { "occurrences": 10, "duplicates": 6, "pluralities": 4, "registrations": 25 }
+    },
+    {
+      "id": "2837",
+      "name": "22ª Zona Eleitoral (Brasília)",
+      "reenrollment": { "faceOnly": 718, "fingerprintOnly": 7593, "both": 582, "none": 4586 },
+      "duplicates": { "occurrences": 0, "duplicates": 0, "pluralities": 0, "registrations": 0 }
+    }
+  ]
+}

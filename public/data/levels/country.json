@@ -1,0 +1,43 @@
+{
+  "level": "country",
+  "id": "BR",
+  "name": "Brasil",
+  "total": {
+    "id": "BR",
+    "name": "Brasil",
+    "reenrollment": { "faceOnly": 1362442, "fingerprintOnly": 8191302, "both": 1171611, "none": 9766157 },
+    "duplicates": { "occurrences": 5174, "duplicates": 5077, "pluralities": 97, "registrations": 10728 }
+  },
+  "rows": [
+    {
+      "id": "5",
+      "name": "Centro-Oeste",
+      "reenrollment": { "faceOnly": 216562, "fingerprintOnly": 1598674, "both": 199105, "none": 1712092 },
+      "duplicates": { "occurrences": 686, "duplicates": 628, "pluralities": 58, "registrations": 1674 }
+    },
+    {
+      "id": "2",
+      "name": "Nordeste",
+      "reenrollment": { "faceOnly": 689844, "fingerprintOnly": 3258567, "both": 525306, "none": 4394488 },
+      "duplicates": { "occurrences": 2932, "duplicates": 2908, "pluralities": 24, "registrations": 5893 }
+    },
+    {
+      "id": "1",
+      "name": "Norte",
+      "reenrollment": { "faceOnly": 98757, "fingerprintOnly": 951076, "both": 103464, "none": 1115200 },
+      "duplicates": { "occurrences": 585, "duplicates": 582, "pluralities": 3, "registrations": 1173 }
+    },
+    {
+      "id": "3",
+      "name": "Sudeste",
+      "reenrollment": { "faceOnly": 197124, "fingerprintOnly": 1383079, "both": 200346, "none": 1348458 },
+      "duplicates": { "occurrences": 734, "duplicates": 722, "pluralities": 12, "registrations": 1514 }
+    },
+    {
+      "id": "4",
+      "name": "Sul",
+      "reenrollment": { "faceOnly": 160155, "fingerprintOnly": 999906, "both": 143390, "none": 1195919 },
+      "duplicates": { "occurrences": 237, "duplicates": 237, "pluralities": 0, "registrations": 474 }
+    }
+  ]
+}

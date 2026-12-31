@@ -1,0 +1,37 @@
+{
+  "level": "region",
+  "id": "3",
+  "name": "Sudeste",
+  "total": {
+    "id": "3",
+    "name": "Sudeste",
+    "reenrollment": { "faceOnly": 197124, "fingerprintOnly": 1383079, "both": 200346, "none": 1348458 },
+    "duplicates": { "occurrences": 734, "duplicates": 722, "pluralities": 12, "registrations": 1514 }
+  },
+  "rows": [
+    {
+      "id": "32",
+      "name": "Espírito Santo",
+      "reenrollment": { "faceOnly": 8915, "fingerprintOnly": 95100, "both": 5978, "none": 139528 },
+      "duplicates": { "occurrences": 22, "duplicates": 22, "pluralities": 0, "registrations": 44 }
+    },
+    {
+      "id": "31",
+      "name": "Minas Gerais",
+      "reenrollment": { "faceOnly": 25482, "fingerprintOnly": 171204, "both": 20700, "none": 165207 },
+      "duplicates": { "occurrences": 87, "duplicates": 85, "pluralities": 2, "registrations": 176 }
+    },
+    {
+      "id": "33",
+      "name": "Rio de Janeiro",
+      "reenrollment": { "faceOnly": 8867, "fingerprintOnly": 236242, "both": 11647, "none": 142401 },
+      "duplicates": { "occurrences": 66, "duplicates": 66, "pluralities": 0, "registrations": 132 }
+    },
+    {
+      "id": "35",
+      "name": "São Paulo",
+      "reenrollment": { "faceOnly": 153860, "fingerprintOnly": 880533, "both": 162021, "none": 901322 },
+      "duplicates": { "occurrences": 559, "duplicates": 549, "pluralities": 10, "registrations": 1162 }
+    }
+  ]
+}
