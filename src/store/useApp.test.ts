@@ -1,0 +1,54 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { COUNTRY, enter, REGIONS, type Office } from '../map/drillDown'
+import { useApp } from './useApp'
+
+const office: Office = {
+  kind: 'office',
+  id: '52-1',
+  name: '1ª Zona Eleitoral (Goiânia)',
+  number: 1,
+  municipalityId: '5208707',
+  stateId: '52',
+  faceAverage: 80,
+  fingerprintAverage: 70,
+  duplicates: 0,
+  pluralities: 0,
+  fingerprintsAbove: 5,
+}
+
+describe('useApp', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    useApp.setState({ level: COUNTRY, selected: undefined, office: undefined, tab: 'base', panelOpen: false })
+  })
+
+  it('opens the panel on the requested tab from anywhere, and clicking the open tab collapses it', () => {
+    useApp.getState().openTab('dashboard')
+    expect(useApp.getState()).toMatchObject({ tab: 'dashboard', panelOpen: true })
+    useApp.getState().toggleTab('dashboard')
+    expect(useApp.getState().panelOpen).toBe(false)
+  })
+
+  it('analyzing an office closes the popup and opens the Análise tab with it', () => {
+    useApp.getState().selectArea({ area: REGIONS[0] })
+    useApp.getState().analyzeOffice(office)
+    expect(useApp.getState()).toMatchObject({ office, selected: undefined, tab: 'analysis', panelOpen: true })
+  })
+
+  it('navigating changes the level, closes the popup and is kept in localStorage', () => {
+    const region = enter(REGIONS[0])
+    useApp.getState().selectArea({ area: REGIONS[0] })
+    useApp.getState().navigate(region)
+    expect(useApp.getState()).toMatchObject({ level: region, selected: undefined })
+    expect(JSON.parse(localStorage.getItem('biometria-eleitoral:map') ?? '{}').state.level).toEqual(region)
+  })
+
+  it('closing the Análise (collapsing or switching tabs) forgets the office, and it comes back blank', () => {
+    useApp.getState().analyzeOffice(office)
+    useApp.getState().toggleTab('analysis')
+    expect(useApp.getState()).toMatchObject({ panelOpen: false, office: undefined })
+    useApp.getState().analyzeOffice(office)
+    useApp.getState().openTab('legend')
+    expect(useApp.getState()).toMatchObject({ tab: 'legend', office: undefined })
+  })
+})
