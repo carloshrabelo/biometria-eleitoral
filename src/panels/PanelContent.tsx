@@ -1,0 +1,72 @@
+import { type ReactNode, useMemo } from 'react'
+import { officeItems } from '../domain/offices'
+import { layerAtLevel } from '../domain/filters'
+import { duplicateItems } from '../domain/duplicates'
+import { isReenrollmentLayer, layerItems, buildNsdp, totalsFromGroups } from '../domain/reenrollment'
+import type { PanelData } from '../domain/types'
+import type { PanelId } from '../layout/panels'
+import { useLevelReport } from '../api/hooks'
+import { Spinner } from '../puniui/components/ui/spinner'
+import { useApp } from '../store/useApp'
+import { AnalysisPanel } from './AnalysisPanel'
+import { BaseMapPanel } from './BaseMapPanel'
+import { DashboardPanel } from './DashboardPanel'
+import { LegendPanel } from './LegendPanel'
+
+/** Each tab's content. What changes the map (base map, layers, filters, office) goes through the store. */
+export function PanelContent({ panel, data }: { panel: PanelId; data: PanelData }) {
+  const baseMap = useApp((state) => state.baseMap)
+  const layers = useApp((state) => state.layers)
+  const level = useApp((state) => state.level)
+  const changeBaseMap = useApp((state) => state.changeBaseMap)
+  const changeLayer = useApp((state) => state.changeLayer)
+  const fitLayer = useApp((state) => state.fitLayer)
+  const lowerLevel = level.kind === 'state'
+  // The current level's numbers, from its consolidated report: the nsdp (in the upper levels, one item per area below;
+  // in a state, the state's own) and the totals. Zeroed while the report downloads.
+  const { data: report, loading } = useLevelReport(level)
+  const nsdp = useMemo(
+    () =>
+      buildNsdp(
+        report ? (lowerLevel ? [report.total] : report.rows).map(({ id, reenrollment }) => ({ key: id, groups: reenrollment })) : [],
+      ),
+    [report, lowerLevel],
+  )
+  const totals = useMemo(
+    () => totalsFromGroups(report?.total.reenrollment ?? { faceOnly: 0, fingerprintOnly: 0, both: 0, none: 0 }),
+    [report],
+  )
+
+  // While the level's report (with the filters) is fetched: the notice on top and the previous numbers, dimmed.
+  const withLoading = (content: ReactNode) => (
+    <div data-part="report" aria-busy={loading} className="flex flex-col gap-3">
+      {loading && (
+        <div data-part="loading" className="text-sm text-muted-foreground">
+          <Spinner size="small" label="Buscando os dados do nível…" />
+        </div>
+      )}
+      <div className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}>{content}</div>
+    </div>
+  )
+
+  switch (panel) {
+    case 'base':
+      return <BaseMapPanel baseMaps={data.baseMaps} chosen={baseMap} onChange={changeBaseMap} />
+    case 'legend': {
+      // Face ou Digital only exists at the lowest drill-down level: only there does the legend show the layer.
+      const visible = layers
+        .filter(({ id }) => layerAtLevel(id, lowerLevel))
+        .map((layer) => {
+          if (isReenrollmentLayer(layer.id)) return { ...layer, items: layerItems(layer.id, nsdp, lowerLevel) }
+          if (layer.id === 'duplicates') return { ...layer, items: duplicateItems(report, lowerLevel) }
+          if (layer.id === 'offices') return { ...layer, items: officeItems(layer.display ?? 'points', layer.items[0]) }
+          return layer
+        })
+      return withLoading(<LegendPanel layers={visible} onLayerChange={changeLayer} totals={totals} onFitLayer={fitLayer} />)
+    }
+    case 'analysis':
+      return <AnalysisPanel />
+    case 'dashboard':
+      return withLoading(<DashboardPanel totals={totals} report={report} />)
+  }
+}

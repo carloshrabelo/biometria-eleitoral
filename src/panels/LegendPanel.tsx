@@ -1,0 +1,197 @@
+import type { LegendLayer, LayerId, Totals } from '../domain/types'
+import { CaretDownIcon, CirclesThreeIcon, CornersOutIcon, FireIcon, MapPinIcon } from '@phosphor-icons/react'
+import { type ReactNode, useState } from 'react'
+import { DISPLAYS } from '../domain/offices'
+import type { PointDisplay } from '../domain/types'
+import { formatNumber } from '../lib/format'
+import { DonutChart } from '../puniui/components/ui/chart/donut-chart'
+import { Checkbox } from '../puniui/components/ui/checkbox'
+import { Button, IconButton } from '../puniui/components/ui/button'
+import { ButtonGroup } from '../puniui/components/ui/button-group'
+import { Slider } from '../puniui/components/ui/slider'
+import { Statistic } from '../puniui/components/ui/statistic'
+
+type Props = {
+  layers: LegendLayer[]
+  onLayerChange: (id: LayerId, change: Partial<Pick<LegendLayer, 'visible' | 'opacity' | 'display'>>) => void
+  totals: Totals
+  /** Fits the layer on the map (the button beside the opacity). */
+  onFitLayer: (id: LayerId) => void
+}
+
+/** The icons of the offices' displays: the pin, the clustered points and the heat. */
+const DISPLAY_ICON: Record<PointDisplay, ReactNode> = {
+  points: <MapPinIcon weight="bold" />,
+  cluster: <CirclesThreeIcon weight="bold" />,
+  heat: <FireIcon weight="bold" />,
+}
+
+/**
+ * Legend: the map's layers (toggle, opacity and the classes with their count) and the current level's totals. The
+ * toggle and the opacity apply to the shapes of any level.
+ */
+export function LegendPanel({ layers, onLayerChange: update, totals, onFitLayer: onFrame }: Props) {
+  // The layers collapsed by the accordion button (they all start open).
+  const [collapsed, setCollapsed] = useState<ReadonlySet<LayerId>>(new Set())
+  const toggle = (id: LayerId) =>
+    setCollapsed((current) => {
+      const upcoming = new Set(current)
+      if (!upcoming.delete(id)) upcoming.add(id)
+      return upcoming
+    })
+  return (
+    <div data-component="LegendPanel" className="flex flex-col gap-5">
+      <ul className="m-0 flex list-none flex-col p-0">
+        {layers.map((layer) => (
+          <li key={layer.id} data-part="layer" data-id={layer.id} data-active={layer.visible} className="flex flex-col">
+            {/* Accordion: the layer toggle on the left and the expand button on the right, disabled (and closed) while
+                the layer is off. */}
+            <div data-part="layer-header" className="flex items-center gap-2">
+              <Checkbox
+                label={layer.title}
+                checked={layer.visible}
+                onChange={(visible) => update(layer.id, { visible })}
+                className="min-w-0 flex-1"
+              />
+              <IconButton
+                size="small"
+                variant="ghost"
+                label={`${layer.visible && !collapsed.has(layer.id) ? 'Recolher' : 'Expandir'} ${layer.title}`}
+                aria-expanded={layer.visible && !collapsed.has(layer.id)}
+                aria-controls={`layer-${layer.id}`}
+                disabled={!layer.visible}
+                onClick={() => toggle(layer.id)}
+                icon={
+                  <CaretDownIcon
+                    weight="bold"
+                    className={`transition-transform motion-reduce:transition-none ${layer.visible && !collapsed.has(layer.id) ? 'rotate-180' : ''}`}
+                  />
+                }
+              />
+            </div>
+            {/* The height slides from 0 to the content's (grid from 0fr to 1fr); when closed, the content is inert. */}
+            <div
+              id={`layer-${layer.id}`}
+              data-part="layer-content"
+              data-open={layer.visible && !collapsed.has(layer.id)}
+              inert={!(layer.visible && !collapsed.has(layer.id))}
+              className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-out data-[open=true]:grid-rows-[1fr] data-[open=true]:opacity-100 motion-reduce:transition-none"
+            >
+              <div className="min-h-0 overflow-hidden">
+                <div className="flex flex-col gap-2 pt-2">
+                  <ul className="m-0 flex list-none flex-col gap-1.5 p-0 pl-9 text-sm">
+                    {layer.items.map((item) => (
+                      <li key={item.label} className="flex items-start gap-2">
+                        <span
+                          aria-hidden="true"
+                          // A gradient (the heat map) becomes a bar; a colour, a circle.
+                          className={`mt-0.5 h-4 shrink-0 rounded-full ${item.color.includes('gradient') ? 'w-10' : 'w-4'}`}
+                          style={{ background: item.color }}
+                        />
+                        <span className="flex flex-col">
+                          {item.label}
+                          {item.registrations > 0 && (
+                            <span className="text-muted-foreground">{formatNumber(item.registrations)} eleitores</span>
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {layer.display && (
+                    // A button group where only one is pressed: the pressed one is a Button with its icon and the text
+                    // (which expands when it appears), the others IconButtons (the name goes in the label and tooltip).
+                    <div data-part="display" className="pl-9">
+                      <ButtonGroup label={`Exibição de ${layer.title}`} variant="tool" size="small">
+                        {DISPLAYS.map(({ value, label }) =>
+                          layer.display === value ? (
+                            <Button key={value} aria-pressed startIcon={DISPLAY_ICON[value]} className="gap-0 px-2.5">
+                              <span data-part="display-label" className="label-expand grid">
+                                <span className="overflow-hidden whitespace-nowrap">
+                                  <span className="pl-1.5">{label}</span>
+                                </span>
+                              </span>
+                            </Button>
+                          ) : (
+                            <IconButton
+                              key={value}
+                              label={label}
+                              aria-pressed={false}
+                              onClick={() => update(layer.id, { display: value })}
+                              icon={DISPLAY_ICON[value]}
+                            />
+                          ),
+                        )}
+                      </ButtonGroup>
+                    </div>
+                  )}
+                  {layer.note && <p className="m-0 pl-9 text-xs text-muted-foreground">{layer.note}</p>}
+                  {/* Fit the layer, beside the opacity. */}
+                  <div className="flex items-center gap-2 pl-7">
+                    <IconButton
+                      size="small"
+                      label={`Enquadrar ${layer.title}`}
+                      onClick={() => onFrame(layer.id)}
+                      icon={<CornersOutIcon weight="bold" />}
+                    />
+                    <Slider
+                      label={`Opacidade de ${layer.title}`}
+                      hideLabel
+                      size="small"
+                      value={layer.opacity}
+                      onChange={(opacity: number) => update(layer.id, { opacity })}
+                      formatValue={(value) => `${value}%`}
+                      className="min-w-0 flex-1"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <section aria-labelledby="level-totals" className="flex flex-col items-center gap-3">
+        <h3 id="level-totals" className="m-0 self-start text-base">
+          Totalizadores
+        </h3>
+        <DonutChart
+          label="Eleitores a recadastrar (face ou digital)"
+          size={180}
+          total={false}
+          data={[
+            {
+              label: 'Não Recadastrar',
+              value: totals.aboveThresholds,
+              color: 'success',
+            },
+            {
+              label: 'Recadastrar',
+              value: totals.belowThresholds,
+              color: 'destructive',
+            },
+          ]}
+          formatValue={formatNumber}
+          showTableText="Ver como tabela"
+          hideTableText="Ver gráfico"
+          tableHeaders={['Classe', 'Eleitores', '%']}
+        />
+        <div className="grid w-full grid-cols-2 gap-3">
+          <Statistic
+            title="Total de eleitores"
+            value={totals.totalVoters}
+            formatter={(v) => formatNumber(Number(v))}
+            valueClassName="text-base"
+          />
+          <Statistic
+            title="Face e digital"
+            value={totals.faceAndFingerprint}
+            formatter={(v) => formatNumber(Number(v))}
+            valueClassName="text-base"
+          />
+          <Statistic title="Digital" value={totals.fingerprint} formatter={(v) => formatNumber(Number(v))} valueClassName="text-base" />
+          <Statistic title="Face" value={totals.face} formatter={(v) => formatNumber(Number(v))} valueClassName="text-base" />
+        </div>
+      </section>
+    </div>
+  )
+}
