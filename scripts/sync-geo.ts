@@ -22,7 +22,7 @@ const STATES_URL = 'https://servicodados.ibge.gov.br/api/v1/localidades/estados'
 
 async function download<T>(url: string): Promise<T> {
   const response = await fetch(url)
-  if (!response.ok) throw new Error(`${response.status} em ${url}`)
+  if (!response.ok) throw new Error(`${response.status} at ${url}`)
   return (await response.json()) as T
 }
 
@@ -47,14 +47,14 @@ mkdirSync(destination, { recursive: true })
 
 const save = (file: string, collection: FeatureCollectionJson, dir = destination) => {
   writeFileSync(join(dir, file), `${JSON.stringify(collection)}\n`)
-  console.log(`${file}: ${collection.features.length} áreas`)
+  console.log(`${file}: ${collection.features.length} areas`)
 }
 
 save(
   'regions.geo.json',
   withProperties(regions, (id) => {
     const region = regionById.get(id)
-    if (!region) throw new Error(`Região ${id} sem nome`)
+    if (!region) throw new Error(`Region ${id} has no name`)
     return { kind: 'region', id: String(id), abbr: region.abbr, name: region.name }
   }),
 )
@@ -62,7 +62,7 @@ save(
   'ufs.geo.json',
   withProperties(states, (id) => {
     const state = stateById.get(id)
-    if (!state) throw new Error(`UF ${id} sem nome`)
+    if (!state) throw new Error(`State ${id} has no name`)
     return { kind: 'state', id: String(id), abbr: state.abbr, name: state.name, region: String(state.region.id) }
   }),
 )
@@ -80,7 +80,7 @@ for (const state of ibgeStates) {
     `${state.abbr}.geo.json`,
     withProperties(mesh, (id) => {
       const name = nameById.get(id)
-      if (!name) throw new Error(`Município ${id} sem nome`)
+      if (!name) throw new Error(`Municipality ${id} has no name`)
       return { kind: 'municipality', id: String(id), name, state: String(state.id) }
     }),
     municipalitiesDestination,

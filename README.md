@@ -119,7 +119,7 @@ pnpm dev
 ### CI e deploy
 
 O CI (`.github/workflows/ci.yml`) roda em cada PR e na main: formatação, lint, tipos, Knip, testes, build e e2e.
-Na main, se tudo passa, o build vai para o GitHub Pages, em `https://carloshrabelo.github.io/biometria-eleitoral/`.
+Na main, se tudo passa, o build vai para o GitHub Pages, em `https://carloshrabelo.dev/biometria-eleitoral/`.
 O Pages serve o app num subcaminho: o job de deploy passa `BASE_PATH=/<repo>/` (o `base` do Vite e o `basename` das
 rotas) e copia o `index.html` para `404.html`, para que um link direto (`/casos/…`) abra o app.
 

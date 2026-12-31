@@ -66,7 +66,7 @@ export function generateSeats() {
     }
   }
   writeFileSync(resolve(dir, '..', 'seats.json'), `${JSON.stringify(seats)}\n`)
-  console.log(`seats.json: ${total} municípios`)
+  console.log(`seats.json: ${total} municipalities`)
 }
 
 if (import.meta.main) generateSeats()

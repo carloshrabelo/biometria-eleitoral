@@ -52,7 +52,7 @@ function resolveImport(fromFile: string, spec: string) {
         // it is a folder: try the next one
       }
     }
-  throw new Error(`import não encontrado: ${spec} em ${fromFile}`)
+  throw new Error(`import not found: ${spec} in ${fromFile}`)
 }
 
 /** The ENTRIES files and everything they import, relative to the PuniUI src/. */
@@ -71,7 +71,7 @@ export function closure(puniSrc: string) {
 // Only runs as a script (Node 22 does not have import.meta.main yet).
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const checkout = process.argv[2]
-  if (!checkout) throw new Error('uso: pnpm sync:puniui <caminho do checkout da PuniUI>')
+  if (!checkout) throw new Error('usage: pnpm sync:puniui <path to the PuniUI checkout>')
   const puniSrc = resolve(checkout, 'src')
   const files = closure(puniSrc)
   // Deletes the previous copies (whatever left PuniUI or ENTRIES goes away), except the documentation.
@@ -83,5 +83,5 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   }
   const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: checkout, encoding: 'utf8' }).trim()
   writeFileSync(join(target, 'VERSION'), `${commit}\n`)
-  console.log(`${files.length} arquivos da PuniUI ${commit} em src/puniui`)
+  console.log(`${files.length} PuniUI files at ${commit} in src/puniui`)
 }
