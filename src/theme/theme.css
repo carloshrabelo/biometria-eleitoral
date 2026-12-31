@@ -1,0 +1,91 @@
+/*
+ * The app's theme over PuniUI. PuniUI provides the components and the token names (shadcn/ui); only the values that
+ * change live here: institutional blue instead of purple, a neutral background and its own fonts. AA text contrast
+ * (≥ 4.5:1) in both themes. To change the theme, change only this file.
+ */
+
+:root {
+  --background: #f4f5f9;
+  --foreground: #1e2433;
+  --card: #ffffff;
+  --card-foreground: #1e2433;
+  --popover: #ffffff;
+  --popover-foreground: #1e2433;
+  --primary: #2d3776; /* top bar and main actions, 10:1 with white */
+  --primary-foreground: #ffffff;
+  --secondary: #f2b705; /* amber: the tab badge; 6:1 with the blue bar */
+  --secondary-foreground: #1e2433; /* 8,5:1 */
+  --secondary-shadow: #d9a404; /* the secondary button's border and 3D base, a slightly darker amber */
+  --secondary-hover: #ffc629;
+  --muted: #eceef4;
+  --muted-foreground: #5a6075;
+  --accent: #eceef4;
+  --accent-foreground: #1e2433;
+  --border: #dde0ea;
+  --input: #dde0ea;
+  --ring: #3b4aa8;
+
+  --primary-shadow: #1b2150;
+  --primary-ink: #2d3776;
+  --neutral: #e3e6ef;
+  --neutral-foreground: #2f3650;
+
+  /* Analysis colors (the screens' legend): below the thresholds in red, above in green. */
+  --destructive: #cc3333;
+  --destructive-foreground: #ffffff;
+  --destructive-shadow: #8f2222;
+  --destructive-ink: #b52a2a;
+  --success: #445843;
+  --success-foreground: #ffffff;
+  --success-shadow: #2d3b2c;
+  --success-ink: #445843;
+
+  /* Tab counter (e.g. applied filters): the secondary (amber), which shows on the bar (primary). In PuniUI the
+     --badge follows the primary, which would vanish on the bar. */
+  --badge: var(--secondary);
+  --badge-foreground: var(--secondary-foreground);
+}
+
+.dark {
+  --background: #11141f;
+  --foreground: #eef0f7;
+  --card: #1b2030;
+  --card-foreground: #eef0f7;
+  --popover: #1b2030;
+  --popover-foreground: #eef0f7;
+  --primary: #3b4aa8;
+  --primary-foreground: #ffffff;
+  --secondary: #f5c542;
+  --secondary-foreground: #11141f; /* 11:1 */
+  --secondary-shadow: #d9a404;
+  --secondary-hover: #ffd25c;
+  --muted: #171b29;
+  --muted-foreground: #a2a9bf;
+  --accent: #232a3d;
+  --accent-foreground: #eef0f7;
+  --border: #2f3650;
+  --input: #2f3650;
+  --ring: #a9b4ff;
+
+  --primary-shadow: #232c6e;
+  --primary-ink: #a9b4ff;
+  --neutral: #2f3650;
+  --neutral-foreground: #e3e6ef;
+
+  --destructive: #e05555;
+  --destructive-foreground: #11141f;
+  --destructive-shadow: #9e2b2b;
+  --destructive-ink: #ff8a80;
+  --success: #6f9a6d;
+  --success-foreground: #11141f;
+  --success-shadow: #445843;
+  --success-ink: #9fd49c;
+
+  --badge: var(--secondary);
+  --badge-foreground: var(--secondary-foreground);
+}
+
+@theme inline {
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+}

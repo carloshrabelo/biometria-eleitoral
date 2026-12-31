@@ -1,0 +1,135 @@
+@import 'tailwindcss';
+/* PuniUI theme and components: unchanged copies in src/puniui (see src/puniui/PUNIUI.md). */
+@import './puniui/styles/theme.css';
+/* The app's theme: replaces the PuniUI colors and fonts (src/theme/theme.css). */
+@import './theme/fonts.css';
+@import './theme/theme.css';
+/* OpenLayers default controls (attribution, scale); zoom uses the PuniUI buttons. */
+@import 'ol/ol.css';
+
+/*
+ * The case change in the Análise (View Transitions), in the paging direction (html[data-pager] = next or prev):
+ * - the registrations slide like a slider (next: out to the left and in from the right; prev: the opposite);
+ * - in the title only the case number animates: it moves up going forward (the new one comes from below) and down back.
+ * The groups clip the motion to the element's area, and the rest of the page does not animate.
+ */
+.pager-list {
+  view-transition-name: pager-list;
+  /* Nested in the panel's group, which clips it: without that, the snapshot of the whole list (also the part
+     scrolled out of sight) slides over the header and the map. */
+  view-transition-group: nearest;
+}
+.pager-viewport {
+  view-transition-name: pager-viewport;
+}
+::view-transition-group(pager-viewport) {
+  overflow: clip;
+  animation: none;
+}
+::view-transition-old(pager-viewport),
+::view-transition-new(pager-viewport) {
+  animation: none;
+}
+.pager-count {
+  view-transition-name: pager-count;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(pager-list),
+::view-transition-group(pager-count) {
+  overflow: clip;
+  animation-duration: 260ms;
+}
+::view-transition-old(pager-list) {
+  animation: 260ms ease-in both pager-exit-left;
+}
+::view-transition-new(pager-list) {
+  animation: 260ms ease-out both pager-enter-right;
+}
+html[data-pager='prev']::view-transition-old(pager-list) {
+  animation-name: pager-exit-right;
+}
+html[data-pager='prev']::view-transition-new(pager-list) {
+  animation-name: pager-enter-left;
+}
+::view-transition-old(pager-count) {
+  animation: 220ms ease-in both pager-up-exit;
+}
+::view-transition-new(pager-count) {
+  animation: 220ms ease-out both pager-up-enter;
+}
+html[data-pager='prev']::view-transition-old(pager-count) {
+  animation-name: pager-down-exit;
+}
+html[data-pager='prev']::view-transition-new(pager-count) {
+  animation-name: pager-down-enter;
+}
+@keyframes pager-exit-left {
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+@keyframes pager-exit-right {
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+@keyframes pager-enter-right {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+@keyframes pager-enter-left {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+@keyframes pager-up-exit {
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+@keyframes pager-up-enter {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+@keyframes pager-down-exit {
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+@keyframes pager-down-enter {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+/*
+ * A label that expands from nothing when it appears (the pressed option of a button group in the legend): a one-column
+ * grid whose column grows from 0fr to 1fr, with the text clipped inside.
+ */
+.label-expand {
+  grid-template-columns: 1fr;
+  animation: label-expand 200ms ease-out;
+}
+@keyframes label-expand {
+  from {
+    grid-template-columns: 0fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .label-expand {
+    animation: none;
+  }
+}
