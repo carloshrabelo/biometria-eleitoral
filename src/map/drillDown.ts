@@ -28,7 +28,9 @@ export type Office = {
   pluralities: number
 }
 /** Any area of the map. Municipality and office are the last level for now. */
-export type Area = Region | State | Office
+/** A municipality: in a state, the shapes of the Ocorrências layer (src/geo/municipalities); the last level. */
+export type Municipality = { kind: 'municipality'; id: string; name: string; state: string }
+export type Area = Region | State | Office | Municipality
 
 /** Where the drill down is: the country by regions, a region by states, or a state by municipalities. */
 export type Level = { kind: 'country' } | { kind: 'region'; region: Region } | { kind: 'state'; region: Region; state: State }

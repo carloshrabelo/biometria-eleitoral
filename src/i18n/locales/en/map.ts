@@ -22,12 +22,17 @@ export default {
     esriImagery: 'Tiles © Esri — Maxar, Earthstar Geographics and the GIS user community',
   },
   popup: {
-    kind: { region: 'Region', state: 'State', office: 'Office' },
+    kind: { region: 'Region', state: 'State', office: 'Office', municipality: 'Municipality' },
     close: 'Close',
     totalVoters: '# Total voters',
     belowThresholds: '# Below the thresholds',
     drillUp: 'Drill up',
     drillDown: 'Drill down',
+    occurrences: 'Occurrences',
+    registrations: 'Registrations',
+    zones: 'Electoral zones',
+    noZones: 'No electoral zone of the municipality passes the filters.',
+    analyze: 'Analyze',
   },
   measures: {
     totalVoters: 'Total voters',

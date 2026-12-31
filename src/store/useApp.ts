@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { initialFilters } from '../domain/filters'
 import type { LegendLayer, AppliedFilters, LayerId, BaseMapId } from '../domain/types'
 import type { PanelId } from '../layout/panels'
-import { COUNTRY, type Office, type Level, REGIONS, type Region, type State, STATES } from '../map/drillDown'
+import { COUNTRY, type Level, type Municipality, type Office, REGIONS, type Region, type State, STATES } from '../map/drillDown'
 import { panelData } from '../mocks/panelData'
 import type { Coordinate } from 'ol/coordinate'
 
@@ -12,7 +12,7 @@ import type { Coordinate } from 'ol/coordinate'
 export type HighlightedZone = { id: string; order: number; coordinate: [number, number] }
 
 /** The area with the popup open and where it points (the click; without one, a point inside the area). */
-export type SelectedArea = { area: Region | State; coordinate?: Coordinate }
+export type SelectedArea = { area: Region | State | Municipality; coordinate?: Coordinate }
 
 type AppState = {
   /** The drill-down level: a navigation, kept in localStorage. */

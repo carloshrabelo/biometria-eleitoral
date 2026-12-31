@@ -387,6 +387,28 @@ test('Ocorrências comes first with four displays; the offices and Face ou Digit
     }
     await expect(tip).toContainText('Ocorrências')
     await expect(tip).toContainText('Duplicidades')
+    // Clicking it opens its popup: the voters of its zones, its occurrences and its zones, each one to the Análise.
+    await page.mouse.down()
+    await page.mouse.up()
+    const popup = page.getByRole('dialog', { name: /^Município: / })
+    await expect(popup).toBeVisible()
+    await expect(popup.getByRole('button', { name: 'Drill down' })).toBeDisabled()
+    await expect(popup.getByRole('heading', { name: /^Ocorrências: \d/ })).toBeVisible()
+    await expect(popup.getByRole('heading', { name: /^Zonas eleitorais \(\d+\)$/ })).toBeVisible()
+    await expect(
+      popup
+        .getByText(/Total de eleitores/)
+        .locator('xpath=..')
+        .locator('dd'),
+    ).not.toHaveText('0')
+    expect((await new AxeBuilder({ page }).include('[data-component="AreaPopup"]').analyze()).violations).toEqual([])
+    const analyze = popup.getByRole('button', { name: /^Analisar: \d+ª Zona Eleitoral/ }).first()
+    const zone = ((await analyze.getAttribute('aria-label')) ?? '').replace(/^Analisar: /, '')
+    await analyze.click()
+    await expect(popup).toBeHidden()
+    await expect(page.getByRole('tab', { name: 'Análise' })).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.locator('#side-panel')).toContainText(zone.replace(/\s*\(.*$/, ''))
+    await openTab(page, 'Legenda')
     await page.getByRole('checkbox', { name: 'Recadastro (Face e Digital)' }).check()
   }
   await page.getByRole('navigation', { name: 'Nível do mapa' }).getByRole('button', { name: 'Centro-Oeste' }).click()

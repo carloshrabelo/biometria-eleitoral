@@ -19,12 +19,17 @@ export default {
     esriImagery: 'Tiles © Esri — Maxar, Earthstar Geographics e a comunidade GIS',
   },
   popup: {
-    kind: { region: 'Região', state: 'Estado', office: 'Cartório' },
+    kind: { region: 'Região', state: 'Estado', office: 'Cartório', municipality: 'Município' },
     close: 'Fechar',
     totalVoters: '# Total de eleitores',
     belowThresholds: '# Abaixo dos parâmetros',
     drillUp: 'Drill up',
     drillDown: 'Drill down',
+    occurrences: 'Ocorrências',
+    registrations: 'Inscrições',
+    zones: 'Zonas eleitorais',
+    noZones: 'Nenhuma zona eleitoral do município passa nos filtros.',
+    analyze: 'Analisar',
   },
   measures: {
     totalVoters: 'Total de eleitores',

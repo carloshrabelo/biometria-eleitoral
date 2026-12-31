@@ -40,7 +40,8 @@ import { useLevelReport, useOffices } from '../api/hooks'
 import { Spinner } from '../puniui/components/ui/spinner'
 import { classifyMunicipalOccurrences, classifyOccurrences, sumByMunicipality, zoneSlices } from '../domain/duplicates'
 import type { DuplicateMeasures } from '../data/schema'
-import { AreaPopup } from './AreaPopup'
+import { sumGroups, sumMeasures } from '../data/consolidation'
+import { AreaPopup, type MunicipalityDetails } from './AreaPopup'
 import { type Area, type Office, enter, type Level, canEnter, type Region, goUp, type State, STATES } from './drillDown'
 import regioesGeo from './geo/regions.geo.json'
 import ufsGeo from './geo/ufs.geo.json'
@@ -291,7 +292,8 @@ function redraw({ thematic, ...rest }: MapLayers) {
 
 /** The area's feature, in the layer for its kind. */
 function search(layers: MapLayers, kind: Area['kind'], id: string) {
-  const layer = { region: layers.regions, state: layers.states, office: layers.offices }[kind]
+  // The municipalities are the Ocorrências shapes in a state.
+  const layer = { region: layers.regions, state: layers.states, office: layers.offices, municipality: layers.thematic.occurrences }[kind]
   return layer
     .getSource()
     ?.getFeatures()
@@ -510,10 +512,16 @@ export function MapView() {
             const { level: current, legend: legendLayers, colors } = state.current
             const items = legendLayers.find((layer) => layer.id === id)?.items
             if (!items) return undefined
-            // In a state, the Ocorrências shapes are the municipalities (they have no kind).
+            // In a state, the Ocorrências shapes are the municipalities; the open or hovered one gets an outline.
             if (id === 'occurrences' && current.kind === 'state') {
               const color = occurrenceColor(String(feature.get('id')))
-              return color ? new Style({ fill: new Fill({ color }) }) : undefined
+              if (!color) return undefined
+              const marked = state.current.selected === keyOf(target) || state.current.hover === keyOf(target)
+              return new Style({
+                fill: new Fill({ color }),
+                stroke: marked ? new Stroke({ color: rgba(colors!.primary), width: 3 }) : undefined,
+                zIndex: marked ? 1 : 0,
+              })
             }
             if (!atLevel(target, current)) return undefined
             // In a state, the copy of the electoral zone is a pie (only those passing the filters come in the request).
@@ -561,9 +569,8 @@ export function MapView() {
         (feature): NoPixel | undefined => {
           const inside = members(feature)
           if (inside) return inside.length === 1 ? { area: area(inside[0]) } : { group: inside }
-          // The municipalities (Ocorrências shapes in a state) are not areas of the drill down: the click goes through.
-          const found = area(feature)
-          return found.kind ? { area: found } : undefined
+          // A municipality (an Ocorrências shape in a state) opens its popup, with its zones.
+          return { area: area(feature) }
         },
         {
           // The pies (copies of the zones) too: clicking one is clicking the zone. The heat map has nothing to click.
@@ -603,7 +610,7 @@ export function MapView() {
         (feature): PieTip | undefined => {
           const measures = state.current.occurrenceAreas.get(String(feature.get('id')))
           if (!measures?.occurrences) return undefined
-          // An area below the level (a region or a state) or, in a state, a municipality (it has no kind).
+          // An area below the level (a region or a state) or, in a state, a municipality.
           return { x, y, zone: placeName(area(feature)), layer: 'occurrences', slices: zoneSlices(measures) }
         },
         { layerFilter: (layer) => layer === thematic.occurrences },
@@ -804,9 +811,28 @@ export function MapView() {
 
   const openArea = selected?.area
   // The popup's numbers, from the level's report: the open area (the state, at state level) or one below it.
+  // A municipality's zones that pass the filters (the level's report has a row for each), the most occurrences first.
+  const zonesOf = (municipalityId: string) => {
+    const rows = new Map((report?.rows ?? []).map((row) => [row.id, row]))
+    return (countryOffices ?? [])
+      .filter(({ office }) => office.municipalityId === municipalityId && rows.has(office.id))
+      .map(({ office }) => ({ office, row: rows.get(office.id)! }))
+      .sort((a, b) => b.row.duplicates.occurrences - a.row.duplicates.occurrences || a.office.number - b.office.number)
+  }
   const areaTotals = (area: Area) => {
+    // A municipality: the sum of its zones.
+    if (area.kind === 'municipality') return totalsFromGroups(sumGroups(zonesOf(area.id).map(({ row }) => row.reenrollment)))
     const row = report && (report.id === area.id ? report.total : report.rows.find((row) => row.id === area.id))
     return totalsFromGroups(row?.reenrollment ?? { faceOnly: 0, fingerprintOnly: 0, both: 0, none: 0 })
+  }
+  const municipalityDetails = (area: Area): MunicipalityDetails | undefined => {
+    if (area.kind !== 'municipality') return undefined
+    const zones = zonesOf(area.id)
+    return {
+      occurrences: sumMeasures(zones.map(({ row }) => row.duplicates)),
+      zones: zones.map(({ office, row }) => ({ office, occurrences: row.duplicates.occurrences })),
+      onAnalyze: (office) => useApp.getState().analyzeOffice(office),
+    }
   }
   return (
     <section data-component="MapView" data-level={level.kind} aria-label={t('common:nav.map')} className="relative min-w-0 flex-1">
@@ -856,6 +882,7 @@ export function MapView() {
             key={keyOf(openArea)}
             area={openArea}
             totals={areaTotals(openArea)}
+            details={municipalityDetails(openArea)}
             // The open state: only the drill up (we are already inside it).
             onDrillDown={
               canEnter(openArea) && !(level.kind === 'state' && openArea.id === level.state.id)
