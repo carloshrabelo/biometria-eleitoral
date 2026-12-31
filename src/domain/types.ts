@@ -1,0 +1,116 @@
+import type { CollectionQuality, Similarity } from './biometrics'
+import type { FailureKind } from './cases'
+import type { Sex, VoterStatus } from '../data/schema'
+/**
+ * The domain types, from the reference screens (assets/). They are the contract the mocks follow today and the API will
+ * follow later (see "Fundação" in the TODO).
+ */
+
+/** A base map of the "Mapa de fundo" panel. */
+/** The base maps the map can draw (src/map/config.ts). */
+export type BaseMapId = 'streets' | 'humanitarian' | 'relief' | 'topographic' | 'satellite' | 'light' | 'dark'
+export type BaseMap = { id: BaseMapId; label: string; description: string }
+
+/** A class in a layer's legend: the color (or a CSS gradient), what it means and how many voters are in it. */
+export type LegendItem = { label: string; color: string; registrations: number }
+
+/**
+ * The legend's layers. The offices are points; the others paint the shapes of the current level. The re-enrollment
+ * ones follow the re-enrollment indicators (src/domain/reenrollment.ts).
+ */
+export type LayerId = 'offices' | 'face-or-fingerprint' | 'face-and-fingerprint' | 'face-only' | 'fingerprint-only' | 'duplicates'
+
+/**
+ * A layer of the "Legenda" panel. The thematic ones are a copy of the level's shapes, overlaid and painted by the
+ * classes (`items`); the same configuration applies on the levels below. `opacity` from 0 to 100. The list order is the
+ * map's: the first one is on top.
+ */
+export type LegendLayer = {
+  id: LayerId
+  title: string
+  visible: boolean
+  opacity: number
+  items: LegendItem[]
+  note?: string
+  /** Only in point layers (the offices): points, clustering or heat map. */
+  display?: PointDisplay
+}
+
+/** How a point layer shows on the map: each point, the clustered points or the heat map. */
+export type PointDisplay = 'points' | 'cluster' | 'heat'
+
+/**
+ * The numbers of an area or of the current level (popup and "Totalizadores"). Below the thresholds is Face ou Digital
+ * (any problem); face and fingerprint include those with both bad, also counted in `faceAndFingerprint`.
+ */
+export type Totals = {
+  totalVoters: number
+  aboveThresholds: number
+  belowThresholds: number
+  faceAndFingerprint: number
+  fingerprint: number
+  face: number
+}
+
+export type Range = { min: number; max: number }
+
+/** The filters applied in the "Filtros" panel. */
+export type AppliedFilters = {
+  face: [number, number]
+  fingerprints: [number, number]
+  fingerprintCount: number
+  /** Only the cases with these failures (src/domain/cases.ts); none, every case. */
+  failures: FailureKind[]
+}
+
+/** The filters of the "Filtros" panel: score ranges and how many fingerprints count toward the index. */
+export type FilterOptions = {
+  faceScore: Range & { limits: Range }
+  fingerprintScore: Range & { limits: Range }
+  fingerprintCount: { value: number; limits: Range }
+}
+
+export type Hand = 'left' | 'right'
+export type FingerName = 'thumb' | 'index' | 'middle' | 'ring' | 'little'
+
+/** A registration of the "Análise" panel; `voterId` with only the 12 digits. */
+export type AnalysisRegistration = {
+  id: string
+  name: string
+  stateAbbr: string
+  municipality: string
+  zoneLabel: string
+  /** The electoral zone code and where its pin sits on the map (lon, lat). */
+  zoneId: string
+  coordinate?: [number, number]
+  status: VoterStatus
+  voterId: string
+  /** The birth date (ISO 8601). */
+  birthDate?: string
+  sex?: Sex
+  /** The photo (URL); without it, the silhouette. In the mocks, illustrated, never of a real person. */
+  photo?: string
+  /** The collection quality of this registration (src/domain/biometrics.ts). */
+  quality: CollectionQuality
+  /** From the second registration on: how much its biometrics look like the first one's. */
+  similarity?: Similarity
+  /** The failure compared with the first registration of the case; the first one has none (it is the reference). */
+  failure?: FailureKind
+}
+
+/** An occurrence group: registrations the biometrics say are the same person (two: duplicate; more: plurality). */
+export type AnalysisCase = {
+  id: string
+  registrations: AnalysisRegistration[]
+  /** The case's failure (the most serious of its registrations) and its priority (src/domain/cases.ts). */
+  failure: FailureKind
+  priority: number
+}
+
+/** Everything the panels show. */
+export type PanelData = {
+  level: { path: string[] }
+  baseMaps: BaseMap[]
+  layers: LegendLayer[]
+  filters: FilterOptions
+}
