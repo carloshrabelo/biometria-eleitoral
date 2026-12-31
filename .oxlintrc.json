@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc", "jsx-a11y", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": { "browser": true, "node": true, "es2024": true },
+  // The PuniUI components are unchanged copies: they are linted in PuniUI.
+  "ignorePatterns": ["dist/**", "node_modules/**", "src/puniui/**"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    // A scrollable region needs keyboard focus (axe: scrollable-region-focusable), with role="region" and a name.
+    "jsx-a11y/no-noninteractive-tabindex": ["error", { "roles": ["tabpanel", "region"] }],
+    "react/exhaustive-deps": "warn",
+    "react/react-in-jsx-scope": "off",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    // Effects return a cleanup on some paths only; that is the React pattern.
+    "typescript/consistent-return": "off",
+    "typescript/no-unsafe-type-assertion": "off",
+    "eslint/no-shadow": "off",
+    "import/no-unassigned-import": "off",
+    "eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }]
+  }
+}

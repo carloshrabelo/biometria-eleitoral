@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Biometria Eleitoral</title>
+    <meta name="description" content="Mapa para achar duplicidades e possíveis fraudes no cadastro biométrico de eleitores." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f6f4ef" />
+    <script>
+      // Applies the theme before the first paint (same logic and colors as src/theme/useColorMode.ts).
+      ;(function () {
+        var mode = 'system'
+        try {
+          mode = localStorage.getItem('theme') || 'system'
+        } catch (e) {}
+        var dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0f1a1c' : '#f6f4ef')
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
