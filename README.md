@@ -153,6 +153,20 @@ em [`src/theme/theme.css`](src/theme/theme.css), importado depois do tema da Pun
 lugar do roxo e, para as análises, vermelho (`#CC3333`, abaixo dos parâmetros) e verde (`#445843`, acima), as cores
 das telas. Fontes: Manrope e Space Grotesk. Tema escuro pela classe `dark` no `<html>`.
 
+## Idiomas
+
+A interface existe em português e inglês ([i18next](https://www.i18next.com/) com react-i18next). O idioma inicial é o
+do navegador (português para `pt-*`, inglês para qualquer outro); o botão PT/EN no topo troca e guarda a escolha no
+localStorage (`biometria-eleitoral:language`). O `<html lang>`, o título da página e os números (`formatNumber`, em
+`src/lib/format.ts`) seguem o idioma.
+
+Os textos ficam em `src/i18n/locales/<idioma>/<namespace>.ts`, um namespace por área: `common` (topo, layout, rótulos
+compartilhados), `map` (mapa, painéis e camadas), `analysis` (painel Análise), `cases` (Casos) e `reports` (Resumo,
+Ranking e Digitais). As chaves são tipadas: `t('map:…')` só compila se a chave existe em português, e o arquivo em
+inglês precisa ter as mesmas chaves (`satisfies Messages<typeof pt>`). Os nomes de Brasil e das regiões são traduzidos
+(`placeName`, em `src/i18n/places.ts`); UFs, municípios e pessoas mantêm os nomes. Os testes de unidade e o e2e rodam em
+português; o e2e tem também um bloco em inglês (`locale: 'en-US'`).
+
 ## Estado atual
 
 ### Dados: zonas e relatórios por nível
@@ -252,7 +266,8 @@ Ex.: `document.querySelector('[data-component="RegistrationCard"][data-position=
 
 ## Cuidados
 
-- Código, comentários, testes e mensagens de commit em inglês; só o texto da interface em português.
+- Código, comentários, testes e mensagens de commit em inglês; o texto da interface fica nos arquivos de idioma
+  (`src/i18n/locales`), em português e inglês, nunca direto no componente.
 - Os tiles de `tile.openstreetmap.org` e OpenTopoMap servem para desenvolvimento; em produção, um provedor próprio
   ou contratado (política de uso dos servidores públicos).
 - Os dados das telas incluem dados pessoais e biométricos de eleitores: nada de dados reais em mocks, testes,
