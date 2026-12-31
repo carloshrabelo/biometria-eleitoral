@@ -184,40 +184,40 @@ Os números de recadastramento formam o `nsdp` (`src/domain/reenrollment.ts`). C
 não se sobrepõem (`faceOnly`, `fingerprintOnly`, `both`, `none`), e deles saem quatro indicadores, cada um com um item
 por área `{ key, reenroll, keep, total, percent }` (`percent` em pontos percentuais, 2,26 = 2,26%):
 
-| Indicador            | Camada          | Recadastrar                                                                          |
-| -------------------- | --------------- | ------------------------------------------------------------------------------------ |
-| `faceOrFingerprint`  | Face ou Digital | `faceOnly + fingerprintOnly + both` (qualquer problema; é o "abaixo dos parâmetros") |
-| `faceAndFingerprint` | Face e Digital  | `both`                                                                               |
-| `face`               | Somente Face    | `faceOnly + both`                                                                    |
-| `fingerprint`        | Somente Digital | `fingerprintOnly + both`                                                             |
+| Indicador            | Camada                       | Recadastrar                                                                          |
+| -------------------- | ---------------------------- | ------------------------------------------------------------------------------------ |
+| `faceOrFingerprint`  | Recadastro (Face ou Digital) | `faceOnly + fingerprintOnly + both` (qualquer problema; é o "abaixo dos parâmetros") |
+| `faceAndFingerprint` | Recadastro (Face e Digital)  | `both`                                                                               |
+| `face`               | Recadastro (Somente Face)    | `faceOnly + both`                                                                    |
+| `fingerprint`        | Recadastro (Somente Digital) | `fingerprintOnly + both`                                                             |
 
 - Nos níveis de cima, cada camada é um coroplético do `percent`: quebras naturais de Jenks, com 5 classes (com até 5 áreas,
   uma a menos que elas), em tons a partir de `#b71c1c`. A legenda mostra as faixas ("2,26% – 2,80%"), como o geostats.
 - No estado, cada zona eleitoral é uma pizza Recadastrar (`#CC3333`) × Não Recadastrar (`#445843`).
 - Os números vêm do relatório do nível: as classes, das linhas das áreas de baixo; as pizzas, das linhas das zonas.
-- A camada Duplicidades segue o mesmo padrão: nos níveis de cima, um coroplético das ocorrências (Jenks, 3 classes,
-  `#D90000`, `#D96D00`, `#89B000`); no estado, cada zona é uma pizza de duplicidades × pluralidades, com o tamanho pelas
-  ocorrências.
+- A camada Ocorrências (grupos de inscrições da mesma pessoa) vem primeiro e ligada, e tem quatro exibições: Pontos
+  (cada zona eleitoral com ocorrências é uma pizza de duplicidades × pluralidades, com o tamanho pelas ocorrências, em
+  qualquer nível), Agrupamento (cluster verde com as ocorrências das zonas; o clique aproxima), Mapa de calor (cada
+  pluralidade vale 3 duplicidades) e Áreas (coroplético das ocorrências, Jenks com 3 classes, `#D90000`, `#D96D00`,
+  `#89B000`; no estado, os municípios, cada um com a soma das suas zonas). Pizzas e áreas têm tooltip com os números.
 - Os totalizadores e o popup são do nível atual e saem dos mesmos grupos.
 
 O mapa (OpenLayers, fundo OpenStreetMap) mostra o Brasil por região, com as malhas do IBGE. Clicar numa área abre o
 popup da tela 01 (total de eleitores, abaixo dos parâmetros, face e digital, digital e face, do relatório do
 nível), que faz o drill up e o drill down: região › UFs da região › municípios da UF. Depois do drill
-down só ficam as áreas do nível; cada nível enquadra a área. As camadas da Legenda (Face ou Digital, Face e Digital, Somente
-Face, Somente Digital, Duplicidades) são cópias dos shapes do nível atual, sobrepostas e pintadas pelas classes, com a visibilidade e a opacidade da legenda; a mesma configuração vale nos níveis de baixo. Face ou
-Digital só aparece no estado (na legenda e no mapa). No estado, o shape da UF fica com o
-preenchimento original e os municípios não aparecem: as camadas copiam as zonas eleitorais, e cada zona vira uma pizza
+down só ficam as áreas do nível; cada nível enquadra a área. As camadas da Legenda (Ocorrências e as quatro de Recadastro) são cópias dos shapes do nível atual, sobrepostas e pintadas pelas classes, com a visibilidade e a opacidade da legenda; a mesma configuração vale nos níveis de baixo. Os cartórios e
+Recadastro (Face ou Digital) só aparecem no estado (na legenda e no mapa). Começam ligadas Ocorrências e
+Recadastro (Face e Digital). No estado, o shape da UF fica com o
+preenchimento original e as camadas de recadastro copiam as zonas eleitorais: cada zona vira uma pizza
 (Recadastrar × Não Recadastrar, com o tamanho pela quantidade a recadastrar). O recadastramento e as ocorrências vêm dos relatórios
-por nível (ver acima). Os cartórios ficam no topo, em qualquer nível (os do
-Brasil, da região ou da UF), as zonas de `zones.json`. Os nomes dos municípios e a lista de municípios de cada UF vêm de `public/geo/seats.json`, gerado das malhas
-por `scripts/generate-seats.ts`. A legenda troca a exibição: pontos, agrupamento (cluster verde com a quantidade; o clique aproxima) ou mapa de
-calor (das ocorrências da zona, com cada pluralidade valendo 3 duplicidades). Pizzas e pontos seguem os filtros do painel Filtros, que começam sem restringir nada (todos os cartórios aparecem). Com filtro aplicado, a aba ganha um badge com quantos são, e o relatório do nível é refeito no navegador só com as zonas que passam (`useLevelReport`, com a consolidação de `src/data/consolidation.ts`): legenda, camadas, popup e Dashboard mostram os números filtrados. No Brasil e na região os cartórios são pontos pequenos, só
-para ver: o clique passa para a área (popup e drill down). No estado, clicar num cartório abre a aba Análise com ele,
-em vez do popup. O nível do drill down e o breadcrumb, como o fundo, as camadas, os filtros e a aba,
+por nível (ver acima). Os cartórios (as zonas de `zones.json`) ficam no topo, desligados no começo. Os nomes dos municípios e a lista de municípios de cada UF vêm de `public/geo/seats.json`, gerado das malhas
+por `scripts/generate-seats.ts`. Pizzas e pontos seguem os filtros do painel Filtros, que começam sem restringir nada (todos os cartórios aparecem). Com filtro aplicado, a aba ganha um badge com quantos são, e o relatório do nível é refeito no navegador só com as zonas que passam (`useLevelReport`, com a consolidação de `src/data/consolidation.ts`): legenda, camadas, popup e Dashboard mostram os números filtrados. No Brasil e na região as pizzas das zonas são só
+para ver: o clique passa para a área (popup e drill down). No estado, clicar num cartório ou na pizza de uma zona abre
+a aba Análise com ela, em vez do popup. O nível do drill down e o breadcrumb, como o fundo, as camadas, os filtros e a aba,
 ficam no localStorage (`biometria-eleitoral:map`, store em `src/store/useApp.ts`), não na URL: a página do mapa é
 sempre `/mapa`. O botão de enquadrar mostra a área do nível atual; o de zoom por área (lupa com +) deixa arrastar um retângulo até o qual o mapa aproxima (desliga sozinho depois, ou no Esc). As malhas dos municípios ficam em
 `public/geo/municipalities`,
-uma por UF, baixada só quando a UF abre. A barra abaixo do topo tem o breadcrumb ("Brasil › Centro-Oeste › Goiás", cada item
+uma por UF, baixada quando a UF abre (as Áreas de Ocorrências no estado). A barra abaixo do topo tem o breadcrumb ("Brasil › Centro-Oeste › Goiás", cada item
 clicável). O painel "Mapa de fundo" troca o fundo do mapa por
 miniaturas (o tile do centro do Brasil de cada servidor): Ruas e Humanitário (OpenStreetMap), Relevo (OpenTopoMap),
 Topográfico, Satélite, Claro e Escuro (Esri). São servidores públicos sem chave, para desenvolvimento.

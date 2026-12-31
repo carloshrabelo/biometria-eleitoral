@@ -83,9 +83,10 @@ test('moves between the tabs and collapses the panel leaving only the buttons, w
 test('shows the panels with the mock data', async ({ page }) => {
   await page.goto('/')
   await openTab(page, 'Legenda')
-  // In Brasil, Face ou Digital does not show (only in a state): turning on Duplicidades shows the occurrence classes of
-  // the regions, from the level's consolidated report.
-  await page.getByRole('checkbox', { name: 'Duplicidades' }).check()
+  // Ocorrências comes first and on; in Áreas it shows the occurrence classes of the regions, from the level's report.
+  await expect(page.locator('[data-part="layer"]').first()).toHaveAttribute('data-id', 'occurrences')
+  await expect(page.getByRole('checkbox', { name: 'Ocorrências' })).toBeChecked()
+  await page.getByRole('group', { name: 'Exibição de Ocorrências' }).getByRole('button', { name: 'Áreas' }).click()
   await expect(page.getByText(/^\d[\d.]* ocorrências – [\d.]+ ocorrências/).first()).toBeVisible()
 
   // The analysis starts from the zone: pick the state and look up the zone.
@@ -155,8 +156,7 @@ test('drills down through the area popup, from Brasil to the municipality and th
   await page.goto('/')
   const track = page.getByRole('navigation', { name: 'Nível do mapa' })
   await expect(track).toHaveText('Brasil')
-  // The offices show at every level, but in Brasil and in a region they are only seen: the click hits the area (popup).
-  const offices = page.getByRole('checkbox', { name: 'Cartórios eleitorais' })
+  // Above the state, the zones' pies are only seen: the click hits the area (popup).
 
   // The map fits each area in the middle of the free part (48px margin, and 128px on the right because of the tabs).
   const mapBox = (await page.getByRole('region', { name: 'Mapa', exact: true }).boundingBox())!
@@ -183,12 +183,10 @@ test('drills down through the area popup, from Brasil to the municipality and th
   await expect(page.getByRole('combobox', { name: 'UF', exact: true })).toHaveCount(0)
   if ((page.viewportSize()?.width ?? 0) < 768) await page.getByRole('tab', { name: 'Análise' }).click()
 
-  // Turning the layer off in the legend takes the offices off the map.
+  // Without the pies (the offices start off), clicking the shape of the open state opens its popup, with only the drill up.
   await openTab(page, 'Legenda')
-  await offices.uncheck()
-
-  // Without the pies and the pins, clicking the shape of the open state opens its popup, with only the drill up.
-  await page.getByRole('checkbox', { name: 'Face ou Digital' }).uncheck()
+  await page.getByRole('checkbox', { name: 'Ocorrências' }).uncheck()
+  await page.getByRole('checkbox', { name: 'Recadastro (Face e Digital)' }).uncheck()
   if ((page.viewportSize()?.width ?? 0) < 768) await page.getByRole('tab', { name: 'Legenda' }).click()
   // The middle of the fitted view may fall outside the outline (DF sits inside Goiás): finds a point inside the state.
   for (let step = 0; step < 10 && !(await popup.count()); step++) {
@@ -203,7 +201,7 @@ test('drills down through the area popup, from Brasil to the municipality and th
 
   // The heatmap follows the level (there is a single source; swapping the source left it with the previous points).
   await openTab(page, 'Legenda')
-  await page.getByRole('checkbox', { name: 'Cartórios eleitorais' }).check()
+  await page.getByRole('checkbox', { name: 'Ocorrências' }).check()
   await page.getByRole('button', { name: 'Mapa de calor' }).click()
   await page.getByRole('button', { name: 'Pontos' }).click()
   await track.getByRole('button', { name: 'Brasil' }).click()
@@ -230,6 +228,7 @@ test('the filters open in a second drawer beside the panel, with a badge, and ch
   await expect(page.getByRole('button', { name: 'Filtros (1 aplicado)' })).toBeVisible()
   // On desktop the legend sits beside the drawer and changes at once; on a phone the drawer covers the panel.
   if ((page.viewportSize()?.width ?? 0) >= 768) {
+    await total.scrollIntoViewIfNeeded()
     await expect(total).toBeInViewport()
     await expect(total).not.toContainText('20.491.512')
   }
@@ -300,51 +299,53 @@ test('the analysis follows the filters: fetches again, shows the loading and war
 test('each legend layer is an accordion, with the button on the right and disabled when the layer is off', async ({ page }) => {
   await page.goto('/')
   await openTab(page, 'Legenda')
-  const layer = page.locator('[data-part="layer"][data-id="offices"]')
+  const layer = page.locator('[data-part="layer"][data-id="occurrences"]')
   const content = layer.locator('[data-part="layer-content"]')
-  const display = layer.getByRole('group', { name: 'Exibição de Cartórios eleitorais' })
+  const display = layer.getByRole('group', { name: 'Exibição de Ocorrências' })
   await expect(display).toBeVisible()
   // The button sits to the right of the on/off checkbox.
-  const box = await layer.getByRole('checkbox', { name: 'Cartórios eleitorais' }).boundingBox()
-  const button = await layer.getByRole('button', { name: 'Recolher Cartórios eleitorais' }).boundingBox()
+  const box = await layer.getByRole('checkbox', { name: 'Ocorrências' }).boundingBox()
+  const button = await layer.getByRole('button', { name: 'Recolher Ocorrências' }).boundingBox()
   expect(button!.x).toBeGreaterThan(box!.x + box!.width)
-  await layer.getByRole('button', { name: 'Recolher Cartórios eleitorais' }).click()
-  await expect(layer.getByRole('button', { name: 'Expandir Cartórios eleitorais' })).toHaveAttribute('aria-expanded', 'false')
+  await layer.getByRole('button', { name: 'Recolher Ocorrências' }).click()
+  await expect(layer.getByRole('button', { name: 'Expandir Ocorrências' })).toHaveAttribute('aria-expanded', 'false')
   await expect(content).toHaveAttribute('inert', '')
   await expect.poll(async () => (await content.boundingBox())?.height).toBe(0)
-  await layer.getByRole('button', { name: 'Expandir Cartórios eleitorais' }).click()
+  await layer.getByRole('button', { name: 'Expandir Ocorrências' }).click()
   await expect(display).toBeVisible()
   // When off, the accordion closes and the button is disabled.
-  await layer.getByRole('checkbox', { name: 'Cartórios eleitorais' }).uncheck()
-  await expect(layer.getByRole('button', { name: 'Expandir Cartórios eleitorais' })).toBeDisabled()
+  await layer.getByRole('checkbox', { name: 'Ocorrências' }).uncheck()
+  await expect(layer.getByRole('button', { name: 'Expandir Ocorrências' })).toBeDisabled()
   await expect.poll(async () => (await content.boundingBox())?.height).toBe(0)
 })
 
-test('the legend shows the offices at every level, with three displays, and Face ou Digital only in a state', async ({ page }) => {
+test('Ocorrências comes first with four displays; the offices and Face ou Digital only show in a state', async ({ page }) => {
   await page.goto('/')
   await openTab(page, 'Legenda')
   const offices = page.getByRole('checkbox', { name: 'Cartórios eleitorais' })
-  const faceOrFingerprint = page.getByRole('checkbox', { name: 'Face ou Digital' })
-  await expect(page.getByRole('checkbox', { name: 'Duplicidades' })).toBeVisible()
-  await expect(offices).toBeChecked()
+  const faceOrFingerprint = page.getByRole('checkbox', { name: 'Recadastro (Face ou Digital)' })
+  await expect(offices).toHaveCount(0)
   await expect(faceOrFingerprint).toHaveCount(0)
-  // The offices: points, grouping (cluster) or heatmap, each with its own legend.
-  const officesLayer = page.locator('[data-part="layer"][data-id="offices"]')
+  await expect(page.getByRole('checkbox', { name: 'Recadastro (Face e Digital)' })).toBeChecked()
+  // Ocorrências: points, grouping (cluster), heatmap or areas, each with its own legend.
+  const occurrences = page.locator('[data-part="layer"][data-id="occurrences"]')
   // Toggle buttons with icons: only one pressed.
-  const display = page.getByRole('group', { name: 'Exibição de Cartórios eleitorais' })
+  const display = page.getByRole('group', { name: 'Exibição de Ocorrências' })
   await expect(display.getByRole('button', { name: 'Pontos' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(occurrences.getByRole('listitem')).toHaveText([/^Duplicidades/, /^Pluralidades/])
   await display.getByRole('button', { name: 'Agrupamento' }).click()
   await expect(display.getByRole('button', { name: 'Agrupamento' })).toHaveAttribute('aria-pressed', 'true')
   await expect(display.getByRole('button', { name: 'Pontos' })).toHaveAttribute('aria-pressed', 'false')
-  await expect(officesLayer.getByRole('listitem')).toHaveText(['Cartório', /^Cartórios agrupados/])
+  await expect(occurrences.getByRole('listitem')).toHaveText([/^Duplicidades/, /^Pluralidades/, /^Zonas agrupadas/])
   await display.getByRole('button', { name: 'Mapa de calor' }).click()
-  await expect(officesLayer.getByRole('listitem')).toHaveText([/^Densidade de ocorrências/])
+  await expect(occurrences.getByRole('listitem')).toHaveText([/^Densidade de ocorrências/])
+  await display.getByRole('button', { name: 'Áreas' }).click()
+  await expect(occurrences.getByRole('listitem').first()).toHaveText(/ocorrências – /)
   await display.getByRole('button', { name: 'Pontos' }).click()
   // Each layer has the fit button beside the opacity.
-  await expect(officesLayer.getByRole('button', { name: 'Enquadrar Cartórios eleitorais' })).toBeVisible()
+  await expect(occurrences.getByRole('button', { name: 'Enquadrar Ocorrências' })).toBeVisible()
   // The re-enrollment layers paint the regions by Jenks classes of the percentage (one fewer than the 5 regions).
   const faceAndFingerprint = page.locator('[data-part="layer"][data-id="face-and-fingerprint"]')
-  await faceAndFingerprint.getByRole('checkbox', { name: 'Face e Digital' }).check()
   await expect(faceAndFingerprint.getByRole('listitem')).toHaveText(Array(4).fill(/^\d+,\d{2}% – \d+,\d{2}%/))
   // On a phone the open panel covers the popup: collapses it before the drill down.
   await page.getByRole('tab', { name: 'Legenda' }).click()
@@ -352,13 +353,29 @@ test('the legend shows the offices at every level, with three displays, and Face
   await drillDown(page)
   await drillDown(page)
   await openTab(page, 'Legenda')
-  await expect(offices).toBeChecked()
-  await expect(faceOrFingerprint).toBeChecked()
+  await expect(offices).not.toBeChecked()
+  await expect(faceOrFingerprint).not.toBeChecked()
   // In a state, the zones are pies: the legend shows Recadastrar and Não Recadastrar.
-  const slices = page.locator('[data-part="layer"][data-id="face-or-fingerprint"]')
+  const slices = page.locator('[data-part="layer"][data-id="face-and-fingerprint"]')
   await expect(slices.getByRole('listitem')).toHaveText([/^Recadastrar/, /^Não Recadastrar/])
+  // The Ocorrências areas are the municipalities, by classes of their zones' occurrences.
+  await display.getByRole('button', { name: 'Áreas' }).click()
+  await expect(occurrences.getByRole('listitem').first()).toHaveText(/ocorrências – /)
+  // Hovering a municipality shows its tooltip, like the pies': the name, the layer and the slices.
+  if ((page.viewportSize()?.width ?? 0) >= 768) {
+    await page.getByRole('checkbox', { name: 'Recadastro (Face e Digital)' }).uncheck()
+    const box = (await page.getByRole('region', { name: 'Mapa', exact: true }).boundingBox())!
+    const tip = page.locator('[data-part="pie-tooltip"]')
+    for (let step = 0; step < 30 && !(await tip.count()); step++) {
+      await page.mouse.move(box.x + box.width * 0.25 + step * 9, box.y + box.height * 0.4 + step * 5)
+      await page.waitForTimeout(80)
+    }
+    await expect(tip).toContainText('Ocorrências')
+    await expect(tip).toContainText('Duplicidades')
+    await page.getByRole('checkbox', { name: 'Recadastro (Face e Digital)' }).check()
+  }
   await page.getByRole('navigation', { name: 'Nível do mapa' }).getByRole('button', { name: 'Centro-Oeste' }).click()
-  await expect(offices).toBeChecked()
+  await expect(offices).toHaveCount(0)
   await expect(faceOrFingerprint).toHaveCount(0)
 })
 

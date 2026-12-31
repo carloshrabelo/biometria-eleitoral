@@ -23,25 +23,25 @@ export const panelData: PanelData = {
 
   layers: [
     {
-      id: 'offices',
-      title: 'Cartórios eleitorais',
+      id: 'occurrences',
+      title: 'Ocorrências',
       visible: true,
-      opacity: 100,
-      items: [{ label: 'Cartório', color: '#2D3776', registrations: 0 }],
+      opacity: 65,
+      // The items come from the level's report, by display (src/domain/duplicates.ts).
+      items: [],
+      note: 'Grupos de inscrições da mesma pessoa. Nos pontos, cada zona eleitoral é uma pizza do tamanho das ocorrências; nas áreas, classes por quebras naturais (no estado, os municípios).',
       display: 'points',
     },
     {
-      id: 'face-or-fingerprint',
-      title: 'Face ou Digital',
-      visible: true,
-      opacity: 65,
-      // The classes come from the current level (src/domain/reenrollment.ts).
-      items: [],
-      note: REENROLLMENT_NOTE,
+      id: 'offices',
+      title: 'Cartórios eleitorais',
+      visible: false,
+      opacity: 100,
+      items: [{ label: 'Cartório', color: '#2D3776', registrations: 0 }],
     },
     {
-      id: 'face-and-fingerprint',
-      title: 'Face e Digital',
+      id: 'face-or-fingerprint',
+      title: 'Recadastro (Face ou Digital)',
       visible: false,
       opacity: 65,
       // The classes come from the current level (src/domain/reenrollment.ts).
@@ -49,8 +49,17 @@ export const panelData: PanelData = {
       note: REENROLLMENT_NOTE,
     },
     {
+      id: 'face-and-fingerprint',
+      title: 'Recadastro (Face e Digital)',
+      visible: true,
+      opacity: 65,
+      // The classes come from the current level (src/domain/reenrollment.ts).
+      items: [],
+      note: REENROLLMENT_NOTE,
+    },
+    {
       id: 'face-only',
-      title: 'Somente Face',
+      title: 'Recadastro (Somente Face)',
       visible: false,
       opacity: 65,
       // The classes come from the current level (src/domain/reenrollment.ts).
@@ -59,21 +68,12 @@ export const panelData: PanelData = {
     },
     {
       id: 'fingerprint-only',
-      title: 'Somente Digital',
+      title: 'Recadastro (Somente Digital)',
       visible: false,
       opacity: 65,
       // The classes come from the current level (src/domain/reenrollment.ts).
       items: [],
       note: REENROLLMENT_NOTE,
-    },
-    {
-      id: 'duplicates',
-      title: 'Duplicidades',
-      visible: false,
-      opacity: 65,
-      // The classes come from the level's report (src/domain/duplicates.ts).
-      items: [],
-      note: 'O tamanho do gráfico em cada área indica a quantidade agregada.',
     },
   ],
 

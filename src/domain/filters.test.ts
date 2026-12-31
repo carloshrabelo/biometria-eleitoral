@@ -17,10 +17,11 @@ describe('passesFilters', () => {
 })
 
 describe('layerAtLevel', () => {
-  it('Face ou Digital only at the lower level; the others, the offices included, at every level', () => {
-    expect(layerAtLevel('offices', false)).toBe(true)
+  it('the offices and Face ou Digital only at the lower level; the others at every level', () => {
+    expect(layerAtLevel('offices', false)).toBe(false)
+    expect(layerAtLevel('offices', true)).toBe(true)
     expect(layerAtLevel('face-or-fingerprint', false)).toBe(false)
-    expect(layerAtLevel('duplicates', false)).toBe(true)
+    expect(layerAtLevel('occurrences', false)).toBe(true)
     expect(layerAtLevel('face-or-fingerprint', true)).toBe(true)
   })
 })

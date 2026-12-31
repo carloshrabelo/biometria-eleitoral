@@ -1,11 +1,10 @@
 import { type ReactNode, useMemo } from 'react'
-import { officeItems } from '../domain/offices'
 import { layerAtLevel } from '../domain/filters'
-import { duplicateItems } from '../domain/duplicates'
+import { occurrenceItems } from '../domain/duplicates'
 import { isReenrollmentLayer, layerItems, buildNsdp, totalsFromGroups } from '../domain/reenrollment'
 import type { PanelData } from '../domain/types'
 import type { PanelId } from '../layout/panels'
-import { useLevelReport } from '../api/hooks'
+import { useLevelReport, useOffices } from '../api/hooks'
 import { Spinner } from '../puniui/components/ui/spinner'
 import { useApp } from '../store/useApp'
 import { AnalysisPanel } from './AnalysisPanel'
@@ -25,6 +24,12 @@ export function PanelContent({ panel, data }: { panel: PanelId; data: PanelData 
   // The current level's numbers, from its consolidated report: the nsdp (in the upper levels, one item per area below;
   // in a state, the state's own) and the totals. Zeroed while the report downloads.
   const { data: report, loading } = useLevelReport(level)
+  // Each zone's municipality: in a state, the Ocorrências shapes are the municipalities.
+  const { data: offices } = useOffices()
+  const municipalityOf = useMemo(() => {
+    const byZone = new Map((offices ?? []).map(({ office }) => [office.id, office.municipalityId]))
+    return (zoneId: string) => byZone.get(zoneId)
+  }, [offices])
   const nsdp = useMemo(
     () =>
       buildNsdp(
@@ -53,13 +58,13 @@ export function PanelContent({ panel, data }: { panel: PanelId; data: PanelData 
     case 'base':
       return <BaseMapPanel baseMaps={data.baseMaps} chosen={baseMap} onChange={changeBaseMap} />
     case 'legend': {
-      // Face ou Digital only exists at the lowest drill-down level: only there does the legend show the layer.
+      // The offices and Face ou Digital only exist at the lowest drill-down level: only there does the legend show them.
       const visible = layers
         .filter(({ id }) => layerAtLevel(id, lowerLevel))
         .map((layer) => {
           if (isReenrollmentLayer(layer.id)) return { ...layer, items: layerItems(layer.id, nsdp, lowerLevel) }
-          if (layer.id === 'duplicates') return { ...layer, items: duplicateItems(report, lowerLevel) }
-          if (layer.id === 'offices') return { ...layer, items: officeItems(layer.display ?? 'points', layer.items[0]) }
+          if (layer.id === 'occurrences')
+            return { ...layer, items: occurrenceItems(layer.display ?? 'points', report, lowerLevel, municipalityOf) }
           return layer
         })
       return withLoading(<LegendPanel layers={visible} onLayerChange={changeLayer} totals={totals} onFitLayer={fitLayer} />)

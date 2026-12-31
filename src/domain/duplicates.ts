@@ -1,9 +1,10 @@
-import type { LevelReport, ReportRow } from '../data/schema'
+import type { DuplicateMeasures, LevelReport, ReportRow } from '../data/schema'
 import { formatNumber } from '../lib/format'
 import { type Classification, classifyValues } from './reenrollment'
-import type { LegendItem } from './types'
+import { CLUSTER_COLOR, HEAT_GRADIENT } from './displays'
+import type { LayerDisplay, LegendItem } from './types'
 
-/** The slices of the zone's pie in the Duplicidades layer. */
+/** The slices of the zone's pie in the Ocorrências layer. */
 export const DUPLICATES_COLOR = '#D96D00'
 export const PLURALITIES_COLOR = '#D90000'
 
@@ -21,19 +22,70 @@ export const classifyOccurrences = (rows: readonly ReportRow[]): Classification 
     (value) => `${formatNumber(value)} ocorrências`,
   )
 
+/**
+ * In a state, the Ocorrências shapes are the municipalities: each one sums the occurrences of its zones (the report's
+ * rows, already filtered). `municipalityOf` gives a zone's municipality.
+ */
+export function classifyMunicipalOccurrences(rows: readonly ReportRow[], municipalityOf: (zoneId: string) => string | undefined) {
+  return classifyValues(
+    [...sumByMunicipality(rows, municipalityOf)].map(([key, sum]) => ({ key, value: sum.occurrences, counts: sum.registrations })),
+    TONS,
+    (value) => `${formatNumber(value)} ocorrências`,
+  )
+}
+
+/** The zones' measures summed by municipality (the report's rows, already filtered). */
+export function sumByMunicipality(rows: readonly ReportRow[], municipalityOf: (zoneId: string) => string | undefined) {
+  const byMunicipality = new Map<string, DuplicateMeasures>()
+  for (const { id, duplicates } of rows) {
+    const municipality = municipalityOf(id)
+    if (!municipality) continue
+    const sum = byMunicipality.get(municipality) ?? { occurrences: 0, duplicates: 0, pluralities: 0, registrations: 0 }
+    byMunicipality.set(municipality, {
+      occurrences: sum.occurrences + duplicates.occurrences,
+      duplicates: sum.duplicates + duplicates.duplicates,
+      pluralities: sum.pluralities + duplicates.pluralities,
+      registrations: sum.registrations + duplicates.registrations,
+    })
+  }
+  return byMunicipality
+}
+
 /** The slices of a zone's pie: its duplicates and pluralities. */
-export const zoneSlices = ({ duplicates }: ReportRow) => [
-  { color: DUPLICATES_COLOR, value: duplicates.duplicates, label: 'Duplicidades' },
-  { color: PLURALITIES_COLOR, value: duplicates.pluralities, label: 'Pluralidades' },
+export const zoneSlices = ({ duplicates, pluralities }: { duplicates: number; pluralities: number }) => [
+  { color: DUPLICATES_COLOR, value: duplicates, label: 'Duplicidades' },
+  { color: PLURALITIES_COLOR, value: pluralities, label: 'Pluralidades' },
 ]
 
 /**
- * The Duplicidades layer's legend at the level: on the upper levels, the choropleth classes; in the state, the slices
- * of the zones' pies (duplicates and pluralities, with the registrations of each in the state).
+ * The Ocorrências layer's legend in each display. Points: the slices of the zones' pies (duplicates and pluralities,
+ * with the registrations of each at the level); clustering adds the cluster; the heat map, its scale; the areas, the
+ * choropleth classes (in a state, of the municipalities).
  */
-export function duplicateItems(report: LevelReport | undefined, lowerLevel: boolean): LegendItem[] {
+export function occurrenceItems(
+  display: LayerDisplay,
+  report: LevelReport | undefined,
+  lowerLevel: boolean,
+  municipalityOf: (zoneId: string) => string | undefined,
+): LegendItem[] {
   if (!report) return []
-  if (!lowerLevel) return classifyOccurrences(report.rows).items
+  if (display === 'shape')
+    return (lowerLevel ? classifyMunicipalOccurrences(report.rows, municipalityOf) : classifyOccurrences(report.rows)).items
+  if (display === 'heat')
+    return [
+      {
+        label: 'Densidade de ocorrências (pluralidades pesam 3), da baixa à alta',
+        color: `linear-gradient(to right, ${HEAT_GRADIENT.join(', ')})`,
+        registrations: 0,
+      },
+    ]
+  const slices = zoneSliceItems(report)
+  if (display === 'cluster') return [...slices, { label: 'Zonas agrupadas (com as ocorrências)', color: CLUSTER_COLOR, registrations: 0 }]
+  return slices
+}
+
+/** The legend of the zones' pies: duplicates and pluralities, with the registrations of each at the level. */
+function zoneSliceItems(report: LevelReport): LegendItem[] {
   const { duplicates, pluralities, registrations } = report.total.duplicates
   // Duplicates have two registrations per group; the rest belong to the pluralities.
   return [

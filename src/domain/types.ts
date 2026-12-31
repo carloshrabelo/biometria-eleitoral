@@ -18,7 +18,7 @@ export type LegendItem = { label: string; color: string; registrations: number }
  * The legend's layers. The offices are points; the others paint the shapes of the current level. The re-enrollment
  * ones follow the re-enrollment indicators (src/domain/reenrollment.ts).
  */
-export type LayerId = 'offices' | 'face-or-fingerprint' | 'face-and-fingerprint' | 'face-only' | 'fingerprint-only' | 'duplicates'
+export type LayerId = 'offices' | 'face-or-fingerprint' | 'face-and-fingerprint' | 'face-only' | 'fingerprint-only' | 'occurrences'
 
 /**
  * A layer of the "Legenda" panel. The thematic ones are a copy of the level's shapes, overlaid and painted by the
@@ -32,12 +32,12 @@ export type LegendLayer = {
   opacity: number
   items: LegendItem[]
   note?: string
-  /** Only in point layers (the offices): points, clustering or heat map. */
-  display?: PointDisplay
+  /** Only in the Ocorrências layer: the zones as points (each one, clustered or as heat) or the areas. */
+  display?: LayerDisplay
 }
 
-/** How a point layer shows on the map: each point, the clustered points or the heat map. */
-export type PointDisplay = 'points' | 'cluster' | 'heat'
+/** How the Ocorrências layer shows on the map: each zone, the clustered zones, the heat map or the areas' shapes. */
+export type LayerDisplay = 'points' | 'cluster' | 'heat' | 'shape'
 
 /**
  * The numbers of an area or of the current level (popup and "Totalizadores"). Below the thresholds is Face ou Digital

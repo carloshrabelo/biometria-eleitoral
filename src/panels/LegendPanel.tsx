@@ -1,8 +1,8 @@
 import type { LegendLayer, LayerId, Totals } from '../domain/types'
-import { CaretDownIcon, CirclesThreeIcon, CornersOutIcon, FireIcon, MapPinIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, ChartPieSliceIcon, CirclesThreeIcon, CornersOutIcon, FireIcon, PolygonIcon } from '@phosphor-icons/react'
 import { type ReactNode, useState } from 'react'
-import { DISPLAYS } from '../domain/offices'
-import type { PointDisplay } from '../domain/types'
+import { DISPLAYS } from '../domain/displays'
+import type { LayerDisplay } from '../domain/types'
 import { formatNumber } from '../lib/format'
 import { DonutChart } from '../puniui/components/ui/chart/donut-chart'
 import { Checkbox } from '../puniui/components/ui/checkbox'
@@ -19,11 +19,12 @@ type Props = {
   onFitLayer: (id: LayerId) => void
 }
 
-/** The icons of the offices' displays: the pin, the clustered points and the heat. */
-const DISPLAY_ICON: Record<PointDisplay, ReactNode> = {
-  points: <MapPinIcon weight="bold" />,
+/** The icons of the Ocorrências displays: the zone's pie, the clustered points, the heat and the areas. */
+const DISPLAY_ICON: Record<LayerDisplay, ReactNode> = {
+  points: <ChartPieSliceIcon weight="bold" />,
   cluster: <CirclesThreeIcon weight="bold" />,
   heat: <FireIcon weight="bold" />,
+  shape: <PolygonIcon weight="bold" />,
 }
 
 /**

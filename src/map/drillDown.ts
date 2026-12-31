@@ -43,7 +43,7 @@ export const STATES = ufsGeo.features.map((feature) => feature.properties as Sta
 
 const regionOf = (state: State) => {
   const region = REGIONS.find(({ id }) => id === state.region)
-  if (!region) throw new Error(`UF ${state.abbr} sem região`)
+  if (!region) throw new Error(`State ${state.abbr} has no region`)
   return region
 }
 

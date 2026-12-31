@@ -121,8 +121,15 @@ export const useApp = create<AppState & Actions>()(
     }),
     {
       name: MAP_KEY,
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => localStorage),
+      // In 2 the layers changed (Ocorrências first and on, with the displays; offices off): the saved ones give way.
+      migrate: (stored, version) => {
+        const saved = (stored ?? {}) as Partial<AppState>
+        if (version >= 2) return saved
+        const { layers: _layers, ...rest } = saved
+        return rest
+      },
       // The popup and whether the panel is open do not come back on reload. Of the layers, only what the user changes.
       partialize: ({ level, office, baseMap, layers, filters, tab }) => ({
         level,
@@ -143,8 +150,10 @@ export const useApp = create<AppState & Actions>()(
           // Filters added later (the failures) start at their initial value.
           filters: { ...current.filters, ...saved.filters },
           layers: current.layers.map((layer) => {
-            const antes = byId.get(layer.id)
-            return antes ? { ...layer, visible: antes.visible, opacity: antes.opacity, display: antes.display ?? layer.display } : layer
+            const kept = byId.get(layer.id)
+            return kept
+              ? { ...layer, visible: kept.visible, opacity: kept.opacity, display: layer.display && (kept.display ?? layer.display) }
+              : layer
           }),
         }
       },
