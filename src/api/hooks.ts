@@ -1,6 +1,15 @@
 import type { Level } from '../map/drillDown'
 import { useApp } from '../store/useApp'
-import { fetchCase, fetchCaseSummaries, fetchLevelReport, fetchOffices, fetchQualityRecords, fetchZoneCases } from './backend'
+import {
+  fetchCase,
+  fetchCaseSummaries,
+  fetchFingerMatches,
+  fetchLevelReport,
+  fetchOffices,
+  fetchQualityRecords,
+  fetchZoneCases,
+  fetchZoneQuality,
+} from './backend'
 import { reportPath } from './database'
 import { useRequest } from './useRequest'
 
@@ -32,9 +41,19 @@ export function useCaseSummaries() {
   return useRequest('cases', (signal) => fetchCaseSummaries(signal))
 }
 
-/** Every registration with its collection quality (the Digitais page, which filters on its own). */
+/** Every registration with its collection quality (the Qualidade module, which filters on its own). */
 export function useQualityRecords() {
   return useRequest('quality', (signal) => fetchQualityRecords(signal))
+}
+
+/** Every registration compared with the first of its case, finger by finger (the Dedos page, which filters on its own). */
+export function useFingerMatches() {
+  return useRequest('matches', (signal) => fetchFingerMatches(signal))
+}
+
+/** Every electoral zone with its re-enrollment groups (the Exceções page, which filters on its own). */
+export function useZoneQuality() {
+  return useRequest('quality/zones', (signal) => fetchZoneQuality(signal))
 }
 
 /** One case, with its registrations in full and its zone; without an id, nothing is fetched. */

@@ -43,3 +43,20 @@ export function similarity(registrationId: string, failure: CaseOutcome | undefi
     }),
   }
 }
+
+/** The first and last years of the biometric collections (the collection began in 2008). */
+export const COLLECTION_YEARS = { first: 2008, last: 2024 } as const
+
+/**
+ * When the registration was collected (ISO date): invented, as the data has no date. The older the collection, the
+ * more likely it is poor (older scanners and cameras): a collection to re-enroll leans to the first years.
+ */
+export function collectionDate(registrationId: string, withinParameters: boolean): string {
+  const random = sequence(`collected-${registrationId}`)
+  const span = COLLECTION_YEARS.last - COLLECTION_YEARS.first + 1
+  const share = withinParameters ? random() ** 0.7 : random() ** 1.8
+  const year = COLLECTION_YEARS.first + Math.min(span - 1, Math.floor(share * span))
+  const month = 1 + Math.floor(random() * 12)
+  const day = 1 + Math.floor(random() * 28)
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}

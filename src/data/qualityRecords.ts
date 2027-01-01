@@ -1,16 +1,20 @@
 import type { Offices } from '../api/database'
 import { type CollectionQuality, type QualityVerdict, qualityVerdict } from '../domain/biometrics'
-import type { Sex } from './schema'
+import type { Sex, VoterStatus } from './schema'
 import { REGIONS, STATES } from '../map/drillDown'
-import { collectionQuality } from '../mocks/biometrics'
+import { collectionDate, collectionQuality } from '../mocks/biometrics'
 
-/** One registration in the Digitais page: its collection quality in full and where it was collected. */
+/** One registration in the Qualidade module: its collection quality in full and where it was collected. */
 export type QualityRecord = {
   /** `<case>-<position>`, the registration's id in the Análise and the case page. */
   id: string
   caseId: string
   position: number
   name: string
+  /** The voter ID (12 digits), the birth date (ISO) and the status, as in the case. */
+  voterId: string
+  birthDate: string
+  status: VoterStatus
   sex?: Sex
   /** What the illustrated photo needs (src/mocks/avatar.ts): the first registration's sex and whether the name repeats. */
   firstSex?: Sex
@@ -25,6 +29,8 @@ export type QualityRecord = {
   regionName: string
   quality: CollectionQuality
   verdict: QualityVerdict
+  /** When it was collected (ISO date, invented: src/mocks/biometrics.ts). */
+  collectedAt: string
 }
 
 const STATE = new Map(STATES.map((state) => [state.id, state]))
@@ -41,11 +47,15 @@ export function qualityRecords(offices: Offices): QualityRecord[] {
         const region = REGION.get(state?.region ?? '')
         const id = `${group.id}-${registration.position}`
         const quality = collectionQuality(id)
+        const verdict = qualityVerdict(quality)
         return {
           id,
           caseId: group.id,
           position: index,
           name: registration.name,
+          voterId: registration.voterRegistration,
+          birthDate: registration.birthDate,
+          status: registration.status,
           sex: registration.sex,
           firstSex: first.sex,
           sameName: index > 0 && registration.name.toLowerCase() === first.name.toLowerCase(),
@@ -57,7 +67,8 @@ export function qualityRecords(offices: Offices): QualityRecord[] {
           regionId: region?.id ?? '',
           regionName: region?.name ?? '',
           quality,
-          verdict: qualityVerdict(quality),
+          verdict,
+          collectedAt: collectionDate(id, verdict === 'ok'),
         }
       })
     }),

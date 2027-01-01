@@ -1,5 +1,6 @@
 import { filterReport } from '../data/consolidation'
 import { type CaseSummary, caseSummaries } from '../data/caseSummaries'
+import { type FingerMatchRecord, fingerMatches } from '../data/fingerMatches'
 import { type QualityRecord, qualityRecords } from '../data/qualityRecords'
 import { groupCase, registrationFacts, zoneCases } from '../data/voters'
 import { caseFailure, type FailureKind } from '../domain/cases'
@@ -7,7 +8,7 @@ import { activeFilterCount, initialFilters, passesFilters } from '../domain/filt
 import type { AnalysisCase, AppliedFilters } from '../domain/types'
 import { type Level, STATES } from '../map/drillDown'
 import { panelData } from '../mocks/panelData'
-import type { DuplicateGroup, LevelReport, ZoneData } from '../data/schema'
+import type { DuplicateGroup, LevelReport, ReenrollmentGroups, ZoneData } from '../data/schema'
 import { type MapOffice, type Offices, loadLevelReport, loadOffices, reportPath } from './database'
 import type { Office } from '../map/drillDown'
 
@@ -120,10 +121,35 @@ export async function fetchCaseSummaries(signal?: AbortSignal): Promise<CaseSumm
 }
 
 let records: QualityRecord[] | undefined
-/** GET /quality: every registration with its collection quality and where it was collected (the Digitais page). */
+/** GET /quality: every registration with its collection quality and where it was collected (the Qualidade module). */
 export async function fetchQualityRecords(signal?: AbortSignal): Promise<QualityRecord[]> {
   const offices = await loadOffices()
   return responder(() => (records ??= qualityRecords(offices)), signal)
+}
+
+let matches: FingerMatchRecord[] | undefined
+/** GET /matches: every registration compared with the first of its case, finger by finger (the Dedos page). */
+export async function fetchFingerMatches(signal?: AbortSignal): Promise<FingerMatchRecord[]> {
+  const offices = await loadOffices()
+  return responder(() => (matches ??= fingerMatches(offices)), signal)
+}
+
+/** An electoral zone's collection quality: its office, its state and its voters to re-enroll (zones.json). */
+export type ZoneQuality = { office: Office; stateAbbr: string; regionId: string; reenrollment: ReenrollmentGroups }
+
+let zoneQualities: ZoneQuality[] | undefined
+/** GET /quality/zones: every electoral zone with its re-enrollment groups (the Exceções page). */
+export async function fetchZoneQuality(signal?: AbortSignal): Promise<ZoneQuality[]> {
+  const offices = await loadOffices()
+  return responder(
+    () =>
+      (zoneQualities ??= offices.all.flatMap(({ office }) => {
+        const zone = offices.zones.get(office.id)
+        const state = STATES.find(({ id }) => id === office.stateId)
+        return zone ? [{ office, stateAbbr: state?.abbr ?? '', regionId: state?.region ?? '', reenrollment: zone.reenrollment }] : []
+      })),
+    signal,
+  )
 }
 
 /** A case with its zone (the office), or nothing if there is no such case. */

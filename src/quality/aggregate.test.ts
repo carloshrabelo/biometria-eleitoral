@@ -11,6 +11,9 @@ const record = (id: string, stateId: string, face: number, finger: number): Qual
     caseId: id,
     position: 0,
     name: 'Fulano',
+    voterId: '000000000000',
+    birthDate: '1980-01-01',
+    status: 'REGULAR',
     sameName: false,
     zoneId: `z${stateId}`,
     zoneNumber: 1,
@@ -21,6 +24,7 @@ const record = (id: string, stateId: string, face: number, finger: number): Qual
     regionName: 'Norte',
     quality,
     verdict: qualityVerdict(quality),
+    collectedAt: '2020-01-01',
   }
 }
 
