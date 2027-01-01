@@ -51,13 +51,25 @@ duplicações pelo país, no detalhe, e decidir a partir disso.
 
 ### Como o app atende cada parte
 
-| Página       | Para quê                                                                                                                                                                                                                     |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Resumo**   | Os números de todos os casos: por tipo de falha, por prioridade, o andamento da triagem e a situação cadastral das inscrições.                                                                                               |
-| **Mapa**     | **Onde** estão o recadastramento e os casos: drill down Brasil › região › UF, camadas, filtros e a Análise de cada zona.                                                                                                     |
-| **Casos**    | A triagem: a lista do mais urgente ao menos urgente, a comparação lado a lado de cada caso, a decisão e a nota, e o CSV.                                                                                                     |
-| **Ranking**  | As maiores pluralidades, os casos mais espalhados por UFs e zonas, e as zonas com mais casos (o "Top Pluralidades" do original), com um mapa de pontos das zonas: as 10 primeiras numeradas, e o clique abre a zona no mapa. |
-| **Digitais** | A qualidade da coleta: histograma das pontuações, NFIQ, a pior região, UF ou zona, e as coletas com a face e as dez digitais, as imagens (simuladas) desfocadas, desbotadas e apagadas conforme a pontuação.                 |
+O app tem os dois módulos do original, separados no topo: **Batimento biométrico** (os casos de inscrições da mesma
+pessoa) e **Qualidade da biometria** (a coleta de cada inscrição).
+
+| Módulo    | Página          | Para quê                                                                                                                                                                                                                     |
+| --------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Batimento | **Resumo**      | Os números de todos os casos: por tipo de falha, por prioridade, o andamento da triagem e a situação cadastral das inscrições.                                                                                               |
+| Batimento | **Mapa**        | **Onde** estão o recadastramento e os casos: drill down Brasil › região › UF, o popup de cada município, camadas, filtros e a Análise de cada zona.                                                                          |
+| Batimento | **Casos**       | A triagem: a lista do mais urgente ao menos urgente, a comparação lado a lado de cada caso, a decisão e a nota, e o CSV.                                                                                                     |
+| Batimento | **Ranking**     | As maiores pluralidades, os casos mais espalhados por UFs e zonas, e as zonas com mais casos (o "Top Pluralidades" do original), com um mapa de pontos das zonas: as 10 primeiras numeradas, e o clique abre a zona no mapa. |
+| Batimento | **Dedos**       | Quais dedos batem nos casos e quantos por inscrição, por tipo de falha (as "Ocorrências por digital" e o "Total de digitais" do original).                                                                                   |
+| Qualidade | **Visão geral** | Os totais, o histograma das pontuações de face e digitais, os vereditos e as classes NFIQ.                                                                                                                                   |
+| Qualidade | **Comparativo** | A qualidade por região, UF ou zona, da pior para a melhor, e a comparação lado a lado de áreas escolhidas (as "Análises Comparativas").                                                                                      |
+| Qualidade | **Exceções**    | As zonas que passam de um limite de recadastramento, por onde agir primeiro, com o CSV (a "Gestão por Exceção").                                                                                                             |
+| Qualidade | **Evolução**    | A qualidade pelos anos de coleta (a "Biografia da Qualidade").                                                                                                                                                               |
+| Qualidade | **Coletas**     | As coletas com a face e as dez digitais, as imagens (simuladas) desfocadas, desbotadas e apagadas conforme a pontuação.                                                                                                      |
+| Qualidade | **Inscrição**   | A busca por nome ou título e a ficha da inscrição: dados, coleta completa, comparação com a zona e a UF, e o caso (o "Detalhamento por Inscrição").                                                                          |
+
+Os filtros de região e UF da Qualidade valem para todas as seções dela. O endereço antigo `/digitais` leva a
+`/qualidade`.
 
 ### Regras deste projeto
 
@@ -83,17 +95,18 @@ pontuação de biometria, nenhum NFIQ e nenhuma imagem. O app simula duas medida
 
 - **Qualidade da coleta**, de cada inscrição (a primeira também): a face e as dez digitais de 0 a 100, com o NFIQ (1
   melhor, 5 pior). Pelos limites do original (face a partir de 90, digital a partir de 80, pelo menos 6 digitais boas),
-  a coleta fica dentro dos parâmetros ou pede o recadastramento da face, das digitais ou dos dois. Na página Digitais, as imagens de exemplo (a foto ilustrada e uma
+  a coleta fica dentro dos parâmetros ou pede o recadastramento da face, das digitais ou dos dois. Nas Coletas, as imagens de exemplo (a foto ilustrada e uma
   digital desenhada) passam por um filtro CSS de desfoque, saturação e opacidade pela pontuação (`src/quality/qualityFilter.ts`).
 - **Semelhança com a referência**, da segunda inscrição em diante: quanto a face e cada dedo se parecem com os da
   primeira do caso; um dedo a partir de 60 "bateu". Coerente com o tipo de falha: a cópia do sistema fica perto de 100,
   o recadastro alto, e o indício de fraude tem as digitais batendo e o rosto, não.
 
-A qualidade tem uma página própria, Digitais. A semelhança fica na Análise do mapa (aba Semelhança) e numa seção do
+A qualidade tem um módulo próprio, Qualidade. A semelhança fica na Análise do mapa (aba Semelhança) e numa seção do
 Resumo; a página do caso tem linhas das duas. As médias de face e digitais por zona vêm de 99 eleitores de
 exemplo que cobrem 58 das 3.033 zonas; as outras são sorteadas, como a biometria de cada inscrição na Análise e as
-fotos (ilustradas). O módulo de qualidade do original (histogramas, NFIQ, inconsistências por categoria) fica de fora
-até haver esses dados.
+fotos (ilustradas). A **data da coleta** também é inventada (2008 a 2024, `collectionDate`): as coletas piores tendem
+aos primeiros anos, o que dá à Evolução uma tendência de melhora. A semelhança por dedo da página Dedos é a mesma da
+Análise.
 
 ## Começar
 
@@ -127,12 +140,13 @@ rotas) e copia o `index.html` para `404.html`, para que um link direto (`/casos/
 
 ```
 docs/                referência do sistema original (apresentação CDS/Oracle, BIWA 2016)
-e2e/                 testes de ponta a ponta e acessibilidade
+e2e/                 testes de ponta a ponta e acessibilidade (todos importam `fixtures.ts`, que falha com tradução faltando)
 scripts/             sync-puniui.ts (cópia da PuniUI), sync-geo.ts e generate-seats.ts (malhas do IBGE)
 src/
-  router.tsx         as páginas: /resumo, /mapa, /casos, /casos/:id, /ranking
+  router.tsx         as páginas: /resumo, /mapa, /casos, /casos/:id, /ranking, /dedos e /qualidade/…
   pages/             a página do mapa (barra do drill down, mapa e painel lateral em abas)
-  summary/ cases/ ranking/ quality/  as páginas Resumo, Casos (lista e caso), Ranking e Digitais
+  summary/ cases/ ranking/ fingers/  as páginas Resumo, Casos (lista e caso), Ranking e Dedos
+  quality/           o módulo Qualidade: layout (abas e filtros) e as seções
   api/               o backend simulado (requisições com latência) e os hooks
   domain/            tipos e regras do domínio: filtros, recadastramento, casos (falha, prioridade), CSV
   layout/            Header, DrillDownBar, SidePanel (abas que recolhem como drawer), panels.ts
@@ -161,8 +175,9 @@ localStorage (`biometria-eleitoral:language`). O `<html lang>`, o título da pá
 `src/lib/format.ts`) seguem o idioma.
 
 Os textos ficam em `src/i18n/locales/<idioma>/<namespace>.ts`, um namespace por área: `common` (topo, layout, rótulos
-compartilhados), `map` (mapa, painéis e camadas), `analysis` (painel Análise), `cases` (Casos) e `reports` (Resumo,
-Ranking e Digitais). As chaves são tipadas: `t('map:…')` só compila se a chave existe em português, e o arquivo em
+compartilhados), `map` (mapa, painéis e camadas), `analysis` (painel Análise), `cases` (Casos), `reports` (Resumo,
+Ranking e o layout, a visão geral, o comparativo e as coletas da Qualidade), `fingers` (Dedos), `exceptions`,
+`trends` (Evolução e o comparativo lado a lado) e `registration` (Inscrição). As chaves são tipadas: `t('map:…')` só compila se a chave existe em português, e o arquivo em
 inglês precisa ter as mesmas chaves (`satisfies Messages<typeof pt>`). Os nomes de Brasil e das regiões são traduzidos
 (`placeName`, em `src/i18n/places.ts`); UFs, municípios e pessoas mantêm os nomes. Os testes de unidade e o e2e rodam em
 português; o e2e tem também um bloco em inglês (`locale: 'en-US'`).
