@@ -86,7 +86,16 @@ export default {
     viewOnMap: 'Ver no mapa',
   },
   quality: {
-    title: 'Digitais',
+    title: 'Qualidade da biometria',
+    sections: {
+      label: 'Seções da qualidade',
+      overview: 'Visão geral',
+      comparison: 'Comparativo',
+      exceptions: 'Exceções',
+      evolution: 'Evolução',
+      collections: 'Coletas',
+      registration: 'Inscrição',
+    },
     description:
       'A qualidade da coleta biométrica de cada inscrição, pelos limites do sistema original: face a partir de {{face}}, digital a partir de {{finger}} e pelo menos {{fingers}} digitais boas. Valores e imagens simulados.',
     filters: { region: 'Região', state: 'UF', all: 'Todas' },

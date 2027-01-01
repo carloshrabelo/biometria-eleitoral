@@ -8,7 +8,16 @@ export default {
     shortTitle: 'Biometrics',
     description: "A map to find duplicates and possible fraud in the voters' biometric registry.",
   },
-  nav: { label: 'Pages', summary: 'Summary', map: 'Map', cases: 'Cases', ranking: 'Ranking', quality: 'Fingerprints' },
+  nav: {
+    label: 'Pages',
+    groups: { matching: 'Biometric matching', quality: 'Biometric quality' },
+    summary: 'Summary',
+    map: 'Map',
+    cases: 'Cases',
+    ranking: 'Ranking',
+    fingers: 'Fingers',
+    quality: 'Quality',
+  },
   theme: { dark: 'Dark theme' },
   language: { label: 'Language' },
   place: {

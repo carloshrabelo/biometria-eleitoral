@@ -5,7 +5,16 @@ export default {
     shortTitle: 'Biometria',
     description: 'Mapa para achar duplicidades e possíveis fraudes no cadastro biométrico de eleitores.',
   },
-  nav: { label: 'Páginas', summary: 'Resumo', map: 'Mapa', cases: 'Casos', ranking: 'Ranking', quality: 'Digitais' },
+  nav: {
+    label: 'Páginas',
+    groups: { matching: 'Batimento biométrico', quality: 'Qualidade da biometria' },
+    summary: 'Resumo',
+    map: 'Mapa',
+    cases: 'Casos',
+    ranking: 'Ranking',
+    fingers: 'Dedos',
+    quality: 'Qualidade',
+  },
   theme: { dark: 'Tema escuro' },
   language: { label: 'Idioma' },
   place: {

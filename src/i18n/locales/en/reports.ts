@@ -87,7 +87,16 @@ export default {
     viewOnMap: 'View on map',
   },
   quality: {
-    title: 'Fingerprints',
+    title: 'Biometric quality',
+    sections: {
+      label: 'Quality sections',
+      overview: 'Overview',
+      comparison: 'Comparison',
+      exceptions: 'Exceptions',
+      evolution: 'Evolution',
+      collections: 'Collections',
+      registration: 'Registration',
+    },
     description:
       "The quality of each registration's biometric collection, by the original system's limits: face from {{face}}, fingerprint from {{finger}} and at least {{fingers}} good fingerprints. Simulated values and images.",
     filters: { region: 'Region', state: 'State', all: 'All' },

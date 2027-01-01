@@ -620,7 +620,7 @@ function SimilarityView({ similarity }: { similarity: Similarity }) {
   )
 }
 
-// Only the similarity to the reference here: the collection quality is the Digitais page's.
+// Only the similarity to the reference here: the collection quality is the Qualidade module's.
 type Comparison = 'similarity' | 'signature'
 const COMPARISONS: { id: Comparison; icon: Icon }[] = [
   { id: 'similarity', icon: FingerprintIcon },

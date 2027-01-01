@@ -1,20 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, type Page, test } from '@playwright/test'
-
-/** Missing translations the page reported (src/i18n logs them in development): every test ends with none. */
-const missingTranslations = new WeakMap<Page, string[]>()
-
-test.beforeEach(({ page }) => {
-  const missing: string[] = []
-  missingTranslations.set(page, missing)
-  page.on('console', (message) => {
-    if (message.type() === 'error' && message.text().startsWith('Missing translation')) missing.push(message.text())
-  })
-})
-
-test.afterEach(({ page }) => {
-  expect([...new Set(missingTranslations.get(page))]).toEqual([])
-})
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 
 /** Opens the panel on the given tab, going by the tab's aria-expanded, which changes at once (the panel animates). */
 async function openTab(page: Page, tabName: string) {
@@ -120,7 +106,7 @@ test('shows the panels with the mock data', async ({ page }) => {
   expect(await registrations.count()).toBeGreaterThan(1)
   await expect(registrations.first()).toContainText(/\d{4} \d{4} ••••/)
   // Similarity and signature in tabs, the same in every registration; the first is the similarity reference. The
-  // collection quality lives on the Digitais page.
+  // collection quality lives in the Qualidade module.
   const tabsOf = (n: number) => registrations.nth(n).getByRole('tab')
   await expect(tabsOf(0)).toHaveText(['Semelhança', 'Assinatura'])
   await expect(registrations.nth(0).getByRole('tabpanel')).toContainText('Referência da comparação')
@@ -579,15 +565,23 @@ test('see on map leaves an action for the map, which opens the case in the Anál
   await expect(page.getByRole('combobox', { name: 'Zona eleitoral' })).not.toContainText(/Zona/)
 })
 
-test('the digitais page shows the collection quality: histogram, by area and the collections with filtered pictures', async ({ page }) => {
+test('the Qualidade module: overview, comparison by area and the collections, with the filters shared', async ({ page }) => {
   await page.goto('/resumo')
-  await page.getByRole('navigation', { name: 'Páginas' }).getByRole('link', { name: 'Digitais' }).click()
-  await expect(page).toHaveURL(/\/digitais$/)
+  const modules = page.getByRole('navigation', { name: 'Páginas' })
+  await expect(modules.getByRole('list', { name: 'Batimento biométrico' }).getByRole('link')).toHaveCount(5)
+  await modules.getByRole('list', { name: 'Qualidade da biometria' }).getByRole('link', { name: 'Qualidade' }).click()
+  await expect(page).toHaveURL(/\/qualidade$/)
   const main = page.getByRole('main')
-  await expect(main.getByRole('heading', { name: 'Digitais', level: 1 })).toBeVisible()
+  await expect(main.getByRole('heading', { name: 'Qualidade da biometria', level: 1 })).toBeVisible()
+  const sections = page.getByRole('navigation', { name: 'Seções da qualidade' })
+  await expect(sections.getByRole('link', { name: 'Visão geral' })).toHaveAttribute('aria-current', 'page')
   await expect(main.getByRole('heading', { name: 'Histograma da qualidade' })).toBeVisible({ timeout: 30000 })
+  await page.mouse.move(0, 0)
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
-  // By region: the five regions; by state: 27, paged.
+  // Comparativo: by region, the five regions; by state, 27, paged.
+  await sections.getByRole('link', { name: 'Comparativo' }).click()
+  await expect(page).toHaveURL(/\/qualidade\/comparativo$/)
   const areas = page.locator('[data-part="areas"] tbody tr')
   await expect(areas).toHaveCount(5)
   await page.getByRole('combobox', { name: 'Ver por' }).click()
@@ -595,7 +589,8 @@ test('the digitais page shows the collection quality: histogram, by area and the
   await expect(main.getByRole('heading', { name: 'Qualidade por uf' })).toBeVisible()
   await expect(areas).toHaveCount(10)
 
-  // Each collection: the face and ten fingerprints, the pictures blurred as their scores drop; the worst come first.
+  // Coletas: the face and ten fingerprints, the pictures blurred as their scores drop; the worst come first.
+  await sections.getByRole('link', { name: 'Coletas' }).click()
   const cards = page.locator('[data-component="CollectionCard"]')
   await expect(cards).toHaveCount(12)
   await expect(cards.first().locator('[data-component="FingerprintImage"]')).toHaveCount(10)
@@ -605,17 +600,21 @@ test('the digitais page shows the collection quality: histogram, by area and the
     .locator('[data-component="FingerprintImage"]')
     .evaluateAll((svgs) => svgs.map((svg) => (svg as SVGElement).style.filter))
   expect(filters.every((filter) => /blur\(.+\) saturate\(.+\) opacity\(.+\)/.test(filter))).toBe(true)
-  // The mouse away from the charts, so no tooltip is open.
   await page.mouse.move(0, 0)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
-  // The region narrows everything, and the filters come back on the next visit under the page's own key.
+  // The region (in the layout) narrows every section, and each choice comes back on the next visit.
   await page.getByRole('combobox', { name: 'Região' }).click()
   await page.getByRole('option', { name: 'Norte' }).click()
+  await sections.getByRole('link', { name: 'Comparativo' }).click()
   await expect(areas).toHaveCount(7)
   await page.reload()
   await expect(areas).toHaveCount(7, { timeout: 30000 })
-  expect(await page.evaluate(() => localStorage.getItem('biometria-eleitoral:quality:filters'))).toContain('"level":"state"')
+  expect(await page.evaluate(() => localStorage.getItem('biometria-eleitoral:quality-comparison:filters'))).toContain('"level":"state"')
+
+  // The old address of the quality page leads to the module.
+  await page.goto('/digitais')
+  await expect(page).toHaveURL(/\/qualidade$/)
 })
 
 test.describe('in English', () => {
@@ -654,7 +653,7 @@ test.describe('in English', () => {
     ['/resumo', 'Summary'],
     ['/casos', 'Cases'],
     ['/ranking', 'Ranking'],
-    ['/digitais', 'Fingerprints'],
+    ['/qualidade', 'Biometric quality'],
   ] as const) {
     test(`the ${path} page in English, with no Portuguese left and no axe violations`, async ({ page }) => {
       await page.goto(path)
