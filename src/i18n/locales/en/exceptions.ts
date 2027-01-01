@@ -1,0 +1,70 @@
+import type pt from '../pt/exceptions'
+import type { Messages } from '../../types'
+
+/** English texts of the exceptions namespace: the same keys as the Portuguese one (the compiler checks). */
+export default {
+  title: 'Exceptions',
+  description: 'Where to act first: the electoral zones whose share of voters to re-enroll goes past the limit.',
+  controls: {
+    label: 'Exception criteria',
+    indicator: 'Look at',
+    limit: 'Limit to re-enroll',
+    limitOption: 'Above {{value}}',
+  },
+  indicators: {
+    faceOrFingerprint: 'Face or fingerprint',
+    face: 'Face',
+    fingerprint: 'Fingerprint',
+    faceAndFingerprint: 'Face and fingerprint',
+  },
+  summary: {
+    label: 'Exceptions summary',
+    zones: 'Zones above the limit',
+    zonesOf: 'of {{total}}',
+    reenroll: 'Voters to re-enroll in them',
+    shareOfAll: 'Share of all to re-enroll',
+  },
+  list: {
+    title: 'Electoral zones above the limit',
+    description: 'From the largest share to re-enroll to the smallest. The bar shows the zone’s share; the mark, the limit.',
+    count_zero: '{{formatted}} zones',
+    count_one: '{{formatted}} zone',
+    count_other: '{{formatted}} zones',
+    caption: 'Electoral zones whose share to re-enroll ({{indicator}}) goes past {{limit}}, worst first',
+    pagination: 'Exception pages',
+    exportCsv: 'Export CSV',
+    fileName: 'exceptions.csv',
+    viewOnMap: 'View on map',
+    notCounted: 'not counted in this criterion',
+    excess: '+{{value}} pts',
+    excessLabel: '{{value}} percentage points above the limit',
+  },
+  columns: {
+    rank: 'Rank',
+    zone: 'Electoral zone',
+    state: 'State',
+    voters: 'Voters',
+    reenroll: 'To re-enroll',
+    faceOnly: 'Face only',
+    fingerprintOnly: 'Fingerprint only',
+    both: 'Face and fingerprint',
+    share: 'Share',
+    excess: 'Above the limit',
+    onMap: 'On the map',
+  },
+  csv: {
+    zone: 'Electoral zone',
+    state: 'State',
+    voters: 'Voters',
+    reenroll: 'To re-enroll',
+    faceOnly: 'Face only',
+    fingerprintOnly: 'Fingerprint only',
+    both: 'Face and fingerprint',
+    share: 'Share (%)',
+    excess: 'Above the limit (pts)',
+  },
+  empty:
+    'No zone goes past {{limit}} to re-enroll ({{indicator}}); the largest share is {{highest}}. Lower the limit to see the closest ones.',
+  loading: 'Loading the electoral zones…',
+  error: 'The electoral zones could not be loaded.',
+} satisfies Messages<typeof pt>
