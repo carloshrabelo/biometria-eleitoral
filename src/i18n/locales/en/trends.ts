@@ -1,0 +1,65 @@
+import type pt from '../pt/trends'
+import type { Messages } from '../../types'
+
+/** English texts of the trends namespace: the same keys as the Portuguese one (the compiler checks). */
+export default {
+  title: 'Quality over time',
+  chart: {
+    keyboard: 'Use the left and right arrow keys to read the values.',
+    loading: 'Loading chart…',
+    updating: 'Updating…',
+    empty: 'No data',
+  },
+  evolution: {
+    description: 'The collection quality by the year it was collected. The collection dates are simulated.',
+    reading:
+      'The best year was {{best}}, with {{bestWithin}} of the collections within the thresholds; the worst, {{worst}}, with {{worstWithin}}. From {{first}} to {{last}}, that share {{change}}.',
+    changeUp: 'rose {{points}} percentage points',
+    changeDown: 'fell {{points}} percentage points',
+    changeSame: 'did not change',
+    oneYear: 'Every collection under these filters is from the same year: there is no change to show.',
+    empty: 'No collection under these filters.',
+    year: 'Year',
+    shareChart: 'Collections within the thresholds and to re-enroll, by year (%)',
+    within: 'Within the thresholds',
+    reenroll: 'To re-enroll',
+    faceChart: 'Average face quality, by year (0 to 100)',
+    face: 'Average face',
+    fingersChart: 'Good fingerprints per registration, by year (of 10)',
+    goodFingers: 'Good fingerprints',
+    regionTitle: 'To re-enroll by region',
+    regionDescription: 'The share of each year’s collections that needs re-enrollment, one line per region.',
+    regionChart: 'Collections to re-enroll by region and year (%)',
+    tableTitle: 'Year by year',
+    caption: 'Collection quality by year',
+    registrations: 'Registrations',
+    nfiq: 'Average NFIQ',
+  },
+  comparison: {
+    title: 'Side by side',
+    description: 'Pick {{min}} to {{max}} areas to compare with the average of all.',
+    level: 'Compare',
+    pick: 'Areas to compare',
+    picked_zero: '{{count}} of {{max}} picked',
+    picked_one: '{{count}} of {{max}} picked',
+    picked_other: '{{count}} of {{max}} picked',
+    tooFew: 'Pick at least {{min}} areas.',
+    notEnough: 'Under these filters there are fewer than {{min}} areas at this level to compare.',
+    average: 'Average of all',
+    metric: 'Metric',
+    scoresChart: 'Within the thresholds (%) and average face (0 to 100), by area',
+    fingersChart: 'Good fingerprints (of 10) and average NFIQ (1 best, 5 worst), by area',
+    metrics: {
+      withinPercent: 'Within the thresholds',
+      faceAverage: 'Average face',
+      goodFingersAverage: 'Good fingerprints',
+      nfiqAverage: 'Average NFIQ',
+    },
+    caption: 'The picked areas and the difference from the average of all',
+    verdict: {
+      better: 'better than the average',
+      worse: 'worse than the average',
+      same: 'same as the average',
+    },
+  },
+} satisfies Messages<typeof pt>
