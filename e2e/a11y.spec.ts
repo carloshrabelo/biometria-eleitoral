@@ -115,6 +115,9 @@ test('shows the panels with the mock data', async ({ page }) => {
     'filter',
     `blur(${Math.round(loss * 40) / 10}px) saturate(${Math.round((1 - loss * 0.9) * 100) / 100}) opacity(${Math.round((1 - loss * 0.65) * 100) / 100})`,
   )
+  // The values tables for screen readers take no room: the panel's scroll ends with the last registration.
+  for (const box of await page.locator('[data-component="ValuesTable"]').all())
+    expect((await box.boundingBox())?.height ?? 0).toBeLessThanOrEqual(1)
   // Similarity and signature in tabs, the same in every registration; the first is the similarity reference. The
   // collection quality lives in the Qualidade module.
   const tabsOf = (n: number) => registrations.nth(n).getByRole('tab')
@@ -726,10 +729,11 @@ test.describe('in English', () => {
       await page.goto(path)
       await expect(page.getByRole('main').getByRole('heading', { level: 1 }).first()).toContainText(heading)
       await page.waitForLoadState('networkidle')
-      // Accented words are a sign of untranslated text; names of people, states and municipalities are excluded.
+      // Accented words are a sign of untranslated text; names of people, states and municipalities are excluded (the
+      // capitalised "São" of São Paulo; the verb is lower case).
       const text = await page.getByRole('main').innerText()
       const leftovers = (text.match(/\b(de|da|do|dos|das|não|são|eleitores|inscrições|zona|casos?)\b/gi) ?? []).filter(
-        (word) => !/^(da|de|do|dos|das)$/i.test(word),
+        (word) => !/^(da|de|do|dos|das)$/i.test(word) && word !== 'São',
       )
       expect(leftovers).toEqual([])
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])

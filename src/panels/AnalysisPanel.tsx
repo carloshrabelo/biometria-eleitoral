@@ -576,31 +576,34 @@ function ValuesTable({
 }) {
   const { t } = useTranslation('analysis')
   return (
-    <table data-component="ValuesTable" className="sr-only">
-      <caption>{caption}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t('values.collection')}</th>
-          <th scope="col">{t('values.value')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">{t('values.face')}</th>
-          <td>
-            {face}, {describe(face, 'face')}
-          </td>
-        </tr>
-        {fingers.map(({ hand, finger, score }) => (
-          <tr key={`${hand}-${finger}`}>
-            <th scope="row">{t('values.finger', { finger: t(`fingers.${finger}`), hand: t(`hands.${hand}`) })}</th>
+    // The box is the one hidden: a table ignores sr-only's 1px height, and its full height lengthened the panel's scroll.
+    <div data-component="ValuesTable" className="sr-only">
+      <table>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t('values.collection')}</th>
+            <th scope="col">{t('values.value')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">{t('values.face')}</th>
             <td>
-              {score}, {describe(score, 'finger')}
+              {face}, {describe(face, 'face')}
             </td>
           </tr>
-        ))}
-      </tbody>
-    </table>
+          {fingers.map(({ hand, finger, score }) => (
+            <tr key={`${hand}-${finger}`}>
+              <th scope="row">{t('values.finger', { finger: t(`fingers.${finger}`), hand: t(`hands.${hand}`) })}</th>
+              <td>
+                {score}, {describe(score, 'finger')}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 
