@@ -69,6 +69,7 @@ export function FingerprintGrid({ record, className }: { record: QualityRecord; 
   const { quality } = record
   return (
     <ul
+      data-component="FingerprintGrid"
       aria-label={t('quality.card.fingerprintsOf', { name: record.name })}
       className={cn('m-0 grid list-none grid-cols-5 gap-x-1 gap-y-2 p-0', className)}
     >

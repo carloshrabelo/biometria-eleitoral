@@ -16,15 +16,18 @@ export function FailureSelect({ value, onChange }: { value: readonly FailureKind
     icon: <span aria-hidden="true" className={`inline-block size-2.5 rounded-full ${DOTS[failure]}`} />,
   }))
   return (
-    <Select
-      multiple
-      label={t('failures.label')}
-      placeholder={t('failures.all')}
-      options={options}
-      value={value}
-      // Kept in order of seriousness, whatever the order of the picks.
-      onChange={(chosen) => onChange(ORDER.filter((failure) => chosen.includes(failure)))}
-      fullWidth
-    />
+    // The PuniUI component passes no data-* to the DOM: a wrapper that adds no box carries the component's name.
+    <div data-component="FailureSelect" className="contents">
+      <Select
+        multiple
+        label={t('failures.label')}
+        placeholder={t('failures.all')}
+        options={options}
+        value={value}
+        // Kept in order of seriousness, whatever the order of the picks.
+        onChange={(chosen) => onChange(ORDER.filter((failure) => chosen.includes(failure)))}
+        fullWidth
+      />
+    </div>
   )
 }

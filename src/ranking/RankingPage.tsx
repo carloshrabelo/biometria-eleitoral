@@ -22,7 +22,7 @@ const zoneName = (zone: { zoneNumber: number; municipality: string }) =>
 
 /** The case's code, a link to its page. */
 const CaseLink = ({ id }: { id: string }) => (
-  <Link to={`/casos/${id}`} className="font-mono text-primary-ink underline">
+  <Link data-component="CaseLink" to={`/casos/${id}`} className="font-mono text-primary-ink underline">
     {id}
   </Link>
 )
@@ -30,7 +30,7 @@ const CaseLink = ({ id }: { id: string }) => (
 /** One ranking: a heading, a line on what it ranks and its table. */
 function Ranking({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} data-ranking={id} className="flex flex-col gap-2">
+    <section data-component="Ranking" aria-labelledby={id} data-ranking={id} className="flex flex-col gap-2">
       <h2 id={id} className="m-0 text-lg font-bold">
         {title}
       </h2>

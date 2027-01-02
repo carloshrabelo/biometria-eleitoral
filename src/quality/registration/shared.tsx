@@ -15,6 +15,7 @@ export function VerdictChip({ verdict, className }: { verdict: QualityVerdict; c
   useTranslation()
   return (
     <span
+      data-component="VerdictChip"
       data-verdict={verdict}
       className={cn('inline-block rounded-full px-2 py-0.5 text-xs font-bold', VERDICT_TONE[verdict], className)}
     >

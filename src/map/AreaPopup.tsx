@@ -126,7 +126,12 @@ function MunicipalitySection({ details: { occurrences, zones, onAnalyze } }: { d
     { key: 'registrations', label: t('popup.registrations'), value: occurrences.registrations },
   ]
   return (
-    <section data-part="municipality" aria-labelledby={headingId} className="flex flex-col gap-2 border-t-2 border-border px-4 py-3">
+    <section
+      data-component="MunicipalitySection"
+      data-part="municipality"
+      aria-labelledby={headingId}
+      className="flex flex-col gap-2 border-t-2 border-border px-4 py-3"
+    >
       <h3 id={headingId} className="m-0 text-sm font-semibold">
         {t('popup.occurrences')}: <span className="tabular-nums">{formatNumber(occurrences.occurrences)}</span>
       </h3>

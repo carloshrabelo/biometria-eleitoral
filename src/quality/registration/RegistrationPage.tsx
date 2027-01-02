@@ -81,7 +81,13 @@ function RegistrationDetails({ record, records, search }: { record: QualityRecor
   ]
 
   return (
-    <article aria-labelledby="registration-name" data-id={record.id} data-verdict={record.verdict} className="flex flex-col gap-8">
+    <article
+      data-component="RegistrationDetails"
+      aria-labelledby="registration-name"
+      data-id={record.id}
+      data-verdict={record.verdict}
+      className="flex flex-col gap-8"
+    >
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <img
           src={photo}
@@ -137,7 +143,7 @@ function QualitySection({ record }: { record: QualityRecord }) {
     },
   ]
   return (
-    <section aria-labelledby="registration-quality" data-part="quality" className="flex flex-col gap-3">
+    <section data-component="QualitySection" aria-labelledby="registration-quality" data-part="quality" className="flex flex-col gap-3">
       <h3 id="registration-quality" className="m-0 text-lg font-bold">
         {t('detail.quality.title')}
       </h3>
@@ -193,7 +199,12 @@ function ComparisonSection({ record, records }: { record: QualityRecord; records
     [record, records, t],
   )
   return (
-    <section aria-labelledby="registration-comparison" data-part="comparison" className="flex flex-col gap-3">
+    <section
+      data-component="ComparisonSection"
+      aria-labelledby="registration-comparison"
+      data-part="comparison"
+      className="flex flex-col gap-3"
+    >
       <div>
         <h3 id="registration-comparison" className="m-0 text-lg font-bold">
           {t('detail.comparison.title')}
@@ -266,7 +277,7 @@ function CaseSection({ record, records, search }: { record: QualityRecord; recor
   const { data: theCase, loading } = useCase(record.position > 0 ? record.caseId : undefined)
   const similarity = theCase?.case.registrations.find(({ id }) => id === record.id)?.similarity
   return (
-    <section aria-labelledby="registration-case" data-part="case" className="flex flex-col gap-3">
+    <section data-component="CaseSection" aria-labelledby="registration-case" data-part="case" className="flex flex-col gap-3">
       <div>
         <h3 id="registration-case" className="m-0 text-lg font-bold">
           {t('detail.case.title')} <span className="font-mono">{record.caseId}</span>

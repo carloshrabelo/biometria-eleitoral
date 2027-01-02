@@ -40,7 +40,7 @@ function openZoneOnMap({ office }: ZoneQuality) {
 /** How far the zone's share goes past the limit: a bar up to the share, the part past the limit in red, a mark at the limit. */
 function ExcessBar({ share, limit }: { share: number; limit: number }) {
   return (
-    <span aria-hidden="true" className="relative block h-2 w-24 overflow-hidden rounded-full bg-muted">
+    <span data-component="ExcessBar" aria-hidden="true" className="relative block h-2 w-24 overflow-hidden rounded-full bg-muted">
       <span className="absolute inset-y-0 left-0 bg-muted-foreground/40" style={{ width: `${limit}%` }} />
       <span className="absolute inset-y-0 bg-destructive" style={{ left: `${limit}%`, width: `${Math.min(share, 100) - limit}%` }} />
       <span className="absolute inset-y-0 w-0.5 bg-foreground" style={{ left: `${limit}%` }} />

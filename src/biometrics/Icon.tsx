@@ -6,7 +6,7 @@ const HEAD_PATH = 'M18 66V54C7 50 2 39 2 29 2 13 14 2 29 2c13 0 23 9 23 22l5 11-
 
 function Head({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 58 68" className={className} aria-hidden="true" fill="currentColor">
+    <svg data-component="Head" viewBox="0 0 58 68" className={className} aria-hidden="true" fill="currentColor">
       <path d={HEAD_PATH} />
     </svg>
   )

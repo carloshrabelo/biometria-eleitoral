@@ -131,7 +131,8 @@ function CaseDetails({ data: { case: theCase, zone } }: { data: NonNullable<Retu
   const markFalseMatch = useReviews((state) => state.markFalseMatch)
   const reviewed = reviewedCase(theCase.registrations.map(toFacts), marked)
   return (
-    <>
+    // A wrapper that adds no box: the details are parts of the page.
+    <div data-component="CaseDetails" className="contents">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="m-0 text-2xl font-bold">
@@ -218,7 +219,7 @@ function CaseDetails({ data: { case: theCase, zone } }: { data: NonNullable<Retu
       </Table>
 
       <ReviewForm caseId={theCase.id} />
-    </>
+    </div>
   )
 }
 
@@ -234,7 +235,12 @@ function ReviewForm({ caseId }: { caseId: string }) {
   const changed = status !== (saved?.status ?? 'pending') || note !== (saved?.note ?? '')
 
   return (
-    <section aria-labelledby="review-title" data-part="review" className="flex flex-col gap-3 rounded-2xl border-2 border-border p-4">
+    <section
+      data-component="ReviewForm"
+      aria-labelledby="review-title"
+      data-part="review"
+      className="flex flex-col gap-3 rounded-2xl border-2 border-border p-4"
+    >
       <h2 id="review-title" className="m-0 flex items-center gap-2 text-lg font-bold">
         {t('review.title')} <ReviewChip status={saved?.status ?? 'pending'} />
       </h2>

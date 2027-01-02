@@ -105,6 +105,14 @@ test('shows the panels with the mock data', async ({ page }) => {
   const registrations = page.getByRole('article')
   expect(await registrations.count()).toBeGreaterThan(1)
   await expect(registrations.first()).toContainText(/\d{4} \d{4} ••••/)
+  // Each photo as good as the face's collection score: the same CSS filter as the Coletas' pictures.
+  const photo = registrations.first().locator('[data-part="photo"]')
+  const score = Number(await photo.getAttribute('data-score'))
+  const loss = (100 - score) / 100
+  await expect(photo).toHaveCSS(
+    'filter',
+    `blur(${Math.round(loss * 40) / 10}px) saturate(${Math.round((1 - loss * 0.9) * 100) / 100}) opacity(${Math.round((1 - loss * 0.65) * 100) / 100})`,
+  )
   // Similarity and signature in tabs, the same in every registration; the first is the similarity reference. The
   // collection quality lives in the Qualidade module.
   const tabsOf = (n: number) => registrations.nth(n).getByRole('tab')
@@ -615,6 +623,39 @@ test('the Qualidade module: overview, comparison by area and the collections, wi
   // The old address of the quality page leads to the module.
   await page.goto('/digitais')
   await expect(page).toHaveURL(/\/qualidade$/)
+})
+
+test.describe('with motion', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('the display text expands on the chosen button and collapses on the one left', async ({ page }) => {
+    await page.goto('/mapa')
+    await openTab(page, 'Legenda')
+    const display = page.getByRole('group', { name: 'Exibição de Ocorrências' })
+    await expect(display.locator('.label-expand')).toHaveText('Pontos')
+    await display.getByRole('button', { name: 'Áreas' }).click()
+    // The one left keeps its text while it collapses, then becomes an icon button; the chosen one expands.
+    await expect(display.locator('.label-collapse')).toHaveText('Pontos')
+    await expect(display.locator('.label-expand')).toHaveText('Áreas')
+    await expect(display.locator('.label-collapse')).toHaveCount(0)
+    await expect(display.getByRole('button', { name: 'Pontos' })).toHaveAttribute('aria-pressed', 'false')
+    await display.getByRole('button', { name: 'Pontos' }).click()
+  })
+})
+
+test('the theme is a swap: the sun turns into the moon, the page goes dark and the choice stays', async ({ page }) => {
+  await page.goto('/resumo')
+  const swap = page.getByRole('button', { name: 'Tema escuro' })
+  await expect(swap).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
+  await swap.click()
+  await expect(swap).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  await expect(page.locator('[data-component="ThemeSwap"]')).toHaveAttribute('data-mode', 'dark')
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Tema escuro' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Tema escuro' }).click()
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
 })
 
 test.describe('in English', () => {

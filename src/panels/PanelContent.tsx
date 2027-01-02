@@ -63,25 +63,33 @@ export function PanelContent({ panel, data }: { panel: PanelId; data: PanelData 
     </div>
   )
 
-  switch (panel) {
-    case 'base':
-      return <BaseMapPanel baseMaps={data.baseMaps} chosen={baseMap} onChange={changeBaseMap} />
-    case 'legend': {
-      // The offices and Face ou Digital only exist at the lowest drill-down level: only there does the legend show them.
-      const visible = layers
-        .filter(({ id }) => layerAtLevel(id, lowerLevel))
-        .map((layer) => {
-          if (isReenrollmentLayer(layer.id)) return { ...layer, items: layerItems(layer.id, nsdp, lowerLevel) }
-          if (layer.id === 'occurrences')
-            return { ...layer, items: occurrenceItems(layer.display ?? 'points', report, lowerLevel, municipalityOf) }
-          // The offices: a single item.
-          return { ...layer, items: officeItems() }
-        })
-      return withLoading(<LegendPanel layers={visible} onLayerChange={changeLayer} totals={totals} onFitLayer={fitLayer} />)
+  const shown = (() => {
+    switch (panel) {
+      case 'base':
+        return <BaseMapPanel baseMaps={data.baseMaps} chosen={baseMap} onChange={changeBaseMap} />
+      case 'legend': {
+        // The offices and Face ou Digital only exist at the lowest drill-down level: only there does the legend show them.
+        const visible = layers
+          .filter(({ id }) => layerAtLevel(id, lowerLevel))
+          .map((layer) => {
+            if (isReenrollmentLayer(layer.id)) return { ...layer, items: layerItems(layer.id, nsdp, lowerLevel) }
+            if (layer.id === 'occurrences')
+              return { ...layer, items: occurrenceItems(layer.display ?? 'points', report, lowerLevel, municipalityOf) }
+            // The offices: a single item.
+            return { ...layer, items: officeItems() }
+          })
+        return withLoading(<LegendPanel layers={visible} onLayerChange={changeLayer} totals={totals} onFitLayer={fitLayer} />)
+      }
+      case 'analysis':
+        return <AnalysisPanel />
+      case 'dashboard':
+        return withLoading(<DashboardPanel totals={totals} report={report} areaName={areaName} />)
     }
-    case 'analysis':
-      return <AnalysisPanel />
-    case 'dashboard':
-      return withLoading(<DashboardPanel totals={totals} report={report} areaName={areaName} />)
-  }
+  })()
+  // A wrapper that adds no box: each panel has its own data-component inside.
+  return (
+    <div data-component="PanelContent" data-panel={panel} className="contents">
+      {shown}
+    </div>
+  )
 }

@@ -53,7 +53,7 @@ export function SideBySide() {
   const chartProps = { xKey: 'metric', xText: t('comparison.metric'), series, loading, height: 240, ...chartTexts }
 
   return (
-    <section aria-labelledby="side-by-side" data-part="side-by-side" className="flex flex-col gap-3">
+    <section data-component="SideBySide" aria-labelledby="side-by-side" data-part="side-by-side" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="side-by-side" className="m-0 text-lg font-bold">
@@ -170,7 +170,7 @@ function MetricCell({ area, average, metric }: { area: AreaQuality; average: Are
   const { difference, verdict } = versusAverage(area, average, metric)
   const tone = verdict === 'better' ? 'text-success-ink' : verdict === 'worse' ? 'text-destructive-ink' : 'text-muted-foreground'
   return (
-    <TableCell align="right" className="tabular-nums">
+    <TableCell data-component="MetricCell" align="right" className="tabular-nums">
       <span className="block">{format(metric, area[metric])}</span>
       <span className={`block text-xs font-bold ${tone}`}>
         <span aria-hidden="true">{verdict === 'better' ? '▲ ' : verdict === 'worse' ? '▼ ' : '= '}</span>

@@ -18,8 +18,11 @@ export function VoterStatusChip({ status }: { status: VoterStatus }) {
   const label = known ? t(`voterStatus.${status}`) : status
   const color = known ? STATUS_COLORS[status] : STATUS_COLORS.REGULAR
   return (
-    <Chip size="small" colorClassName={color}>
-      {label}
-    </Chip>
+    // The PuniUI component passes no data-* to the DOM: a wrapper that adds no box carries the component's name.
+    <span data-component="VoterStatusChip" className="contents">
+      <Chip size="small" colorClassName={color}>
+        {label}
+      </Chip>
+    </span>
   )
 }

@@ -31,7 +31,7 @@ const textLabel = (value: number, limit: number) => (value >= limit ? 'fill-succ
 
 function Chip({ x, y, value, limit }: Point2D & { value: number; limit: number }) {
   return (
-    <g>
+    <g data-component="Chip">
       <rect
         x={x - CHIP.width / 2}
         y={y - CHIP.height / 2}
@@ -48,7 +48,14 @@ function Chip({ x, y, value, limit }: Point2D & { value: number; limit: number }
 }
 
 function DrawnFinger({ finger, value, limit }: { finger: FingerName; value: number | undefined; limit: number }) {
-  return <rect rx={5} className={value === undefined ? 'fill-muted' : fillOf(value, limit)} {...FINGER_NAMES[finger].shape} />
+  return (
+    <rect
+      data-component="DrawnFinger"
+      rx={5}
+      className={value === undefined ? 'fill-muted' : fillOf(value, limit)}
+      {...FINGER_NAMES[finger].shape}
+    />
+  )
 }
 
 function DrawnHand({ hand, scores, limit }: { hand: Hand; scores: Partial<Record<FingerName, number>>; limit: number }) {
@@ -58,7 +65,7 @@ function DrawnHand({ hand, scores, limit }: { hand: Hand; scores: Partial<Record
   const x = (value: number) => (mirror ? HAND_WIDTH - value : value)
 
   return (
-    <g transform={`translate(${origin.x} ${origin.y})`}>
+    <g data-component="DrawnHand" transform={`translate(${origin.x} ${origin.y})`}>
       <g transform={mirror ? `translate(${HAND_WIDTH} 0) scale(-1 1)` : undefined} className="stroke-muted-foreground" strokeWidth={1.5}>
         {/* The thumb comes before the palm, which covers its base. */}
         <DrawnFinger finger="thumb" value={scores.thumb} limit={limit} />
@@ -85,7 +92,7 @@ function DrawnHand({ hand, scores, limit }: { hand: Hand; scores: Partial<Record
 /** A head in profile, facing right, with the face score inside. */
 function Head({ value, limit }: { value: number; limit: number }) {
   return (
-    <g transform="translate(306 44)">
+    <g data-component="Head" transform="translate(306 44)">
       <path d="M18 66V54C7 50 2 39 2 29 2 13 14 2 29 2c13 0 23 9 23 22l5 11-6 2v9c0 5-3 7-8 7h-7v13Z" className={fillOf(value, limit)} />
       <text x={27} y={30} textAnchor="middle" dominantBaseline="central" className={textLabel(value, limit)} fontSize={14} fontWeight={800}>
         {value}
