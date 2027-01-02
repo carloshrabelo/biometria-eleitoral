@@ -55,10 +55,10 @@ export function sumByMunicipality(rows: readonly ReportRow[], municipalityOf: (z
   return byMunicipality
 }
 
-/** The Ocorrências layer's kinds at first: both kinds of occurrences, no top 10. */
-export const ALL_KINDS: OccurrenceKinds = { duplicates: true, pluralities: true, top: false }
+/** The Ocorrências layer's kinds at first: both kinds of occurrences. */
+export const ALL_KINDS: OccurrenceKinds = { duplicates: true, pluralities: true }
 
-/** How many zones the top pluralities marks. */
+/** How many zones the Top 10 Pluralidades layer marks. */
 export const TOP_ZONES = 10
 
 /**
@@ -87,23 +87,19 @@ export function topPluralities<T extends { id: string; pluralities: number; dupl
 }
 
 /** The slices of a zone's pie: its duplicates and pluralities, only the chosen kinds. */
-export const zoneSlices = (
-  { duplicates, pluralities }: { duplicates: number; pluralities: number },
-  kinds: Pick<OccurrenceKinds, 'duplicates' | 'pluralities'> = ALL_KINDS,
-) =>
+export const zoneSlices = ({ duplicates, pluralities }: { duplicates: number; pluralities: number }, kinds: OccurrenceKinds = ALL_KINDS) =>
   [
     kinds.duplicates && { color: DUPLICATES_COLOR, value: duplicates, label: i18n.t('map:slices.duplicates') },
     kinds.pluralities && { color: PLURALITIES_COLOR, value: pluralities, label: i18n.t('map:slices.pluralities') },
   ].filter((slice) => !!slice)
 
-/** The marks of the top pluralities: the institutional blue, apart from the pies' reds. */
+/** The marks of the Top 10 Pluralidades layer: the institutional blue, apart from the pies' reds. */
 export const TOP_COLOR = '#2D3776'
 
 /**
  * The Ocorrências layer's legend in each display. Points: the slices of the zones' pies (duplicates and pluralities,
  * with the registrations of each at the level, each with its eye); clustering adds the cluster; the heat map, its scale;
- * the areas, the choropleth classes (in a state, of the municipalities) of the kinds shown. The top pluralities, in
- * their place, only their mark.
+ * the areas, the choropleth classes (in a state, of the municipalities) of the kinds shown.
  */
 export function occurrenceItems(
   display: LayerDisplay,
@@ -113,8 +109,6 @@ export function occurrenceItems(
   kinds: OccurrenceKinds = ALL_KINDS,
 ): LegendItem[] {
   if (!report) return []
-  // The top pluralities take the layer's place: only their numbered marks, without the duplicates and pluralities.
-  if (kinds.top) return [{ label: i18n.t('map:legend.top', { count: TOP_ZONES }), color: TOP_COLOR, registrations: 0 }]
   // The kinds' items, with their eyes, in every display: in the heat and the areas, after the scale or the classes.
   const slices = zoneSliceItems(report, kinds)
   if (display === 'shape') {
@@ -128,7 +122,8 @@ export function occurrenceItems(
         color: `linear-gradient(to right, ${HEAT_GRADIENT.join(', ')})`,
         registrations: 0,
       },
-      ...slices,
+      // The heat has no pie colours: the kinds keep their eyes, without the swatch.
+      ...slices.map((item) => ({ ...item, color: '' })),
     ]
   if (display === 'cluster') return [...slices, { label: i18n.t('map:legend.cluster'), color: CLUSTER_COLOR, registrations: 0 }]
   return slices
@@ -155,3 +150,14 @@ function zoneSliceItems(report: LevelReport, kinds: OccurrenceKinds): LegendItem
     },
   ]
 }
+
+/**
+ * A mark's radius in the Top 10 Pluralidades layer: the first the largest, the tenth the smallest, in even steps.
+ */
+export const topRadius = (rank: number, count = TOP_ZONES) =>
+  TOP_RADIUS.smallest + ((count - rank) / Math.max(1, count - 1)) * (TOP_RADIUS.largest - TOP_RADIUS.smallest)
+
+const TOP_RADIUS = { largest: 22, smallest: 9 }
+
+/** The legend of the Top 10 Pluralidades layer: a single item. */
+export const topItems = (): LegendItem[] => [{ label: i18n.t('map:legend.top', { count: TOP_ZONES }), color: TOP_COLOR, registrations: 0 }]

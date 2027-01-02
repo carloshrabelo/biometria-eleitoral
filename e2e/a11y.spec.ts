@@ -359,13 +359,17 @@ test('Ocorrências comes first with four displays and its kinds; the offices onl
   await expect(duplicates).toBeDisabled()
   await pluralities.click()
   await expect(duplicates).toBeEnabled()
-  // Top 10 Pluralidades: numbered zones in place of the duplicates and pluralities; kept on reload.
-  await occurrences.getByRole('checkbox', { name: 'Top 10 Pluralidades' }).check()
-  await expect(occurrences.getByRole('listitem')).toHaveText([/^Top 10 pluralidades/])
+  // Top 10 Pluralidades: a layer of its own, off at first, under Ocorrências; turned on, it is kept on reload.
+  const top = page.locator('[data-part="layer"][data-id="top-pluralities"]')
+  const topBox = top.getByRole('checkbox', { name: 'Top 10 pluralidades' })
+  await expect(topBox).not.toBeChecked()
+  await topBox.check()
+  await expect(top.getByRole('listitem')).toHaveText([/^Posição no top 10/])
+  await expect(top.getByRole('button', { name: 'Enquadrar Top 10 pluralidades' })).toBeVisible()
   await page.reload()
   await openTab(page, 'Legenda')
-  await expect(page.getByRole('checkbox', { name: 'Top 10 Pluralidades' })).toBeChecked()
-  await page.getByRole('checkbox', { name: 'Top 10 Pluralidades' }).uncheck()
+  await expect(topBox).toBeChecked()
+  await topBox.uncheck()
   // Each layer has the fit button beside the opacity.
   await expect(occurrences.getByRole('button', { name: 'Enquadrar Ocorrências' })).toBeVisible()
   // The re-enrollment layers paint the regions by Jenks classes of the percentage (one fewer than the 5 regions).

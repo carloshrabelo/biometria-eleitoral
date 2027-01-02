@@ -10,9 +10,10 @@ export const displayLabel = (display: LayerDisplay) => i18n.t(`map:displays.${di
 /** A legend layer's title in the current language. */
 export const layerTitle = (id: LayerId) => i18n.t(`map:layers.${id}.title`)
 
-/** A legend layer's note in the current language: the Ocorrências one, the re-enrollment one, or none (the offices). */
+/** A legend layer's note in the current language: its own, the re-enrollment one, or none (the offices). */
 export function layerNote(id: LayerId): string | undefined {
   if (id === 'offices') return undefined
+  if (id === 'top-pluralities') return i18n.t('map:layers.top-pluralities.note')
   return id === 'occurrences' ? i18n.t('map:layers.occurrences.note') : i18n.t('map:layers.reenrollmentNote')
 }
 

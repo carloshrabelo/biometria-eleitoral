@@ -12,7 +12,6 @@ import {
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DISPLAYS, displayLabel, layerNote, layerTitle } from '../domain/displays'
-import { TOP_ZONES } from '../domain/duplicates'
 import type { LayerDisplay } from '../domain/types'
 import { formatNumber } from '../lib/format'
 import { DonutChart } from '../puniui/components/ui/chart/donut-chart'
@@ -112,12 +111,14 @@ export function LegendPanel({ layers, onLayerChange: update, totals, onFitLayer:
                           data-hidden={item.hidden}
                           className="flex items-start gap-2 data-[hidden=true]:[&>span]:opacity-50"
                         >
-                          <span
-                            aria-hidden="true"
-                            // A gradient (the heat map) becomes a bar; a colour, a circle.
-                            className={`mt-0.5 h-4 shrink-0 rounded-full ${item.color.includes('gradient') ? 'w-10' : 'w-4'}`}
-                            style={{ background: item.color }}
-                          />
+                          {item.color && (
+                            <span
+                              aria-hidden="true"
+                              // A gradient (the heat map) becomes a bar; a colour, a circle.
+                              className={`mt-0.5 h-4 shrink-0 rounded-full ${item.color.includes('gradient') ? 'w-10' : 'w-4'}`}
+                              style={{ background: item.color }}
+                            />
+                          )}
                           <span className="flex flex-col">
                             {item.label}
                             {item.registrations > 0 && (
@@ -183,17 +184,6 @@ export function LegendPanel({ layers, onLayerChange: update, totals, onFitLayer:
                             ),
                           )}
                         </ButtonGroup>
-                      </div>
-                    )}
-                    {layer.kinds && (
-                      // The top pluralities: numbered marks in place of the duplicates and pluralities.
-                      <div data-part="top" className="pl-9">
-                        <Checkbox
-                          size="small"
-                          label={t('legend.kinds.top', { count: TOP_ZONES })}
-                          checked={layer.kinds.top}
-                          onChange={(top) => update(layer.id, { kinds: { ...layer.kinds!, top } })}
-                        />
                       </div>
                     )}
                     {note && <p className="m-0 pl-9 text-xs text-muted-foreground">{note}</p>}

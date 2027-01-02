@@ -157,7 +157,10 @@ export const useApp = create<AppState & Actions>()(
                   visible: kept.visible,
                   opacity: kept.opacity,
                   display: layer.display && (kept.display ?? layer.display),
-                  kinds: layer.kinds && { ...layer.kinds, ...kept.kinds },
+                  kinds: layer.kinds && {
+                    duplicates: kept.kinds?.duplicates ?? layer.kinds.duplicates,
+                    pluralities: kept.kinds?.pluralities ?? layer.kinds.pluralities,
+                  },
                 }
               : layer
           }),

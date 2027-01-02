@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ReportRow } from '../data/schema'
 import { officeItems } from '../domain/displays'
 import { layerAtLevel } from '../domain/filters'
-import { occurrenceItems } from '../domain/duplicates'
+import { occurrenceItems, topItems } from '../domain/duplicates'
 import { isReenrollmentLayer, layerItems, buildNsdp, totalsFromGroups } from '../domain/reenrollment'
 import type { PanelData } from '../domain/types'
 import { placeName } from '../i18n/places'
@@ -75,6 +75,7 @@ export function PanelContent({ panel, data }: { panel: PanelId; data: PanelData 
             if (isReenrollmentLayer(layer.id)) return { ...layer, items: layerItems(layer.id, nsdp, lowerLevel) }
             if (layer.id === 'occurrences')
               return { ...layer, items: occurrenceItems(layer.display ?? 'points', report, lowerLevel, municipalityOf, layer.kinds) }
+            if (layer.id === 'top-pluralities') return { ...layer, items: topItems() }
             // The offices: a single item.
             return { ...layer, items: officeItems() }
           })

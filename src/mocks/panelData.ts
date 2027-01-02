@@ -32,6 +32,13 @@ export const panelData: PanelData = {
       kinds: ALL_KINDS,
     },
     {
+      id: 'top-pluralities',
+      visible: false,
+      opacity: 100,
+      // The item comes from the texts (src/domain/duplicates.ts).
+      items: [],
+    },
+    {
       id: 'offices',
       visible: false,
       opacity: 100,

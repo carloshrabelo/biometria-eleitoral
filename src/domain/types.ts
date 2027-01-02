@@ -14,6 +14,7 @@ export type BaseMap = { id: BaseMapId }
 /** A class in a layer's legend: the color (or a CSS gradient), what it means and how many voters are in it. */
 export type LegendItem = {
   label: string
+  /** The swatch: a colour or a gradient; empty, none. */
   color: string
   registrations: number
   /** In the Ocorrências layer, the item of a kind of occurrence: it has the eye that shows or hides it. */
@@ -28,7 +29,7 @@ export type OccurrenceKind = 'duplicates' | 'pluralities'
  * The legend's layers. The offices are points; the others paint the shapes of the current level. The re-enrollment
  * ones follow the re-enrollment indicators (src/domain/reenrollment.ts).
  */
-export type LayerId = 'offices' | 'face-and-fingerprint' | 'face-only' | 'fingerprint-only' | 'occurrences'
+export type LayerId = 'offices' | 'face-and-fingerprint' | 'face-only' | 'fingerprint-only' | 'occurrences' | 'top-pluralities'
 
 /**
  * A layer of the "Legenda" panel. The thematic ones are a copy of the level's shapes, overlaid and painted by the
@@ -43,15 +44,12 @@ export type LegendLayer = {
   items: LegendItem[]
   /** Only in the Ocorrências layer: the zones as points (each one, clustered or as heat) or the areas. */
   display?: LayerDisplay
-  /** Only in the Ocorrências layer: which occurrences it counts, and whether the top 10 zones are marked. */
+  /** Only in the Ocorrências layer: which kinds of occurrences it counts. */
   kinds?: OccurrenceKinds
 }
 
-/**
- * What the Ocorrências layer shows: the duplicates and the pluralities (at least one of them) or, in their place, the 10
- * zones of the level with the most pluralities, numbered.
- */
-export type OccurrenceKinds = { duplicates: boolean; pluralities: boolean; top: boolean }
+/** What the Ocorrências layer shows: the duplicates and the pluralities (at least one of them). */
+export type OccurrenceKinds = { duplicates: boolean; pluralities: boolean }
 
 /** How the Ocorrências layer shows on the map: each zone, the clustered zones, the heat map or the areas' shapes. */
 export type LayerDisplay = 'points' | 'cluster' | 'heat' | 'shape'

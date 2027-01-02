@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LevelReport, ReportRow } from '../data/schema'
-import { classifyMunicipalOccurrences, keepKinds, occurrenceItems, topPluralities, zoneSlices } from './duplicates'
+import { classifyMunicipalOccurrences, keepKinds, occurrenceItems, topPluralities, topRadius, zoneSlices } from './duplicates'
 
 const row = (id: string, occurrences: number): ReportRow => ({
   id,
@@ -45,6 +45,11 @@ describe('occurrenceItems', () => {
     expect(occurrenceItems('heat', levelReport, false, municipalityOf)[0].color).toContain('linear-gradient')
   })
 
+  it('heat: the kinds without their swatch', () => {
+    const kinds = occurrenceItems('heat', levelReport, false, municipalityOf).filter(({ kind }) => kind)
+    expect(kinds.map(({ color }) => color)).toEqual(['', ''])
+  })
+
   it('areas: the classes of the areas below or, in a state, of the municipalities, then the kinds', () => {
     const kinds = (items: ReturnType<typeof occurrenceItems>) => items.filter(({ kind }) => kind).length
     const upper = occurrenceItems('shape', levelReport, false, municipalityOf)
@@ -59,14 +64,14 @@ describe('occurrence kinds', () => {
   const measures = { occurrences: 5, duplicates: 3, pluralities: 2, registrations: 13 }
 
   it('keeps only the chosen kinds, with their registrations', () => {
-    expect(keepKinds(measures, { duplicates: true, pluralities: true, top: false })).toEqual(measures)
-    expect(keepKinds(measures, { duplicates: true, pluralities: false, top: false })).toEqual({
+    expect(keepKinds(measures, { duplicates: true, pluralities: true })).toEqual(measures)
+    expect(keepKinds(measures, { duplicates: true, pluralities: false })).toEqual({
       occurrences: 3,
       duplicates: 3,
       pluralities: 0,
       registrations: 6,
     })
-    expect(keepKinds(measures, { duplicates: false, pluralities: true, top: false })).toEqual({
+    expect(keepKinds(measures, { duplicates: false, pluralities: true })).toEqual({
       occurrences: 2,
       duplicates: 0,
       pluralities: 2,
@@ -74,16 +79,15 @@ describe('occurrence kinds', () => {
     })
   })
 
-  it('the pie shows only the chosen kinds; the legend marks the hidden one; the top pluralities take their place', () => {
+  it('the pie shows only the chosen kinds; the legend marks the hidden one', () => {
     expect(zoneSlices(measures, { duplicates: false, pluralities: true }).map(({ value }) => value)).toEqual([2])
     const level = report([{ ...row('a', 0), duplicates: measures }])
     level.total = { ...level.total, duplicates: measures }
-    const items = (kinds: { duplicates: boolean; pluralities: boolean; top: boolean }) =>
+    const items = (kinds: { duplicates: boolean; pluralities: boolean }) =>
       occurrenceItems('points', level, true, () => undefined, kinds).map(({ label, hidden }) => `${label}${hidden ? ' -' : ''}`)
     // A hidden kind keeps its item (with the eye to show it again).
-    expect(items({ duplicates: true, pluralities: false, top: false })).toEqual(['Duplicidades (3)', 'Pluralidades (2) -'])
-    // The top pluralities hide them.
-    expect(items({ duplicates: true, pluralities: true, top: true })).toEqual(['Top 10 pluralidades (zonas numeradas)'])
+    expect(items({ duplicates: true, pluralities: false })).toEqual(['Duplicidades (3)', 'Pluralidades (2) -'])
+    expect(items({ duplicates: true, pluralities: true })).toEqual(['Duplicidades (3)', 'Pluralidades (2)'])
   })
 
   it('ranks the zones with the most pluralities, ties by duplicates, none without pluralities', () => {
@@ -95,5 +99,12 @@ describe('occurrence kinds', () => {
     ]
     expect(topPluralities(zones).map(({ zone, rank }) => `${rank}:${zone.id}`)).toEqual(['1:d', '2:b', '3:a'])
     expect(topPluralities(zones, 1)).toHaveLength(1)
+  })
+
+  it('the first mark is the largest, the tenth the smallest', () => {
+    const radii = Array.from({ length: 10 }, (_, index) => topRadius(index + 1))
+    expect(radii[0]).toBe(22)
+    expect(radii[9]).toBe(9)
+    expect(radii.every((radius, index) => index === 0 || radius < radii[index - 1])).toBe(true)
   })
 })
