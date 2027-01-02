@@ -252,10 +252,12 @@ function officeAtLevel(office: Office, level: Level) {
   return STATES.find(({ id }) => id === office.stateId)?.region === level.region.id
 }
 
-/** The feature's area: its properties, without the geometry (which does not go to the store). */
+/** The feature's area: its properties, without the geometry and the rank (which do not go to the store). */
 function area(feature: FeatureLike) {
   const properties: Record<string, unknown> = { ...feature.getProperties() }
+  // Neither the geometry nor a top 10 mark's rank (only its style reads it).
   delete properties.geometry
+  delete properties.rank
   return properties as Area
 }
 const keyOf = (a: Area) => `${a.kind}-${a.id}`

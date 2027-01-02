@@ -1,4 +1,4 @@
-/** Portuguese texts of the reports namespace: the Resumo, Ranking and Digitais pages. */
+/** Portuguese texts of the reports namespace: the Resumo and Ranking pages. */
 export default {
   chart: { showTable: 'Ver como tabela', hideTable: 'Ver gráfico' },
   ofTen: 'de 10',
@@ -15,7 +15,7 @@ export default {
     similarity: {
       title: 'Semelhança nas conciliações',
       description:
-        'Quanto cada inscrição se parece com a primeira do caso, dedo a dedo e na face. Valores simulados, coerentes com o tipo de falha: num indício de fraude as digitais batem, mas o rosto não. A qualidade da coleta fica na página Digitais.',
+        'Quanto cada inscrição se parece com a primeira do caso, dedo a dedo e na face. Valores simulados, coerentes com o tipo de falha: num indício de fraude as digitais batem, mas o rosto não. A qualidade da coleta fica na página Qualidade.',
       compared: 'Inscrições comparadas',
       fingerprintsAverage: 'Semelhança média das digitais',
       matched: 'Dedos que bateram',

@@ -18,7 +18,7 @@ export default {
     similarity: {
       title: 'Similarity in the matches',
       description:
-        "How much each registration looks like the case's first one, finger by finger and in the face. Simulated values, consistent with the failure type: in a sign of fraud the fingerprints match but the face does not. Collection quality is on the Fingerprints page.",
+        "How much each registration looks like the case's first one, finger by finger and in the face. Simulated values, consistent with the failure type: in a sign of fraud the fingerprints match but the face does not. Collection quality is on the Quality page.",
       compared: 'Registrations compared',
       fingerprintsAverage: 'Average fingerprint similarity',
       matched: 'Matching fingers',
