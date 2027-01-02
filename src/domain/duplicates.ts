@@ -111,21 +111,24 @@ export function occurrenceItems(
   if (!report) return []
   // The kinds' items, with their eyes, in every display: in the heat and the areas, after the scale or the classes.
   const slices = zoneSliceItems(report, kinds)
+  // In the areas and the heat, the kinds come first, without the pie colours (the map has no pies there); the classes
+  // or the scale follow, below a line.
+  const kindItems = slices.map((item) => ({ ...item, color: '' }))
+  const belowLine = (items: LegendItem[]) => items.map((item, index) => ({ ...item, separated: index === 0 }))
   if (display === 'shape') {
     const rows = rowsWithKinds(report.rows, kinds)
-    return [...(lowerLevel ? classifyMunicipalOccurrences(rows, municipalityOf) : classifyOccurrences(rows)).items, ...slices]
+    return [...kindItems, ...belowLine((lowerLevel ? classifyMunicipalOccurrences(rows, municipalityOf) : classifyOccurrences(rows)).items)]
   }
   if (display === 'heat')
     return [
-      {
-        label: i18n.t('map:legend.heat'),
-        color: `linear-gradient(to right, ${HEAT_GRADIENT.join(', ')})`,
-        registrations: 0,
-      },
-      // The heat has no pie colours: the kinds keep their eyes, without the swatch.
-      ...slices.map((item) => ({ ...item, color: '' })),
+      ...kindItems,
+      ...belowLine([
+        { label: i18n.t('map:legend.heat'), color: `linear-gradient(to right, ${HEAT_GRADIENT.join(', ')})`, registrations: 0 },
+      ]),
     ]
-  if (display === 'cluster') return [...slices, { label: i18n.t('map:legend.cluster'), color: CLUSTER_COLOR, registrations: 0 }]
+  // The cluster below a line: it is no kind, it groups them.
+  if (display === 'cluster')
+    return [...slices, { label: i18n.t('map:legend.cluster'), color: CLUSTER_COLOR, registrations: 0, separated: true }]
   return slices
 }
 
@@ -159,5 +162,8 @@ export const topRadius = (rank: number, count = TOP_ZONES) =>
 
 const TOP_RADIUS = { largest: 22, smallest: 9 }
 
-/** The legend of the Top 10 Pluralidades layer: a single item. */
-export const topItems = (): LegendItem[] => [{ label: i18n.t('map:legend.top', { count: TOP_ZONES }), color: TOP_COLOR, registrations: 0 }]
+/** The legend of the Top 10 Pluralidades layer: the ranked marks; clustering adds the cluster, below a line. */
+export const topItems = (display: LayerDisplay = 'points'): LegendItem[] => [
+  { label: i18n.t('map:legend.top', { count: TOP_ZONES }), color: TOP_COLOR, registrations: 0 },
+  ...(display === 'cluster' ? [{ label: i18n.t('map:legend.topCluster'), color: CLUSTER_COLOR, registrations: 0, separated: true }] : []),
+]

@@ -75,7 +75,7 @@ export function PanelContent({ panel, data }: { panel: PanelId; data: PanelData 
             if (isReenrollmentLayer(layer.id)) return { ...layer, items: layerItems(layer.id, nsdp, lowerLevel) }
             if (layer.id === 'occurrences')
               return { ...layer, items: occurrenceItems(layer.display ?? 'points', report, lowerLevel, municipalityOf, layer.kinds) }
-            if (layer.id === 'top-pluralities') return { ...layer, items: topItems() }
+            if (layer.id === 'top-pluralities') return { ...layer, items: topItems(layer.display) }
             // The offices: a single item.
             return { ...layer, items: officeItems() }
           })

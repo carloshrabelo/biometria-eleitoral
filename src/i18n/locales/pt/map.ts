@@ -76,6 +76,7 @@ export default {
     heat: 'Densidade de ocorrências (pluralidades pesam 3), da baixa à alta',
     cluster: 'Zonas agrupadas (com as ocorrências)',
     top: 'Posição no top {{count}} (1 = mais pluralidades)',
+    topCluster: 'Zonas agrupadas (com as posições)',
     kinds: {
       show: 'Exibir {{kind}}',
       duplicates: 'duplicidades',

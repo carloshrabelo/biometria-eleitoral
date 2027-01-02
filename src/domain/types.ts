@@ -21,6 +21,8 @@ export type LegendItem = {
   kind?: OccurrenceKind
   /** The kind is hidden (the map does not count it). */
   hidden?: boolean
+  /** A line above it sets it apart from the items before (the classes or the scale after the kinds; the cluster). */
+  separated?: boolean
 }
 
 export type OccurrenceKind = 'duplicates' | 'pluralities'
@@ -42,7 +44,7 @@ export type LegendLayer = {
   visible: boolean
   opacity: number
   items: LegendItem[]
-  /** Only in the Ocorrências layer: the zones as points (each one, clustered or as heat) or the areas. */
+  /** Ocorrências: the zones as points (each one, clustered or as heat) or the areas; Top 10: points or clusters. */
   display?: LayerDisplay
   /** Only in the Ocorrências layer: which kinds of occurrences it counts. */
   kinds?: OccurrenceKinds

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LevelReport, ReportRow } from '../data/schema'
-import { classifyMunicipalOccurrences, keepKinds, occurrenceItems, topPluralities, topRadius, zoneSlices } from './duplicates'
+import { classifyMunicipalOccurrences, keepKinds, occurrenceItems, topItems, topPluralities, topRadius, zoneSlices } from './duplicates'
 
 const row = (id: string, occurrences: number): ReportRow => ({
   id,
@@ -42,18 +42,33 @@ describe('occurrenceItems', () => {
       'Pluralidades (0)',
     ])
     expect(occurrenceItems('cluster', levelReport, true, municipalityOf)).toHaveLength(3)
-    expect(occurrenceItems('heat', levelReport, false, municipalityOf)[0].color).toContain('linear-gradient')
+    expect(occurrenceItems('heat', levelReport, false, municipalityOf).at(-1)?.color).toContain('linear-gradient')
   })
 
-  it('heat: the kinds without their swatch', () => {
-    const kinds = occurrenceItems('heat', levelReport, false, municipalityOf).filter(({ kind }) => kind)
-    expect(kinds.map(({ color }) => color)).toEqual(['', ''])
+  it('cluster: the cluster below a line', () => {
+    const items = occurrenceItems('cluster', levelReport, false, municipalityOf)
+    expect(items.map(({ separated }) => !!separated)).toEqual([false, false, true])
   })
 
-  it('areas: the classes of the areas below or, in a state, of the municipalities, then the kinds', () => {
-    const kinds = (items: ReturnType<typeof occurrenceItems>) => items.filter(({ kind }) => kind).length
-    const upper = occurrenceItems('shape', levelReport, false, municipalityOf)
-    expect(upper.length - kinds(upper)).toBeGreaterThan(1)
+  it('heat: the kinds first, without their swatch; the scale below a line', () => {
+    const items = occurrenceItems('heat', levelReport, false, municipalityOf)
+    expect(items.map(({ kind, color, separated }) => [kind ?? color.slice(0, 15), !!separated])).toEqual([
+      ['duplicates', false],
+      ['pluralities', false],
+      ['linear-gradient', true],
+    ])
+    expect(items.slice(0, 2).map(({ color }) => color)).toEqual(['', ''])
+  })
+
+  it('areas: the kinds first, then the classes of the areas below or, in a state, of the municipalities', () => {
+    const items = occurrenceItems('shape', levelReport, false, municipalityOf)
+    expect(items.slice(0, 2).map(({ kind, color }) => [kind, color])).toEqual([
+      ['duplicates', ''],
+      ['pluralities', ''],
+    ])
+    // The classes below a line.
+    expect(items.length).toBeGreaterThan(3)
+    expect(items.map(({ separated }) => !!separated).indexOf(true)).toBe(2)
     // No zone has a municipality: no classes, only the kinds.
     expect(occurrenceItems('shape', levelReport, true, () => undefined).map(({ kind }) => kind)).toEqual(['duplicates', 'pluralities'])
   })
@@ -99,6 +114,14 @@ describe('occurrence kinds', () => {
     ]
     expect(topPluralities(zones).map(({ zone, rank }) => `${rank}:${zone.id}`)).toEqual(['1:d', '2:b', '3:a'])
     expect(topPluralities(zones, 1)).toHaveLength(1)
+  })
+
+  it('the top 10 legend: the ranks; clustering adds the cluster below a line', () => {
+    expect(topItems('points').map(({ label }) => label)).toEqual(['Posição no top 10 (1 = mais pluralidades)'])
+    expect(topItems('cluster').map(({ label, separated }) => [label, !!separated])).toEqual([
+      ['Posição no top 10 (1 = mais pluralidades)', false],
+      ['Zonas agrupadas (com as posições)', true],
+    ])
   })
 
   it('the first mark is the largest, the tenth the smallest', () => {

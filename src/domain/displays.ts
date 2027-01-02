@@ -4,6 +4,9 @@ import type { LayerDisplay, LayerId, LegendItem } from './types'
 /** The displays of the Ocorrências layer in the legend, in legend order: the zones as points, or the areas. */
 export const DISPLAYS: readonly LayerDisplay[] = ['points', 'cluster', 'heat', 'shape']
 
+/** The displays a legend layer offers: all of them in Ocorrências; points or clusters in Top 10 Pluralidades. */
+export const layerDisplays = (id: LayerId): readonly LayerDisplay[] => (id === 'top-pluralities' ? ['points', 'cluster'] : DISPLAYS)
+
 /** A display's name in the current language. */
 export const displayLabel = (display: LayerDisplay) => i18n.t(`map:displays.${display}`)
 

@@ -35,6 +35,7 @@ export const panelData: PanelData = {
       id: 'top-pluralities',
       visible: false,
       opacity: 100,
+      display: 'points',
       // The item comes from the texts (src/domain/duplicates.ts).
       items: [],
     },

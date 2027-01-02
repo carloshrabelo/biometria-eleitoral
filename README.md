@@ -237,9 +237,9 @@ nível), que faz o drill up e o drill down: região › UFs da região › munic
 down só ficam as áreas do nível; cada nível enquadra a área. No estado, com Ocorrências em Áreas, clicar num município abre o mesmo popup com a soma das suas zonas, mais as ocorrências (duplicidades, pluralidades, inscrições) e a lista das zonas eleitorais do município que passam nos filtros, cada uma com Analisar, que a abre na aba Análise. As camadas da Legenda (Ocorrências e as três de Recadastro) são cópias dos shapes do nível atual, sobrepostas e pintadas pelas classes, com a visibilidade e a opacidade da legenda; a mesma configuração vale nos níveis de baixo. Os cartórios só
 aparecem no estado (na legenda e no mapa). Face ou Digital não tem camada: é a soma das outras (a composição Face e
 Digital e cada uma sozinha), e continua como o "abaixo dos parâmetros" do popup, dos Totalizadores e das Exceções. Em
-Ocorrências, o olho à direita de Duplicidades e de Pluralidades mostra ou esconde cada uma (pelo menos uma fica; no
-mapa de calor os itens ficam sem a cor das pizzas). A camada Top 10 Pluralidades (desligada no início) numera as 10
-zonas do nível com mais pluralidades, com o ponto maior para a 1ª e menor para a 10ª. Começam ligadas Ocorrências e
+Ocorrências, o olho à direita de Duplicidades e de Pluralidades mostra ou esconde cada uma (pelo menos uma fica; em Áreas e
+no mapa de calor, os dois itens vêm primeiro, sem a cor das pizzas, e as classes ou a escala abaixo de uma linha). A camada Top 10 Pluralidades (desligada no início) numera as 10
+zonas do nível com mais pluralidades, com o ponto maior para a 1ª e menor para a 10ª, em pontos ou agrupadas (o grupo mostra as posições). Começam ligadas Ocorrências e
 Recadastro (Face e Digital). No estado, o shape da UF fica com o
 preenchimento original e as camadas de recadastro copiam as zonas eleitorais: cada zona vira uma pizza
 (Recadastrar × Não Recadastrar, com o tamanho pela quantidade a recadastrar). O recadastramento e as ocorrências vêm dos relatórios

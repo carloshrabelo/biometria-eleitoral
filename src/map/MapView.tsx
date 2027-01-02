@@ -227,14 +227,18 @@ function pieStyle(slices: { color: string; value: number }[], radius: number, ha
 }
 
 /** A cluster of zones: a green circle with their occurrences, larger the more zones (logarithmic scale). */
-function clusterStyle(count: number, occurrences: number, colors: Colors) {
+function clusterStyle(count: number, text: number | string, colors: Colors) {
   return new Style({
     image: new Circle({
       radius: 11 + 4 * Math.log2(count),
       fill: new Fill({ color: CLUSTER_COLOR }),
       stroke: new Stroke({ color: rgba(colors.halo), width: 2 }),
     }),
-    text: new Text({ text: formatNumber(occurrences), font: '800 11px Manrope, sans-serif', fill: new Fill({ color: '#0b3d22' }) }),
+    text: new Text({
+      text: typeof text === 'number' ? formatNumber(text) : text,
+      font: '800 11px Manrope, sans-serif',
+      fill: new Fill({ color: '#0b3d22' }),
+    }),
   })
 }
 
@@ -262,6 +266,8 @@ const THEMATIC_LAYERS: ThematicLayer[] = ['face-and-fingerprint', 'face-only', '
 type MapLayers = {
   /** Top 10 Pluralidades: the level's 10 zones with the most pluralities, numbered and sized by rank. */
   top: VectorLayer
+  /** Top 10 Pluralidades clustered: a cluster shows its zones' ranks; a lone zone, its mark. */
+  topCluster: VectorLayer
   regions: VectorLayer
   states: VectorLayer
   offices: VectorLayer
@@ -522,22 +528,30 @@ export function MapView() {
     })
     // Top 10 Pluralidades: a numbered blue mark on each of the 10 zones, the first the largest, above everything. The
     // tenth is drawn first, so the larger marks stay over the smaller ones.
-    const top = new VectorLayer({
-      source: topSource,
+    const topMark = (feature: FeatureLike) => {
+      const rank = Number(feature.get('rank'))
+      const radius = topRadius(rank)
+      return new Style({
+        zIndex: -rank,
+        image: new Circle({ radius, fill: new Fill({ color: TOP_COLOR }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }),
+        text: new Text({
+          text: String(rank),
+          font: `bold ${Math.round(radius * 0.85)}px sans-serif`,
+          fill: new Fill({ color: '#ffffff' }),
+        }),
+      })
+    }
+    const top = new VectorLayer({ source: topSource, zIndex: Z.offices + 1, visible: false, style: topMark })
+    // Clustered: more than one zone is a green circle with their ranks (the first three, then "…"); one, its mark.
+    const topCluster = new VectorLayer({
       zIndex: Z.offices + 1,
       visible: false,
+      source: new Cluster({ distance: CLUSTER_DISTANCE, source: topSource }),
       style: (feature) => {
-        const rank = Number(feature.get('rank'))
-        const radius = topRadius(rank)
-        return new Style({
-          zIndex: -rank,
-          image: new Circle({ radius, fill: new Fill({ color: TOP_COLOR }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }),
-          text: new Text({
-            text: String(rank),
-            font: `bold ${Math.round(radius * 0.85)}px sans-serif`,
-            fill: new Fill({ color: '#ffffff' }),
-          }),
-        })
+        const inside = members(feature) ?? []
+        if (inside.length === 1) return topMark(inside[0])
+        const ranks = inside.map((member) => Number(member.get('rank'))).sort((a, b) => a - b)
+        return clusterStyle(inside.length, ranks.length > 3 ? `${ranks.slice(0, 3).join(', ')}…` : ranks.join(', '), state.current.colors!)
       },
     })
     for (const layer of [regions, states]) layer.setZIndex(Z.outlines)
@@ -602,7 +616,7 @@ export function MapView() {
         }),
       ]),
     ) as Record<ThematicLayer, VectorLayer>
-    const allLayers = [regions, states, offices, occurrencePoints, occurrenceCluster, heat, top]
+    const allLayers = [regions, states, offices, occurrencePoints, occurrenceCluster, heat, top, topCluster]
     for (const layer of [...Object.values(thematic), ...allLayers]) map.addLayer(layer)
 
     // The zoom controls go into the map as a Control: they sit in the same container as the overlays, and the popup
@@ -628,15 +642,22 @@ export function MapView() {
         event.pixel,
         (feature): NoPixel | undefined => {
           const inside = members(feature)
-          if (inside) return inside.length === 1 ? { area: area(inside[0]) } : { group: inside }
+          const inState = state.current.level.kind === 'state'
+          if (inside) {
+            if (inside.length > 1) return { group: inside }
+            // A lone zone, out of a state, is only shown: the click goes on to the area below.
+            return inState ? { area: area(inside[0]) } : undefined
+          }
           // A municipality (an Ocorrências shape in a state) opens its popup, with its zones.
           return { area: area(feature) }
         },
         {
-          // The pies (copies of the zones) too: clicking one is clicking the zone. The heat map has nothing to click.
-          // In the country and a region, the zones are only shown: the click goes to the area (popup and drill down).
+          // The pies and the top 10 marks (copies of the zones) too: clicking one is clicking the zone. The heat map
+          // has nothing to click. In the country and a region, the zones are only shown (the click goes to the area:
+          // popup and drill down), but a cluster always zooms in.
           layerFilter: (layer) => {
-            const clickable = state.current.level.kind === 'state' ? [offices, occurrencePoints, occurrenceCluster] : []
+            const clusters = [occurrenceCluster, topCluster]
+            const clickable = state.current.level.kind === 'state' ? [offices, occurrencePoints, top, ...clusters] : clusters
             return [regions, states, ...clickable, ...Object.values(thematic)].some((candidateLayer) => candidateLayer === layer)
           },
         },
@@ -662,7 +683,9 @@ export function MapView() {
           const zone = area(inside ? inside[0] : feature) as Office
           return { x, y, zone: placeName(zone), layer: 'occurrences', slices: zoneSlices(zone, state.current.kinds) }
         },
-        { layerFilter: (layer) => layer === top || layer === occurrencePoints || layer === occurrenceCluster },
+        {
+          layerFilter: (layer) => [top, topCluster, occurrencePoints, occurrenceCluster].some((candidate) => candidate === layer),
+        },
       )
       if (zoneTip) return zoneTip
       const areaTip = map.forEachFeatureAtPixel(
@@ -738,7 +761,7 @@ export function MapView() {
       redraw()
     })
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    setLayers({ regions, states, offices, occurrencePoints, occurrenceCluster, heat, top, thematic })
+    setLayers({ regions, states, offices, occurrencePoints, occurrenceCluster, heat, top, topCluster, thematic })
 
     return () => {
       observer.disconnect()
@@ -794,8 +817,11 @@ export function MapView() {
     if (!layers) return
     legend.forEach(({ id, visible, opacity, display }, index) => {
       if (id === 'top-pluralities') {
-        layers.top.setVisible(visible)
-        layers.top.setOpacity(opacity / 100)
+        // One display at a time: each zone's mark or the clusters.
+        const clustered = display === 'cluster'
+        layers.top.setVisible(visible && !clustered)
+        layers.topCluster.setVisible(visible && clustered)
+        for (const layer of [layers.top, layers.topCluster]) layer.setOpacity(opacity / 100)
         return
       }
       if (id === 'offices') {

@@ -11,7 +11,7 @@ import {
 } from '@phosphor-icons/react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DISPLAYS, displayLabel, layerNote, layerTitle } from '../domain/displays'
+import { displayLabel, layerDisplays, layerNote, layerTitle } from '../domain/displays'
 import type { LayerDisplay } from '../domain/types'
 import { formatNumber } from '../lib/format'
 import { DonutChart } from '../puniui/components/ui/chart/donut-chart'
@@ -109,7 +109,9 @@ export function LegendPanel({ layers, onLayerChange: update, totals, onFitLayer:
                           key={item.label}
                           data-kind={item.kind}
                           data-hidden={item.hidden}
-                          className="flex items-start gap-2 data-[hidden=true]:[&>span]:opacity-50"
+                          data-separated={item.separated}
+                          // A line above sets it apart: the classes or the scale after the kinds, the cluster after them.
+                          className="flex items-start gap-2 data-[hidden=true]:[&>span]:opacity-50 data-[separated=true]:mt-1 data-[separated=true]:border-t data-[separated=true]:border-border data-[separated=true]:pt-2"
                         >
                           {item.color && (
                             <span
@@ -144,10 +146,16 @@ export function LegendPanel({ layers, onLayerChange: update, totals, onFitLayer:
                       // (which expands when it appears and collapses when it leaves), the others IconButtons (the name
                       // goes in the label and tooltip).
                       <div data-part="display" className="pl-9">
-                        <ButtonGroup label={t('legend.display', { layer: title })} variant="tool" size="small">
-                          {DISPLAYS.map((value) =>
+                        <ButtonGroup
+                          label={t('legend.display', { layer: title })}
+                          variant="tool"
+                          size="small"
+                          // The whole width: the pressed button grows, the icon buttons keep their size.
+                          className="flex w-[calc(100%+0.5rem)]"
+                        >
+                          {layerDisplays(layer.id).map((value) =>
                             layer.display === value ? (
-                              <Button key={value} aria-pressed startIcon={DISPLAY_ICON[value]} className="gap-0 px-2.5">
+                              <Button key={value} aria-pressed startIcon={DISPLAY_ICON[value]} className="flex-1 gap-0 px-2.5">
                                 <span data-part="display-label" className="label-expand grid">
                                   <span className="overflow-hidden whitespace-nowrap">
                                     <span className="pl-1.5">{displayLabel(value)}</span>

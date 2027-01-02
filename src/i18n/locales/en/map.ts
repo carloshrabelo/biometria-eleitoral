@@ -77,6 +77,7 @@ export default {
     heat: 'Density of occurrences (pluralities weigh 3), from low to high',
     cluster: 'Clustered zones (with their occurrences)',
     top: 'Rank in the top {{count}} (1 = most pluralities)',
+    topCluster: 'Clustered zones (with their ranks)',
     kinds: {
       show: 'Show {{kind}}',
       duplicates: 'duplicates',

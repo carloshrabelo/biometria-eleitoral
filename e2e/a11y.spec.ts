@@ -211,8 +211,9 @@ test('drills down through the area popup, from Brasil to the municipality and th
   // The heatmap follows the level (there is a single source; swapping the source left it with the previous points).
   await openTab(page, 'Legenda')
   await page.getByRole('checkbox', { name: 'Ocorrências' }).check()
-  await page.getByRole('button', { name: 'Mapa de calor' }).click()
-  await page.getByRole('button', { name: 'Pontos' }).click()
+  const occurrencesDisplay = page.getByRole('group', { name: 'Exibição de Ocorrências' })
+  await occurrencesDisplay.getByRole('button', { name: 'Mapa de calor' }).click()
+  await occurrencesDisplay.getByRole('button', { name: 'Pontos' }).click()
   await track.getByRole('button', { name: 'Brasil' }).click()
   await expect(track).toHaveText('Brasil')
 })
@@ -345,9 +346,9 @@ test('Ocorrências comes first with four displays and its kinds; the offices onl
   await expect(display.getByRole('button', { name: 'Pontos' })).toHaveAttribute('aria-pressed', 'false')
   await expect(occurrences.getByRole('listitem')).toHaveText([/^Duplicidades/, /^Pluralidades/, /^Zonas agrupadas/])
   await display.getByRole('button', { name: 'Mapa de calor' }).click()
-  await expect(occurrences.getByRole('listitem')).toHaveText([/^Densidade de ocorrências/, /^Duplicidades/, /^Pluralidades/])
+  await expect(occurrences.getByRole('listitem')).toHaveText([/^Duplicidades/, /^Pluralidades/, /^Densidade de ocorrências/])
   await display.getByRole('button', { name: 'Áreas' }).click()
-  await expect(occurrences.getByRole('listitem').first()).toHaveText(/ocorrências – /)
+  await expect(occurrences.getByRole('listitem').nth(2)).toHaveText(/ocorrências – /)
   await display.getByRole('button', { name: 'Pontos' }).click()
   // The kinds: each legend item's eye, both open at first; closing one locks the other open, and its item fades.
   const pluralities = occurrences.getByRole('button', { name: 'Exibir pluralidades' })
@@ -366,6 +367,12 @@ test('Ocorrências comes first with four displays and its kinds; the offices onl
   await topBox.check()
   await expect(top.getByRole('listitem')).toHaveText([/^Posição no top 10/])
   await expect(top.getByRole('button', { name: 'Enquadrar Top 10 pluralidades' })).toBeVisible()
+  // Its displays: points or clusters, the cluster added to its legend.
+  const topDisplay = top.getByRole('group', { name: 'Exibição de Top 10 pluralidades' })
+  await expect(topDisplay.getByRole('button')).toHaveCount(2)
+  await topDisplay.getByRole('button', { name: 'Agrupamento' }).click()
+  await expect(top.getByRole('listitem')).toHaveText([/^Posição no top 10/, /^Zonas agrupadas/])
+  await topDisplay.getByRole('button', { name: 'Pontos' }).click()
   await page.reload()
   await openTab(page, 'Legenda')
   await expect(topBox).toBeChecked()
@@ -387,7 +394,7 @@ test('Ocorrências comes first with four displays and its kinds; the offices onl
   await expect(slices.getByRole('listitem')).toHaveText([/^Recadastrar/, /^Não Recadastrar/])
   // The Ocorrências areas are the municipalities, by classes of their zones' occurrences.
   await display.getByRole('button', { name: 'Áreas' }).click()
-  await expect(occurrences.getByRole('listitem').first()).toHaveText(/ocorrências – /)
+  await expect(occurrences.getByRole('listitem').nth(2)).toHaveText(/ocorrências – /)
   // Hovering a municipality shows its tooltip, like the pies': the name, the layer and the slices.
   if ((page.viewportSize()?.width ?? 0) >= 768) {
     await page.getByRole('checkbox', { name: 'Recadastro (Face e Digital)' }).uncheck()
