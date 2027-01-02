@@ -18,7 +18,8 @@
     "analyze": "ANALYZE=true vite build",
     "sync:puniui": "node scripts/sync-puniui.ts",
     "prepare": "husky",
-    "sync:geo": "node scripts/sync-geo.ts"
+    "sync:geo": "node scripts/sync-geo.ts",
+    "screenshots": "node scripts/screenshots.ts"
   },
   "dependencies": {
     "@dicebear/core": "^9.4.3",
