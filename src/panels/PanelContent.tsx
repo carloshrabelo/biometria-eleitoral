@@ -68,13 +68,13 @@ export function PanelContent({ panel, data }: { panel: PanelId; data: PanelData 
       case 'base':
         return <BaseMapPanel baseMaps={data.baseMaps} chosen={baseMap} onChange={changeBaseMap} />
       case 'legend': {
-        // The offices and Face ou Digital only exist at the lowest drill-down level: only there does the legend show them.
+        // The offices only exist at the lowest drill-down level: only there does the legend show them.
         const visible = layers
           .filter(({ id }) => layerAtLevel(id, lowerLevel))
           .map((layer) => {
             if (isReenrollmentLayer(layer.id)) return { ...layer, items: layerItems(layer.id, nsdp, lowerLevel) }
             if (layer.id === 'occurrences')
-              return { ...layer, items: occurrenceItems(layer.display ?? 'points', report, lowerLevel, municipalityOf) }
+              return { ...layer, items: occurrenceItems(layer.display ?? 'points', report, lowerLevel, municipalityOf, layer.kinds) }
             // The offices: a single item.
             return { ...layer, items: officeItems() }
           })

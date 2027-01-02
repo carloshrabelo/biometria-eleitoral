@@ -215,7 +215,7 @@ por área `{ key, reenroll, keep, total, percent }` (`percent` em pontos percent
 
 | Indicador            | Camada                       | Recadastrar                                                                          |
 | -------------------- | ---------------------------- | ------------------------------------------------------------------------------------ |
-| `faceOrFingerprint`  | Recadastro (Face ou Digital) | `faceOnly + fingerprintOnly + both` (qualquer problema; é o "abaixo dos parâmetros") |
+| `faceOrFingerprint`  | — (sem camada)               | `faceOnly + fingerprintOnly + both` (qualquer problema; é o "abaixo dos parâmetros") |
 | `faceAndFingerprint` | Recadastro (Face e Digital)  | `both`                                                                               |
 | `face`               | Recadastro (Somente Face)    | `faceOnly + both`                                                                    |
 | `fingerprint`        | Recadastro (Somente Digital) | `fingerprintOnly + both`                                                             |
@@ -234,8 +234,11 @@ por área `{ key, reenroll, keep, total, percent }` (`percent` em pontos percent
 O mapa (OpenLayers, fundo OpenStreetMap) mostra o Brasil por região, com as malhas do IBGE. Clicar numa área abre o
 popup da tela 01 (total de eleitores, abaixo dos parâmetros, face e digital, digital e face, do relatório do
 nível), que faz o drill up e o drill down: região › UFs da região › municípios da UF. Depois do drill
-down só ficam as áreas do nível; cada nível enquadra a área. No estado, com Ocorrências em Áreas, clicar num município abre o mesmo popup com a soma das suas zonas, mais as ocorrências (duplicidades, pluralidades, inscrições) e a lista das zonas eleitorais do município que passam nos filtros, cada uma com Analisar, que a abre na aba Análise. As camadas da Legenda (Ocorrências e as quatro de Recadastro) são cópias dos shapes do nível atual, sobrepostas e pintadas pelas classes, com a visibilidade e a opacidade da legenda; a mesma configuração vale nos níveis de baixo. Os cartórios e
-Recadastro (Face ou Digital) só aparecem no estado (na legenda e no mapa). Começam ligadas Ocorrências e
+down só ficam as áreas do nível; cada nível enquadra a área. No estado, com Ocorrências em Áreas, clicar num município abre o mesmo popup com a soma das suas zonas, mais as ocorrências (duplicidades, pluralidades, inscrições) e a lista das zonas eleitorais do município que passam nos filtros, cada uma com Analisar, que a abre na aba Análise. As camadas da Legenda (Ocorrências e as três de Recadastro) são cópias dos shapes do nível atual, sobrepostas e pintadas pelas classes, com a visibilidade e a opacidade da legenda; a mesma configuração vale nos níveis de baixo. Os cartórios só
+aparecem no estado (na legenda e no mapa). Face ou Digital não tem camada: é a soma das outras (a composição Face e
+Digital e cada uma sozinha), e continua como o "abaixo dos parâmetros" do popup, dos Totalizadores e das Exceções. Em
+Ocorrências, o olho à direita de Duplicidades e de Pluralidades mostra ou esconde cada uma (pelo menos uma fica), e a
+caixa Top 10 Pluralidades as troca pelas 10 zonas do nível com mais pluralidades, numeradas. Começam ligadas Ocorrências e
 Recadastro (Face e Digital). No estado, o shape da UF fica com o
 preenchimento original e as camadas de recadastro copiam as zonas eleitorais: cada zona vira uma pizza
 (Recadastrar × Não Recadastrar, com o tamanho pela quantidade a recadastrar). O recadastramento e as ocorrências vêm dos relatórios

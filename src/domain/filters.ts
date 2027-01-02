@@ -25,7 +25,7 @@ export function passesFilters(
 }
 
 /** The layers that exist only at the lowest drill-down level (the state), in legend and map. */
-const LOWER_LEVEL_ONLY: readonly LayerId[] = ['offices', 'face-or-fingerprint']
+const LOWER_LEVEL_ONLY: readonly LayerId[] = ['offices']
 
 /** Does the layer show at the level? The lower-level ones only in the state; the others at every level. */
 export const layerAtLevel = (id: LayerId, lowerLevel: boolean) => lowerLevel || !LOWER_LEVEL_ONLY.includes(id)

@@ -38,7 +38,17 @@ import {
 } from '../domain/reenrollment'
 import { useLevelReport, useOffices } from '../api/hooks'
 import { Spinner } from '../puniui/components/ui/spinner'
-import { classifyMunicipalOccurrences, classifyOccurrences, sumByMunicipality, zoneSlices } from '../domain/duplicates'
+import {
+  ALL_KINDS,
+  classifyMunicipalOccurrences,
+  classifyOccurrences,
+  keepKinds,
+  rowsWithKinds,
+  sumByMunicipality,
+  TOP_COLOR,
+  topPluralities,
+  zoneSlices,
+} from '../domain/duplicates'
 import type { DuplicateMeasures } from '../data/schema'
 import { sumGroups, sumMeasures } from '../data/consolidation'
 import { AreaPopup, type MunicipalityDetails } from './AreaPopup'
@@ -246,9 +256,11 @@ function area(feature: FeatureLike) {
 const keyOf = (a: Area) => `${a.kind}-${a.id}`
 
 type ThematicLayer = Exclude<LayerId, 'offices'>
-const THEMATIC_LAYERS: ThematicLayer[] = ['face-or-fingerprint', 'face-and-fingerprint', 'face-only', 'fingerprint-only', 'occurrences']
+const THEMATIC_LAYERS: ThematicLayer[] = ['face-and-fingerprint', 'face-only', 'fingerprint-only', 'occurrences']
 
 type MapLayers = {
+  /** The top pluralities: the 10 zones of the level with the most pluralities, numbered over any display. */
+  top: VectorLayer
   regions: VectorLayer
   states: VectorLayer
   offices: VectorLayer
@@ -311,6 +323,11 @@ function search(layers: MapLayers, kind: Area['kind'], id: string) {
 export function MapView() {
   const baseMap = useApp((state) => state.baseMap)
   const legend = useApp((state) => state.layers)
+  // The Ocorrências layer's kinds, as values (a new object on every legend change would redo the points).
+  const occurrenceLayer = legend.find(({ id }) => id === 'occurrences')
+  const showDuplicates = occurrenceLayer?.kinds?.duplicates ?? true
+  const showPluralities = occurrenceLayer?.kinds?.pluralities ?? true
+  const showTop = !!occurrenceLayer?.visible && !!occurrenceLayer.kinds?.top
   const level = useApp((state) => state.level)
   const selected = useApp((state) => state.selected)
   const office = useApp((state) => state.office)
@@ -335,6 +352,8 @@ export function MapView() {
     occurrences: undefined as Classification | undefined,
     /** The measures of each Ocorrências area (by area id or, in a state, municipality id), for the tooltip. */
     occurrenceAreas: new Map<string, DuplicateMeasures>(),
+    /** What the Ocorrências layer counts (its checkboxes). */
+    kinds: ALL_KINDS,
     /** The level's zone with the most occurrences (the radius of the Ocorrências pies). */
     largestOccurrences: 0,
     /** In a state, each zone's nsdp items, by indicator, and the largest count to re-enroll (the pie radius). */
@@ -356,12 +375,13 @@ export function MapView() {
   const { data: report, loading: loadingReport } = useLevelReport(level)
   // The level's offices: the pins, the clusters and the heat.
   useEffect(() => {
+    const kinds = { duplicates: showDuplicates, pluralities: showPluralities, top: false }
     const scores = (countryOffices ?? [])
-      .map(({ office }) => heatScore(office))
+      .map(({ office }) => heatScore(keepKinds({ ...office, occurrences: 0, registrations: 0 }, kinds)))
       .filter((score) => score > 0)
       .sort((a, b) => a - b)
     state.current.heatReference = scores[Math.floor(scores.length * 0.9)] ?? 0
-  }, [countryOffices])
+  }, [countryOffices, showDuplicates, showPluralities])
   const officePins = useMemo(
     () =>
       (countryOffices ?? [])
@@ -374,14 +394,34 @@ export function MapView() {
   const [officesSource] = useState(() => new VectorSource())
   // The Ocorrências points: the level's zones with occurrences, in their own single source (the same reason).
   const [occurrenceSource] = useState(() => new VectorSource())
+  // The top pluralities' marks: copies of the level's 10 zones with the most pluralities, with their rank.
+  const [topSource] = useState(() => new VectorSource())
   useEffect(() => {
     officesSource.clear(true)
     officesSource.addFeatures(officePins)
-    const withOccurrences = officePins.filter((pin) => occurrencesOf(area(pin) as Office) > 0)
+    // The copies carry only the chosen kinds: the pies, the clusters and the heat count only those.
+    const kinds = { duplicates: showDuplicates, pluralities: showPluralities, top: false }
+    state.current.kinds = kinds
+    const copies = officePins.map((pin) => {
+      const copy = pin.clone()
+      const kept = keepKinds({ ...(area(pin) as Office), occurrences: 0, registrations: 0 }, kinds)
+      copy.setProperties({ duplicates: kept.duplicates, pluralities: kept.pluralities })
+      return copy
+    })
+    const withOccurrences = copies.filter((pin) => occurrencesOf(area(pin) as Office) > 0)
     state.current.largestOccurrences = Math.max(0, ...withOccurrences.map((pin) => occurrencesOf(area(pin) as Office)))
     occurrenceSource.clear(true)
-    occurrenceSource.addFeatures(withOccurrences.map((pin) => pin.clone()))
-  }, [officesSource, occurrenceSource, officePins])
+    occurrenceSource.addFeatures(withOccurrences)
+    topSource.clear(true)
+    const byId = new Map(copies.map((copy) => [String(copy.get('id')), copy]))
+    topSource.addFeatures(
+      topPluralities(officePins.map((pin) => area(pin) as Office)).map(({ zone, rank }) => {
+        const mark = byId.get(zone.id)!.clone()
+        mark.set('rank', rank)
+        return mark
+      }),
+    )
+  }, [officesSource, occurrenceSource, topSource, officePins, showDuplicates, showPluralities])
 
   // In a state, the municipalities' shapes (the Ocorrências areas), downloaded with the level.
   const [municipalitySource] = useState(() => new VectorSource())
@@ -443,7 +483,7 @@ export function MapView() {
       const zone = area(feature) as Office
       const lowerLevel = state.current.level.kind === 'state'
       return pieStyle(
-        zoneSlices(zone),
+        zoneSlices(zone, state.current.kinds),
         occurrenceRadius(occurrencesOf(zone), state.current.largestOccurrences, lowerLevel),
         state.current.colors!.halo,
       )
@@ -479,6 +519,17 @@ export function MapView() {
         })
         return reference > 0 ? Math.sqrt(Math.min(1, score / reference)) : 0
       },
+    })
+    // The top pluralities: a numbered blue mark on each of the 10 zones, above everything, alone in the layer.
+    const top = new VectorLayer({
+      source: topSource,
+      zIndex: Z.offices + 1,
+      visible: false,
+      style: (feature) =>
+        new Style({
+          image: new Circle({ radius: 12, fill: new Fill({ color: TOP_COLOR }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }),
+          text: new Text({ text: String(feature.get('rank')), font: 'bold 12px sans-serif', fill: new Fill({ color: '#ffffff' }) }),
+        }),
     })
     for (const layer of [regions, states]) layer.setZIndex(Z.outlines)
     // Each thematic layer paints the level's shapes in its class colours (no border: the outlines' border is enough).
@@ -542,7 +593,7 @@ export function MapView() {
         }),
       ]),
     ) as Record<ThematicLayer, VectorLayer>
-    const allLayers = [regions, states, offices, occurrencePoints, occurrenceCluster, heat]
+    const allLayers = [regions, states, offices, occurrencePoints, occurrenceCluster, heat, top]
     for (const layer of [...Object.values(thematic), ...allLayers]) map.addLayer(layer)
 
     // The zoom controls go into the map as a Control: they sit in the same container as the overlays, and the popup
@@ -600,9 +651,9 @@ export function MapView() {
           const inside = members(feature)
           if (inside && inside.length !== 1) return undefined
           const zone = area(inside ? inside[0] : feature) as Office
-          return { x, y, zone: placeName(zone), layer: 'occurrences', slices: zoneSlices(zone) }
+          return { x, y, zone: placeName(zone), layer: 'occurrences', slices: zoneSlices(zone, state.current.kinds) }
         },
-        { layerFilter: (layer) => layer === occurrencePoints || layer === occurrenceCluster },
+        { layerFilter: (layer) => layer === top || layer === occurrencePoints || layer === occurrenceCluster },
       )
       if (zoneTip) return zoneTip
       const areaTip = map.forEachFeatureAtPixel(
@@ -611,7 +662,7 @@ export function MapView() {
           const measures = state.current.occurrenceAreas.get(String(feature.get('id')))
           if (!measures?.occurrences) return undefined
           // An area below the level (a region or a state) or, in a state, a municipality.
-          return { x, y, zone: placeName(area(feature)), layer: 'occurrences', slices: zoneSlices(measures) }
+          return { x, y, zone: placeName(area(feature)), layer: 'occurrences', slices: zoneSlices(measures, state.current.kinds) }
         },
         { layerFilter: (layer) => layer === thematic.occurrences },
       )
@@ -678,7 +729,7 @@ export function MapView() {
       redraw()
     })
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    setLayers({ regions, states, offices, occurrencePoints, occurrenceCluster, heat, thematic })
+    setLayers({ regions, states, offices, occurrencePoints, occurrenceCluster, heat, top, thematic })
 
     return () => {
       observer.disconnect()
@@ -689,12 +740,14 @@ export function MapView() {
       for (const layer of [...Object.values(thematic), ...allLayers]) map.removeLayer(layer)
       setLayers(undefined)
     }
-  }, [map, popup, controls, officesSource, occurrenceSource])
+  }, [map, popup, controls, officesSource, occurrenceSource, topSource])
 
   // The thematic layers' numbers, from the level's report: the choropleth classes or, in a state, each zone's (and the
   // municipalities' classes for the Ocorrências shapes).
   useEffect(() => {
-    const rows = report?.rows ?? []
+    // The Ocorrências classes count only the chosen kinds (the re-enrollment does not depend on them).
+    const kinds = { duplicates: showDuplicates, pluralities: showPluralities, top: false }
+    const rows = rowsWithKinds(report?.rows ?? [], kinds)
     const nsdp = buildNsdp(rows.map(({ id, reenrollment }) => ({ key: id, groups: reenrollment })))
     const fromAbove = level.kind !== 'state'
     state.current.classes = new Map(fromAbove ? INDICATORS.map((indicator) => [indicator, classify(nsdp[indicator])]) : [])
@@ -714,7 +767,7 @@ export function MapView() {
           ) as Record<keyof Nsdp, number>,
         }
     if (layers) for (const layer of Object.values(layers.thematic)) layer.changed()
-  }, [layers, level, report, countryOffices])
+  }, [layers, level, report, countryOffices, showDuplicates, showPluralities])
 
   // The thematic layers copy the current level: the regions, the states or, in a state, the electoral zones (pies) and,
   // for the Ocorrências shapes, the municipalities.
@@ -725,11 +778,12 @@ export function MapView() {
       layer.setSource(id === 'occurrences' && level.kind === 'state' ? municipalitySource : source)
   }, [layers, level, officesSource, municipalitySource])
 
-  // The legend: toggle, opacity and order. Offices stay on top; they and Face ou Digital only show in a state.
+  // The legend: toggle, opacity and order. Offices stay on top, and only show in a state.
   const lowerLevel = level.kind === 'state'
   useEffect(() => {
     state.current.legend = legend
     if (!layers) return
+    layers.top.setVisible(showTop)
     legend.forEach(({ id, visible, opacity, display }, index) => {
       if (id === 'offices') {
         layers.offices.setVisible(visible && layerAtLevel(id, lowerLevel))
@@ -739,7 +793,8 @@ export function MapView() {
       const layer = layers.thematic[id]
       if (id === 'occurrences') {
         // One display at a time: the zones' pies, the clusters, the heat or the areas (the thematic copy).
-        const mode = display ?? 'points'
+        // The top pluralities take the layer's place: no display shows while they do.
+        const mode = showTop ? undefined : (display ?? 'points')
         const byMode = { points: layers.occurrencePoints, cluster: layers.occurrenceCluster, heat: layers.heat }
         for (const [modeKey, pointLayer] of Object.entries(byMode)) {
           pointLayer.setVisible(visible && modeKey === mode)
@@ -755,7 +810,7 @@ export function MapView() {
       // In a state, the pies sit above the state's shape; at the other levels, the colour sits below the outlines.
       layer.setZIndex((lowerLevel ? Z.pies : Z.outlines) - 1 - index)
     })
-  }, [layers, legend, lowerLevel])
+  }, [layers, legend, lowerLevel, showTop])
 
   // A new language: the labels drawn on the canvas (the regions' names) are drawn again.
   useEffect(() => {

@@ -328,13 +328,11 @@ test('each legend layer is an accordion, with the button on the right and disabl
   await expect.poll(async () => (await content.boundingBox())?.height).toBe(0)
 })
 
-test('Ocorrências comes first with four displays; the offices and Face ou Digital only show in a state', async ({ page }) => {
+test('Ocorrências comes first with four displays and its kinds; the offices only show in a state', async ({ page }) => {
   await page.goto('/')
   await openTab(page, 'Legenda')
   const offices = page.getByRole('checkbox', { name: 'Cartórios eleitorais' })
-  const faceOrFingerprint = page.getByRole('checkbox', { name: 'Recadastro (Face ou Digital)' })
   await expect(offices).toHaveCount(0)
-  await expect(faceOrFingerprint).toHaveCount(0)
   await expect(page.getByRole('checkbox', { name: 'Recadastro (Face e Digital)' })).toBeChecked()
   // Ocorrências: points, grouping (cluster), heatmap or areas, each with its own legend.
   const occurrences = page.locator('[data-part="layer"][data-id="occurrences"]')
@@ -347,10 +345,27 @@ test('Ocorrências comes first with four displays; the offices and Face ou Digit
   await expect(display.getByRole('button', { name: 'Pontos' })).toHaveAttribute('aria-pressed', 'false')
   await expect(occurrences.getByRole('listitem')).toHaveText([/^Duplicidades/, /^Pluralidades/, /^Zonas agrupadas/])
   await display.getByRole('button', { name: 'Mapa de calor' }).click()
-  await expect(occurrences.getByRole('listitem')).toHaveText([/^Densidade de ocorrências/])
+  await expect(occurrences.getByRole('listitem')).toHaveText([/^Densidade de ocorrências/, /^Duplicidades/, /^Pluralidades/])
   await display.getByRole('button', { name: 'Áreas' }).click()
   await expect(occurrences.getByRole('listitem').first()).toHaveText(/ocorrências – /)
   await display.getByRole('button', { name: 'Pontos' }).click()
+  // The kinds: each legend item's eye, both open at first; closing one locks the other open, and its item fades.
+  const pluralities = occurrences.getByRole('button', { name: 'Exibir pluralidades' })
+  const duplicates = occurrences.getByRole('button', { name: 'Exibir duplicidades' })
+  await expect(pluralities).toHaveAttribute('aria-pressed', 'true')
+  await pluralities.click()
+  await expect(pluralities).toHaveAttribute('aria-pressed', 'false')
+  await expect(occurrences.locator('li[data-kind="pluralities"]')).toHaveAttribute('data-hidden', 'true')
+  await expect(duplicates).toBeDisabled()
+  await pluralities.click()
+  await expect(duplicates).toBeEnabled()
+  // Top 10 Pluralidades: numbered zones in place of the duplicates and pluralities; kept on reload.
+  await occurrences.getByRole('checkbox', { name: 'Top 10 Pluralidades' }).check()
+  await expect(occurrences.getByRole('listitem')).toHaveText([/^Top 10 pluralidades/])
+  await page.reload()
+  await openTab(page, 'Legenda')
+  await expect(page.getByRole('checkbox', { name: 'Top 10 Pluralidades' })).toBeChecked()
+  await page.getByRole('checkbox', { name: 'Top 10 Pluralidades' }).uncheck()
   // Each layer has the fit button beside the opacity.
   await expect(occurrences.getByRole('button', { name: 'Enquadrar Ocorrências' })).toBeVisible()
   // The re-enrollment layers paint the regions by Jenks classes of the percentage (one fewer than the 5 regions).
@@ -363,7 +378,6 @@ test('Ocorrências comes first with four displays; the offices and Face ou Digit
   await drillDown(page)
   await openTab(page, 'Legenda')
   await expect(offices).not.toBeChecked()
-  await expect(faceOrFingerprint).not.toBeChecked()
   // In a state, the zones are pies: the legend shows Recadastrar and Não Recadastrar.
   const slices = page.locator('[data-part="layer"][data-id="face-and-fingerprint"]')
   await expect(slices.getByRole('listitem')).toHaveText([/^Recadastrar/, /^Não Recadastrar/])
@@ -407,7 +421,6 @@ test('Ocorrências comes first with four displays; the offices and Face ou Digit
   }
   await page.getByRole('navigation', { name: 'Nível do mapa' }).getByRole('button', { name: 'Centro-Oeste' }).click()
   await expect(offices).toHaveCount(0)
-  await expect(faceOrFingerprint).toHaveCount(0)
 })
 
 test('the Mapa de fundo panel switches the map background through the thumbnails', async ({ page }) => {

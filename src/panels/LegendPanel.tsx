@@ -1,20 +1,31 @@
 import type { LegendLayer, LayerId, Totals } from '../domain/types'
-import { CaretDownIcon, ChartPieSliceIcon, CirclesThreeIcon, CornersOutIcon, FireIcon, PolygonIcon } from '@phosphor-icons/react'
+import {
+  CaretDownIcon,
+  ChartPieSliceIcon,
+  CirclesThreeIcon,
+  CornersOutIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  FireIcon,
+  PolygonIcon,
+} from '@phosphor-icons/react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DISPLAYS, displayLabel, layerNote, layerTitle } from '../domain/displays'
+import { TOP_ZONES } from '../domain/duplicates'
 import type { LayerDisplay } from '../domain/types'
 import { formatNumber } from '../lib/format'
 import { DonutChart } from '../puniui/components/ui/chart/donut-chart'
 import { Checkbox } from '../puniui/components/ui/checkbox'
-import { Button, IconButton } from '../puniui/components/ui/button'
+import { Button, focusRing, IconButton } from '../puniui/components/ui/button'
+import { cn } from '../puniui/lib/utils'
 import { ButtonGroup } from '../puniui/components/ui/button-group'
 import { Slider } from '../puniui/components/ui/slider'
 import { Statistic } from '../puniui/components/ui/statistic'
 
 type Props = {
   layers: LegendLayer[]
-  onLayerChange: (id: LayerId, change: Partial<Pick<LegendLayer, 'visible' | 'opacity' | 'display'>>) => void
+  onLayerChange: (id: LayerId, change: Partial<Pick<LegendLayer, 'visible' | 'opacity' | 'display' | 'kinds'>>) => void
   totals: Totals
   /** Fits the layer on the map (the button beside the opacity). */
   onFitLayer: (id: LayerId) => void
@@ -95,7 +106,12 @@ export function LegendPanel({ layers, onLayerChange: update, totals, onFitLayer:
                   <div className="flex flex-col gap-2 pt-2">
                     <ul className="m-0 flex list-none flex-col gap-1.5 p-0 pl-9 text-sm">
                       {layer.items.map((item) => (
-                        <li key={item.label} className="flex items-start gap-2">
+                        <li
+                          key={item.label}
+                          data-kind={item.kind}
+                          data-hidden={item.hidden}
+                          className="flex items-start gap-2 data-[hidden=true]:[&>span]:opacity-50"
+                        >
                           <span
                             aria-hidden="true"
                             // A gradient (the heat map) becomes a bar; a colour, a circle.
@@ -110,6 +126,15 @@ export function LegendPanel({ layers, onLayerChange: update, totals, onFitLayer:
                               </span>
                             )}
                           </span>
+                          {item.kind && layer.kinds && (
+                            <EyeSwap
+                              label={t('legend.kinds.show', { kind: t(`legend.kinds.${item.kind}`) })}
+                              shown={!item.hidden}
+                              // At least one kind stays shown: the last one's eye cannot close.
+                              disabled={!item.hidden && !layer.kinds[item.kind === 'duplicates' ? 'pluralities' : 'duplicates']}
+                              onChange={(shown) => update(layer.id, { kinds: { ...layer.kinds!, [item.kind!]: shown } })}
+                            />
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -158,6 +183,17 @@ export function LegendPanel({ layers, onLayerChange: update, totals, onFitLayer:
                             ),
                           )}
                         </ButtonGroup>
+                      </div>
+                    )}
+                    {layer.kinds && (
+                      // The top pluralities: numbered marks in place of the duplicates and pluralities.
+                      <div data-part="top" className="pl-9">
+                        <Checkbox
+                          size="small"
+                          label={t('legend.kinds.top', { count: TOP_ZONES })}
+                          checked={layer.kinds.top}
+                          onChange={(top) => update(layer.id, { kinds: { ...layer.kinds!, top } })}
+                        />
                       </div>
                     )}
                     {note && <p className="m-0 pl-9 text-xs text-muted-foreground">{note}</p>}
@@ -235,5 +271,44 @@ export function LegendPanel({ layers, onLayerChange: update, totals, onFitLayer:
         </div>
       </section>
     </div>
+  )
+}
+
+/** Each eye's place: the current one in view, the other shrunk away behind it. */
+const eyeShown = 'scale-100 opacity-100'
+const eyeGone = 'scale-50 opacity-0'
+
+/**
+ * A kind's eye, at the right of its legend item: a toggle button (aria-pressed) whose open eye swaps with the closed
+ * one, as the theme's sun and moon.
+ */
+function EyeSwap({
+  label,
+  shown,
+  disabled,
+  onChange,
+}: {
+  label: string
+  shown: boolean
+  disabled: boolean
+  onChange: (shown: boolean) => void
+}) {
+  const icon = 'col-start-1 row-start-1 transition duration-200 motion-reduce:transition-none'
+  return (
+    <button
+      data-component="EyeSwap"
+      type="button"
+      aria-label={label}
+      aria-pressed={shown}
+      disabled={disabled}
+      onClick={() => onChange(!shown)}
+      className={cn(
+        'ml-auto grid size-7 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
+        focusRing,
+      )}
+    >
+      <EyeIcon size={18} aria-hidden="true" className={cn(icon, shown ? eyeShown : eyeGone)} />
+      <EyeSlashIcon size={18} aria-hidden="true" className={cn(icon, shown ? eyeGone : eyeShown)} />
+    </button>
   )
 }

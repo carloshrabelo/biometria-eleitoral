@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LevelReport, ReportRow } from '../data/schema'
-import { classifyMunicipalOccurrences, occurrenceItems } from './duplicates'
+import { classifyMunicipalOccurrences, keepKinds, occurrenceItems, topPluralities, zoneSlices } from './duplicates'
 
 const row = (id: string, occurrences: number): ReportRow => ({
   id,
@@ -45,8 +45,55 @@ describe('occurrenceItems', () => {
     expect(occurrenceItems('heat', levelReport, false, municipalityOf)[0].color).toContain('linear-gradient')
   })
 
-  it('areas: the classes of the areas below or, in a state, of the municipalities', () => {
-    expect(occurrenceItems('shape', levelReport, false, municipalityOf).length).toBeGreaterThan(1)
-    expect(occurrenceItems('shape', levelReport, true, () => undefined)).toEqual([])
+  it('areas: the classes of the areas below or, in a state, of the municipalities, then the kinds', () => {
+    const kinds = (items: ReturnType<typeof occurrenceItems>) => items.filter(({ kind }) => kind).length
+    const upper = occurrenceItems('shape', levelReport, false, municipalityOf)
+    expect(upper.length - kinds(upper)).toBeGreaterThan(1)
+    // No zone has a municipality: no classes, only the kinds.
+    expect(occurrenceItems('shape', levelReport, true, () => undefined).map(({ kind }) => kind)).toEqual(['duplicates', 'pluralities'])
+  })
+})
+
+describe('occurrence kinds', () => {
+  // 3 duplicates (6 registrations) and 2 pluralities (7 registrations).
+  const measures = { occurrences: 5, duplicates: 3, pluralities: 2, registrations: 13 }
+
+  it('keeps only the chosen kinds, with their registrations', () => {
+    expect(keepKinds(measures, { duplicates: true, pluralities: true, top: false })).toEqual(measures)
+    expect(keepKinds(measures, { duplicates: true, pluralities: false, top: false })).toEqual({
+      occurrences: 3,
+      duplicates: 3,
+      pluralities: 0,
+      registrations: 6,
+    })
+    expect(keepKinds(measures, { duplicates: false, pluralities: true, top: false })).toEqual({
+      occurrences: 2,
+      duplicates: 0,
+      pluralities: 2,
+      registrations: 7,
+    })
+  })
+
+  it('the pie shows only the chosen kinds; the legend marks the hidden one; the top pluralities take their place', () => {
+    expect(zoneSlices(measures, { duplicates: false, pluralities: true }).map(({ value }) => value)).toEqual([2])
+    const level = report([{ ...row('a', 0), duplicates: measures }])
+    level.total = { ...level.total, duplicates: measures }
+    const items = (kinds: { duplicates: boolean; pluralities: boolean; top: boolean }) =>
+      occurrenceItems('points', level, true, () => undefined, kinds).map(({ label, hidden }) => `${label}${hidden ? ' -' : ''}`)
+    // A hidden kind keeps its item (with the eye to show it again).
+    expect(items({ duplicates: true, pluralities: false, top: false })).toEqual(['Duplicidades (3)', 'Pluralidades (2) -'])
+    // The top pluralities hide them.
+    expect(items({ duplicates: true, pluralities: true, top: true })).toEqual(['Top 10 pluralidades (zonas numeradas)'])
+  })
+
+  it('ranks the zones with the most pluralities, ties by duplicates, none without pluralities', () => {
+    const zones = [
+      { id: 'a', pluralities: 1, duplicates: 9 },
+      { id: 'b', pluralities: 4, duplicates: 0 },
+      { id: 'c', pluralities: 0, duplicates: 50 },
+      { id: 'd', pluralities: 4, duplicates: 2 },
+    ]
+    expect(topPluralities(zones).map(({ zone, rank }) => `${rank}:${zone.id}`)).toEqual(['1:d', '2:b', '3:a'])
+    expect(topPluralities(zones, 1)).toHaveLength(1)
   })
 })

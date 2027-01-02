@@ -49,7 +49,7 @@ type Actions = {
   analyzeOffice: (office: Office) => void
   chooseOffice: (office: Office | undefined) => void
   changeBaseMap: (id: BaseMapId) => void
-  changeLayer: (id: LayerId, change: Partial<Pick<LegendLayer, 'visible' | 'opacity' | 'display'>>) => void
+  changeLayer: (id: LayerId, change: Partial<Pick<LegendLayer, 'visible' | 'opacity' | 'display' | 'kinds'>>) => void
   applyFilters: (filters: AppliedFilters) => void
   openFilters: (open: boolean) => void
   highlightZones: (zones: HighlightedZone[]) => void
@@ -135,12 +135,12 @@ export const useApp = create<AppState & Actions>()(
         level,
         office,
         baseMap,
-        layers: layers.map(({ id, visible, opacity, display }) => ({ id, visible, opacity, display })),
+        layers: layers.map(({ id, visible, opacity, display, kinds }) => ({ id, visible, opacity, display, kinds })),
         filters,
         tab,
       }),
       // The layers always come from the configuration (new ones come in, removed ones go away), with the saved
-      // visibility, opacity and display.
+      // visibility, opacity, display and kinds.
       merge: (stored, current) => {
         const saved = (stored ?? {}) as Partial<AppState>
         const byId = new Map((saved.layers ?? []).map((layer) => [layer.id, layer]))
@@ -152,7 +152,13 @@ export const useApp = create<AppState & Actions>()(
           layers: current.layers.map((layer) => {
             const kept = byId.get(layer.id)
             return kept
-              ? { ...layer, visible: kept.visible, opacity: kept.opacity, display: layer.display && (kept.display ?? layer.display) }
+              ? {
+                  ...layer,
+                  visible: kept.visible,
+                  opacity: kept.opacity,
+                  display: layer.display && (kept.display ?? layer.display),
+                  kinds: layer.kinds && { ...layer.kinds, ...kept.kinds },
+                }
               : layer
           }),
         }

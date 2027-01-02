@@ -1,4 +1,5 @@
 import type { PanelData } from '../domain/types'
+import { ALL_KINDS } from '../domain/duplicates'
 
 /*
  * Mock data for the panels. Everything is fictitious: sample names, voter IDs with zeros and round numbers inspired by
@@ -28,19 +29,13 @@ export const panelData: PanelData = {
       // The items come from the level's report, by display (src/domain/duplicates.ts).
       items: [],
       display: 'points',
+      kinds: ALL_KINDS,
     },
     {
       id: 'offices',
       visible: false,
       opacity: 100,
       // The item comes from the texts (src/domain/displays.ts).
-      items: [],
-    },
-    {
-      id: 'face-or-fingerprint',
-      visible: false,
-      opacity: 65,
-      // The classes come from the current level (src/domain/reenrollment.ts).
       items: [],
     },
     {

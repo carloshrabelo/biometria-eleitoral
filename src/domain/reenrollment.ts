@@ -19,9 +19,12 @@ export type Nsdp = Record<Indicator, ItemNsdp[]>
 
 export const INDICATORS: readonly Indicator[] = ['faceOrFingerprint', 'faceAndFingerprint', 'face', 'fingerprint']
 
-/** The legend's re-enrollment layers and the indicator each one shows. */
+/**
+ * The legend's re-enrollment layers and the indicator each one shows: the composition (face and fingerprint) and each
+ * one alone. Face ou Digital has no layer (it is what the others add up to); it stays as the popup's and totals' "below
+ * the thresholds".
+ */
 export const LAYER_INDICATOR = {
-  'face-or-fingerprint': 'faceOrFingerprint',
   'face-and-fingerprint': 'faceAndFingerprint',
   'face-only': 'face',
   'fingerprint-only': 'fingerprint',

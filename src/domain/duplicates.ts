@@ -3,7 +3,7 @@ import i18n from '../i18n'
 import { formatNumber } from '../lib/format'
 import { type Classification, classifyValues } from './reenrollment'
 import { CLUSTER_COLOR, HEAT_GRADIENT } from './displays'
-import type { LayerDisplay, LegendItem } from './types'
+import type { LayerDisplay, LegendItem, OccurrenceKinds } from './types'
 
 /** The slices of the zone's pie in the Ocorrências layer. */
 export const DUPLICATES_COLOR = '#D96D00'
@@ -55,26 +55,72 @@ export function sumByMunicipality(rows: readonly ReportRow[], municipalityOf: (z
   return byMunicipality
 }
 
-/** The slices of a zone's pie: its duplicates and pluralities. */
-export const zoneSlices = ({ duplicates, pluralities }: { duplicates: number; pluralities: number }) => [
-  { color: DUPLICATES_COLOR, value: duplicates, label: i18n.t('map:slices.duplicates') },
-  { color: PLURALITIES_COLOR, value: pluralities, label: i18n.t('map:slices.pluralities') },
-]
+/** The Ocorrências layer's kinds at first: both kinds of occurrences, no top 10. */
+export const ALL_KINDS: OccurrenceKinds = { duplicates: true, pluralities: true, top: false }
+
+/** How many zones the top pluralities marks. */
+export const TOP_ZONES = 10
+
+/**
+ * The measures with only the chosen kinds: the other kind counts zero. Duplicates have two registrations each, so the
+ * rest of the registrations are the pluralities'.
+ */
+export function keepKinds(measures: DuplicateMeasures, kinds: OccurrenceKinds): DuplicateMeasures {
+  const duplicates = kinds.duplicates ? measures.duplicates : 0
+  const pluralities = kinds.pluralities ? measures.pluralities : 0
+  const registrations =
+    (kinds.duplicates ? measures.duplicates * 2 : 0) + (kinds.pluralities ? measures.registrations - measures.duplicates * 2 : 0)
+  return { occurrences: duplicates + pluralities, duplicates, pluralities, registrations }
+}
+
+/** The report's rows with only the chosen kinds. */
+export const rowsWithKinds = (rows: readonly ReportRow[], kinds: OccurrenceKinds): ReportRow[] =>
+  rows.map((row) => ({ ...row, duplicates: keepKinds(row.duplicates, kinds) }))
+
+/** The zones with the most pluralities (ties: the most duplicates), the first ones ranked from 1; none without any. */
+export function topPluralities<T extends { id: string; pluralities: number; duplicates: number }>(zones: readonly T[], count = TOP_ZONES) {
+  return zones
+    .filter((zone) => zone.pluralities > 0)
+    .sort((a, b) => b.pluralities - a.pluralities || b.duplicates - a.duplicates || a.id.localeCompare(b.id))
+    .slice(0, count)
+    .map((zone, index) => ({ zone, rank: index + 1 }))
+}
+
+/** The slices of a zone's pie: its duplicates and pluralities, only the chosen kinds. */
+export const zoneSlices = (
+  { duplicates, pluralities }: { duplicates: number; pluralities: number },
+  kinds: Pick<OccurrenceKinds, 'duplicates' | 'pluralities'> = ALL_KINDS,
+) =>
+  [
+    kinds.duplicates && { color: DUPLICATES_COLOR, value: duplicates, label: i18n.t('map:slices.duplicates') },
+    kinds.pluralities && { color: PLURALITIES_COLOR, value: pluralities, label: i18n.t('map:slices.pluralities') },
+  ].filter((slice) => !!slice)
+
+/** The marks of the top pluralities: the institutional blue, apart from the pies' reds. */
+export const TOP_COLOR = '#2D3776'
 
 /**
  * The Ocorrências layer's legend in each display. Points: the slices of the zones' pies (duplicates and pluralities,
- * with the registrations of each at the level); clustering adds the cluster; the heat map, its scale; the areas, the
- * choropleth classes (in a state, of the municipalities).
+ * with the registrations of each at the level, each with its eye); clustering adds the cluster; the heat map, its scale;
+ * the areas, the choropleth classes (in a state, of the municipalities) of the kinds shown. The top pluralities, in
+ * their place, only their mark.
  */
 export function occurrenceItems(
   display: LayerDisplay,
   report: LevelReport | undefined,
   lowerLevel: boolean,
   municipalityOf: (zoneId: string) => string | undefined,
+  kinds: OccurrenceKinds = ALL_KINDS,
 ): LegendItem[] {
   if (!report) return []
-  if (display === 'shape')
-    return (lowerLevel ? classifyMunicipalOccurrences(report.rows, municipalityOf) : classifyOccurrences(report.rows)).items
+  // The top pluralities take the layer's place: only their numbered marks, without the duplicates and pluralities.
+  if (kinds.top) return [{ label: i18n.t('map:legend.top', { count: TOP_ZONES }), color: TOP_COLOR, registrations: 0 }]
+  // The kinds' items, with their eyes, in every display: in the heat and the areas, after the scale or the classes.
+  const slices = zoneSliceItems(report, kinds)
+  if (display === 'shape') {
+    const rows = rowsWithKinds(report.rows, kinds)
+    return [...(lowerLevel ? classifyMunicipalOccurrences(rows, municipalityOf) : classifyOccurrences(rows)).items, ...slices]
+  }
   if (display === 'heat')
     return [
       {
@@ -82,22 +128,30 @@ export function occurrenceItems(
         color: `linear-gradient(to right, ${HEAT_GRADIENT.join(', ')})`,
         registrations: 0,
       },
+      ...slices,
     ]
-  const slices = zoneSliceItems(report)
   if (display === 'cluster') return [...slices, { label: i18n.t('map:legend.cluster'), color: CLUSTER_COLOR, registrations: 0 }]
   return slices
 }
 
-/** The legend of the zones' pies: duplicates and pluralities, with the registrations of each at the level. */
-function zoneSliceItems(report: LevelReport): LegendItem[] {
+/** The legend of the zones' pies: duplicates and pluralities, with the registrations of each; a hidden one says so. */
+function zoneSliceItems(report: LevelReport, kinds: OccurrenceKinds): LegendItem[] {
   const { duplicates, pluralities, registrations } = report.total.duplicates
   // Duplicates have two registrations per group; the rest belong to the pluralities.
   return [
-    { label: i18n.t('map:legend.duplicates', { value: formatNumber(duplicates) }), color: DUPLICATES_COLOR, registrations: duplicates * 2 },
+    {
+      label: i18n.t('map:legend.duplicates', { value: formatNumber(duplicates) }),
+      color: DUPLICATES_COLOR,
+      registrations: duplicates * 2,
+      kind: 'duplicates',
+      hidden: !kinds.duplicates,
+    },
     {
       label: i18n.t('map:legend.pluralities', { value: formatNumber(pluralities) }),
       color: PLURALITIES_COLOR,
       registrations: registrations - duplicates * 2,
+      kind: 'pluralities',
+      hidden: !kinds.pluralities,
     },
   ]
 }
