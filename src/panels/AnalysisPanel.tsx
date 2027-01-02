@@ -35,6 +35,7 @@ import { activeFilterCount, initialFilters } from '../domain/filters'
 import { panelData } from '../mocks/panelData'
 import { cn } from '../puniui/lib/utils'
 import { SignatureFigure } from './SignatureFigure'
+import { qualityFilter } from '../quality/qualityFilter'
 import { BiometricsFigure } from './BiometricsFigure'
 import { MATCH_THRESHOLD, matchedFingers, type Similarity, similarityScore } from '../domain/biometrics'
 import { placeName } from '../i18n/places'
@@ -305,7 +306,7 @@ function EmptyState({
 }) {
   return (
     // mt-4: the header above has -mb-3 (the sticky), which eats the gap; the margin keeps the frame away from it.
-    <div data-part={part} className="mt-4 rounded-2xl border-2 border-dashed border-border">
+    <div data-component="EmptyState" data-part={part} className="mt-4 rounded-2xl border-2 border-dashed border-border">
       <Empty
         size="small"
         image={
@@ -332,14 +333,14 @@ function EmptyState({
 }
 
 /** A skeleton block with the exact size of what it replaces (the class gives the height, the width and the corner). */
-const Bone = ({ className }: { className: string }) => <Skeleton variant="rectangular" className={className} />
+const Bone = ({ className }: { className: string }) => <Skeleton data-component="Bone" variant="rectangular" className={className} />
 
 /**
  * A "Label: value" line of the small Descriptions: the box has the line's height (20 px) and the blocks, the text's.
  */
 function BoneRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex h-5 items-center gap-2">
+    <div data-component="BoneRow" className="flex h-5 items-center gap-2">
       <Bone className={`h-3.5 rounded-md ${label}`} />
       <Bone className={`h-3.5 rounded-md ${value}`} />
     </div>
@@ -354,7 +355,7 @@ function BoneRow({ label, value }: { label: string; value: string }) {
 function AnalysisSkeleton() {
   const { t } = useTranslation('analysis')
   return (
-    <div data-part="loading" className="flex flex-col gap-3">
+    <div data-component="AnalysisSkeleton" data-part="loading" className="flex flex-col gap-3">
       <output className="sr-only">{t('loading')}</output>
       <div aria-hidden="true" className="flex items-center justify-between gap-2">
         <Bone className="size-11 rounded-2xl" />
@@ -434,7 +435,7 @@ function ZoneTag({ order }: { order?: number }) {
   const { t } = useTranslation('analysis')
   if (order === undefined) return null
   return (
-    <span data-part="zone-tag" className="shrink-0">
+    <span data-component="ZoneTag" data-part="zone-tag" className="shrink-0">
       {/* Secondary amber, like the layer's pins. */}
       <Tag
         layout="stacked"
@@ -509,10 +510,18 @@ function RegistrationCard({
         )}
       </div>
       <div className="flex items-start gap-3">
-        {/* The photo area, in 3×4 format; without a photo, the silhouette. */}
-        <Avatar name={registration.name} src={registration.photo} variant="rounded" className="h-28 w-21">
-          <UserIcon weight="fill" aria-hidden="true" className="size-16" />
-        </Avatar>
+        {/* The photo area, in 3×4 format; without a photo, the silhouette. As good as the face's collection score (the
+          same filter as the Coletas' pictures); the Avatar takes no style, so it goes on a box around it. */}
+        <span
+          data-part="photo"
+          data-score={registration.quality.face}
+          className="flex-none"
+          style={{ filter: qualityFilter(registration.quality.face) }}
+        >
+          <Avatar name={registration.name} src={registration.photo} variant="rounded" className="h-28 w-21">
+            <UserIcon weight="fill" aria-hidden="true" className="size-16" />
+          </Avatar>
+        </span>
         {/* Municipality, zone and status; the voter ID, apart, below. */}
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <Descriptions
@@ -567,7 +576,7 @@ function ValuesTable({
 }) {
   const { t } = useTranslation('analysis')
   return (
-    <table className="sr-only">
+    <table data-component="ValuesTable" className="sr-only">
       <caption>{caption}</caption>
       <thead>
         <tr>
@@ -602,7 +611,7 @@ function ValuesTable({
 function SimilarityView({ similarity }: { similarity: Similarity }) {
   const { t } = useTranslation('analysis')
   return (
-    <div className="flex flex-col gap-2">
+    <div data-component="SimilarityView" className="flex flex-col gap-2">
       <BiometricsFigure face={similarity.face} fingers={similarity.fingers} limits={{ face: MATCH_THRESHOLD, finger: MATCH_THRESHOLD }} />
       <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span className="font-bold">
@@ -660,7 +669,7 @@ function RegistrationTabs({
   const caseId = registration.id.slice(0, registration.id.lastIndexOf('-'))
 
   return (
-    <div data-part="comparison" className="flex flex-col gap-2">
+    <div data-component="RegistrationTabs" data-part="comparison" className="flex flex-col gap-2">
       <div role="tablist" aria-label={t('comparison.label', { name: registration.name })} className="flex gap-4 border-b border-border">
         {COMPARISONS.map((tab) => (
           <button
