@@ -84,8 +84,10 @@ test('moves between the tabs and collapses the panel leaving only the buttons, w
 test('shows the panels with the mock data', async ({ page }) => {
   await page.goto('/')
   await openTab(page, 'Legenda')
-  // Ocorrências comes first and on; in Áreas it shows the occurrence classes of the regions, from the level's report.
-  await expect(page.locator('[data-part="layer"]').first()).toHaveAttribute('data-id', 'occurrences')
+  // Top 10 Pluralidades comes first (above everything on the map), off; then Ocorrências, on. In Áreas it shows the
+  // occurrence classes of the regions, from the level's report.
+  await expect(page.locator('[data-part="layer"]').nth(0)).toHaveAttribute('data-id', 'top-pluralities')
+  await expect(page.locator('[data-part="layer"]').nth(1)).toHaveAttribute('data-id', 'occurrences')
   await expect(page.getByRole('checkbox', { name: 'Ocorrências' })).toBeChecked()
   await page.getByRole('group', { name: 'Exibição de Ocorrências' }).getByRole('button', { name: 'Áreas' }).click()
   await expect(page.getByText(/^\d[\d.]* ocorrências – [\d.]+ ocorrências/).first()).toBeVisible()
@@ -360,7 +362,7 @@ test('Ocorrências comes first with four displays and its kinds; the offices onl
   await expect(duplicates).toBeDisabled()
   await pluralities.click()
   await expect(duplicates).toBeEnabled()
-  // Top 10 Pluralidades: a layer of its own, off at first, under Ocorrências; turned on, it is kept on reload.
+  // Top 10 Pluralidades: a layer of its own, off at first, above Ocorrências; turned on, it is kept on reload.
   const top = page.locator('[data-part="layer"][data-id="top-pluralities"]')
   const topBox = top.getByRole('checkbox', { name: 'Top 10 pluralidades' })
   await expect(topBox).not.toBeChecked()

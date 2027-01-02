@@ -23,6 +23,14 @@ export const panelData: PanelData = {
   // The titles and notes come from the texts, in the current language (src/domain/displays.ts).
   layers: [
     {
+      id: 'top-pluralities',
+      visible: false,
+      opacity: 100,
+      display: 'points',
+      // First, above everything (its marks take the click). The item comes from the texts (src/domain/duplicates.ts).
+      items: [],
+    },
+    {
       id: 'occurrences',
       visible: true,
       opacity: 65,
@@ -30,14 +38,6 @@ export const panelData: PanelData = {
       items: [],
       display: 'points',
       kinds: ALL_KINDS,
-    },
-    {
-      id: 'top-pluralities',
-      visible: false,
-      opacity: 100,
-      display: 'points',
-      // The item comes from the texts (src/domain/duplicates.ts).
-      items: [],
     },
     {
       id: 'offices',

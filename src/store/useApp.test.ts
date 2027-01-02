@@ -54,11 +54,12 @@ describe('useApp', () => {
     expect(useApp.getState()).toMatchObject({ tab: 'legend', office: undefined })
   })
 
-  it('starts with Ocorrências first and on (as points), Recadastro (Face e Digital) on and the offices off', () => {
+  it('starts with Top 10 first and off, Ocorrências on (as points), Recadastro (Face e Digital) on, the offices off', () => {
     const visible = panelData.layers.filter((layer) => layer.visible).map((layer) => layer.id)
     expect(visible).toEqual(['occurrences', 'face-and-fingerprint'])
-    expect(panelData.layers[0]).toMatchObject({ id: 'occurrences', display: 'points' })
-    expect(layerTitle(panelData.layers[0].id)).toBe('Ocorrências')
+    expect(panelData.layers[0]).toMatchObject({ id: 'top-pluralities', visible: false, display: 'points' })
+    expect(panelData.layers[1]).toMatchObject({ id: 'occurrences', display: 'points' })
+    expect(layerTitle(panelData.layers[1].id)).toBe('Ocorrências')
     expect(panelData.layers.find((layer) => layer.id === 'offices')?.display).toBeUndefined()
   })
 

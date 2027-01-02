@@ -289,9 +289,9 @@ function atLevel(target: Area, level: Level) {
 
 /**
  * The order on the map: the thematic layers in legend order (the first on top) below the outlines; in a state, the pies
- * above the state's shape; on top, the offices.
+ * above the state's shape; then the offices; on top of all, the top 10 pluralities.
  */
-const Z = { outlines: 50, pies: 90, offices: 100 }
+const Z = { outlines: 50, pies: 90, offices: 100, top: 110 }
 
 /** Fits the level's area: the country, the region or the open state. */
 function fitLevel(map: OlMap, layers: MapLayers, level: Level, duration: number) {
@@ -541,10 +541,10 @@ export function MapView() {
         }),
       })
     }
-    const top = new VectorLayer({ source: topSource, zIndex: Z.offices + 1, visible: false, style: topMark })
+    const top = new VectorLayer({ source: topSource, zIndex: Z.top, visible: false, style: topMark })
     // Clustered: more than one zone is a green circle with their ranks (the first three, then "…"); one, its mark.
     const topCluster = new VectorLayer({
-      zIndex: Z.offices + 1,
+      zIndex: Z.top,
       visible: false,
       source: new Cluster({ distance: CLUSTER_DISTANCE, source: topSource }),
       style: (feature) => {
@@ -640,13 +640,15 @@ export function MapView() {
     const atPixel = (event: MapBrowserEvent): NoPixel | undefined => {
       const found = map.forEachFeatureAtPixel(
         event.pixel,
-        (feature): NoPixel | undefined => {
+        (feature, layer): NoPixel | undefined => {
           const inside = members(feature)
+          // A top 10 mark opens its zone in the Análise at every level.
+          const ranked = layer === top || layer === topCluster
           const inState = state.current.level.kind === 'state'
           if (inside) {
             if (inside.length > 1) return { group: inside }
             // A lone zone, out of a state, is only shown: the click goes on to the area below.
-            return inState ? { area: area(inside[0]) } : undefined
+            return inState || ranked ? { area: area(inside[0]) } : undefined
           }
           // A municipality (an Ocorrências shape in a state) opens its popup, with its zones.
           return { area: area(feature) }
@@ -654,10 +656,10 @@ export function MapView() {
         {
           // The pies and the top 10 marks (copies of the zones) too: clicking one is clicking the zone. The heat map
           // has nothing to click. In the country and a region, the zones are only shown (the click goes to the area:
-          // popup and drill down), but a cluster always zooms in.
+          // popup and drill down), but a cluster always zooms in and a top 10 mark always opens its zone.
           layerFilter: (layer) => {
-            const clusters = [occurrenceCluster, topCluster]
-            const clickable = state.current.level.kind === 'state' ? [offices, occurrencePoints, top, ...clusters] : clusters
+            const always = [occurrenceCluster, top, topCluster]
+            const clickable = state.current.level.kind === 'state' ? [offices, occurrencePoints, ...always] : always
             return [regions, states, ...clickable, ...Object.values(thematic)].some((candidateLayer) => candidateLayer === layer)
           },
         },
