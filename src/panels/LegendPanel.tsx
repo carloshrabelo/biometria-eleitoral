@@ -36,6 +36,14 @@ export function LegendPanel({ layers, onLayerChange: update, totals, onFitLayer:
   const { t } = useTranslation('map')
   // The layers collapsed by the accordion button (they all start open).
   const [collapsed, setCollapsed] = useState<ReadonlySet<LayerId>>(new Set())
+  // The display that was just left: its button keeps the text a moment, collapsing it, before turning into an icon
+  // (with reduced motion, at once).
+  const [leaving, setLeaving] = useState<{ layer: LayerId; display: LayerDisplay }>()
+  const changeDisplay = (layer: LegendLayer, display: LayerDisplay) => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    setLeaving(layer.display && !reduced ? { layer: layer.id, display: layer.display } : undefined)
+    update(layer.id, { display })
+  }
   const toggle = (id: LayerId) =>
     setCollapsed((current) => {
       const upcoming = new Set(current)
@@ -107,7 +115,8 @@ export function LegendPanel({ layers, onLayerChange: update, totals, onFitLayer:
                     </ul>
                     {layer.display && (
                       // A button group where only one is pressed: the pressed one is a Button with its icon and the text
-                      // (which expands when it appears), the others IconButtons (the name goes in the label and tooltip).
+                      // (which expands when it appears and collapses when it leaves), the others IconButtons (the name
+                      // goes in the label and tooltip).
                       <div data-part="display" className="pl-9">
                         <ButtonGroup label={t('legend.display', { layer: title })} variant="tool" size="small">
                           {DISPLAYS.map((value) =>
@@ -119,12 +128,31 @@ export function LegendPanel({ layers, onLayerChange: update, totals, onFitLayer:
                                   </span>
                                 </span>
                               </Button>
+                            ) : leaving?.layer === layer.id && leaving.display === value ? (
+                              // The display just left: the text collapses, then the button becomes an icon.
+                              <Button
+                                key={value}
+                                aria-pressed={false}
+                                startIcon={DISPLAY_ICON[value]}
+                                className="gap-0 px-2.5"
+                                onClick={() => changeDisplay(layer, value)}
+                              >
+                                <span
+                                  data-part="display-label"
+                                  className="label-collapse grid"
+                                  onAnimationEnd={() => setLeaving(undefined)}
+                                >
+                                  <span className="overflow-hidden whitespace-nowrap">
+                                    <span className="pl-1.5">{displayLabel(value)}</span>
+                                  </span>
+                                </span>
+                              </Button>
                             ) : (
                               <IconButton
                                 key={value}
                                 label={displayLabel(value)}
                                 aria-pressed={false}
-                                onClick={() => update(layer.id, { display: value })}
+                                onClick={() => changeDisplay(layer, value)}
                                 icon={DISPLAY_ICON[value]}
                               />
                             ),

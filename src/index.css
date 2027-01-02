@@ -128,8 +128,19 @@ html[data-pager='prev']::view-transition-new(pager-count) {
     grid-template-columns: 0fr;
   }
 }
+/* The way back: the text of the display just left collapses to the icon. */
+.label-collapse {
+  grid-template-columns: 0fr;
+  animation: label-collapse 200ms ease-in;
+}
+@keyframes label-collapse {
+  from {
+    grid-template-columns: 1fr;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .label-expand {
+  .label-expand,
+  .label-collapse {
     animation: none;
   }
 }
