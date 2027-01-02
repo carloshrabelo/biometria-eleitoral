@@ -1,19 +1,10 @@
-import {
-  ChartPieSliceIcon,
-  FingerprintIcon,
-  HandPalmIcon,
-  ListChecksIcon,
-  MapTrifoldIcon,
-  MoonIcon,
-  RankingIcon,
-} from '@phosphor-icons/react'
+import { ChartPieSliceIcon, FingerprintIcon, HandPalmIcon, ListChecksIcon, MapTrifoldIcon, RankingIcon } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { AppBar, AppBarTitle } from '../puniui/components/ui/app-bar'
-import { Switch } from '../puniui/components/ui/switch'
 import { cn } from '../puniui/lib/utils'
-import { useColorMode } from '../theme/useColorMode'
 import { LanguageSwitch } from './LanguageSwitch'
+import { ThemeSwap } from './ThemeSwap'
 
 /**
  * The app's pages in the header, in its two modules (as the original system's portals): Batimento biométrico (the
@@ -33,14 +24,13 @@ const GROUPS = [
   { key: 'quality', pages: [{ to: '/qualidade', key: 'quality', Icon: FingerprintIcon }] },
 ] as const
 
-/** The header: the system's name, the pages, the language and the light/dark theme switch. */
+/** The header: the system's name, the pages, the language and the light/dark theme swap. */
 export function Header() {
   const { t } = useTranslation()
-  const [mode, setMode] = useColorMode()
 
   return (
     <AppBar data-component="Header" className="border-primary-shadow bg-primary text-primary-foreground">
-      {/* On a phone the title is short, so the pages and the theme switch fit; screen readers get the whole name. */}
+      {/* On a phone the title is short, so the pages, the language and the theme fit; screen readers get the whole name. */}
       <AppBarTitle
         title={
           <>
@@ -76,11 +66,7 @@ export function Header() {
         ))}
       </nav>
       <LanguageSwitch />
-      <Switch
-        checked={mode === 'dark'}
-        onChange={(dark) => setMode(dark ? 'dark' : 'light')}
-        label={<MoonIcon aria-label={t('theme.dark')} weight="fill" />}
-      />
+      <ThemeSwap />
     </AppBar>
   )
 }
